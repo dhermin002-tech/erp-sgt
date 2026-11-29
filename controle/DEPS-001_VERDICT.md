@@ -33,3 +33,13 @@ Les réserves portent sur le script de mise en production `deps001.sh`.
 **Après corrections : Validé sous réserve ⚠️.**
 Il reste une seule réserve, une vraie notification reçue sur l'APK et sur la PWA. Elle sera traitée avec la preuve de notification NOTIF-PREUVE (SGT 1986).
 Ces avis sont consultatifs. Le manager a donné son GO.
+
+## Mise en production — 29/11/2026 23:31 (UTC)
+`deps001.sh e753899` s'est terminé avec le code 0 :
+- **Avant la coupure** : vendor et base sauvegardés (868 Ko, 27 tables, SHA-256 `6025cf3a…2da1959`), aucune migration en attente, étiquette de retour `avant-deps001`.
+- **Après la mise en ligne** :
+  - `/up`, `/login` et `/app/` répondent 200 ; `/api/v1/me` et `/api/v1/sites` sans jeton répondent 401 ;
+  - un jeton FCM du projet `sgt-kaytech` a été obtenu et les clés VAPID se chargent ;
+  - `sgt-queue` et `php8.3-fpm` sont actifs ;
+  - le serveur tourne sur Laravel 13.44.1.
+- **Contrôles complémentaires** : `composer audit` sur le VPS ne trouve aucun avis, et aucune erreur n'apparaît dans les journaux. Les scripts temporaires ont été supprimés de `/tmp`.
