@@ -321,6 +321,9 @@
             <a href="{{ route('rapports.index') }}" class="{{ request()->routeIs('rapports.index') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-bar-graph"></i> Rapport
             </a>
+            <a href="{{ route('rapports.projets.index') }}" class="{{ request()->routeIs('rapports.projets.*') ? 'active' : '' }}">
+                <i class="bi bi-kanban"></i> Rapport par projet
+            </a>
             @if(auth()->user()->isManager())
             <div class="nav-label">Administration</div>
             <a href="{{ route('membres.index') }}" class="{{ request()->routeIs('membres.*') ? 'active' : '' }}">
@@ -379,6 +382,9 @@
                     <a href="{{ route('taches.archives') }}" class="{{ request()->routeIs('taches.archives') ? 'active' : '' }}">Historique</a>
                     <a href="{{ route('rapports.index') }}" class="{{ request()->routeIs('rapports.index') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-bar-graph"></i> Rapport
+                    </a>
+                    <a href="{{ route('rapports.projets.index') }}" class="{{ request()->routeIs('rapports.projets.*') ? 'active' : '' }}">
+                        <i class="bi bi-kanban"></i> Par projet
                     </a>
                     @if(auth()->user()->isManager())
                     <a href="{{ route('ordres-ia.index') }}" class="{{ request()->routeIs('ordres-ia.*') ? 'active' : '' }}">

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\SynchronisationMobileController;
 use App\Http\Controllers\Api\TacheApiController;
 use App\Http\Controllers\Api\SousTacheApiController;
 use App\Http\Controllers\Api\DashboardApiController;
+use App\Http\Controllers\Api\ProjetRapportApiController;
 use App\Http\Controllers\Api\RapportAgentApiController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\Api\SessionAgentApiController;
@@ -157,6 +158,16 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('v1')->group(functi
             ->get(['id', 'nom', 'ville'])
             ->map(fn($s) => ['id' => $s->id, 'nom' => $s->nom, 'ville' => $s->ville, 'localisation' => $s->ville]),
     ]));
+
+    // Rapport par projet (RAPPORT-PROJETS-001) — revues des doyens, points d'attention, notes
+    Route::get('/projets', [ProjetRapportApiController::class, 'index'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::get('/projets/{code}', [ProjetRapportApiController::class, 'show'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::middleware(['ability:mcp:write,mobile,rapports:create', 'throttle:30,1'])->group(function () {
+        Route::post('/projets/{code}/revues', [ProjetRapportApiController::class, 'storeRevue']);
+        Route::post('/projets/{code}/points-attention', [ProjetRapportApiController::class, 'storePoint']);
+        Route::patch('/points-attention/{point}/lever', [ProjetRapportApiController::class, 'leverPoint']);
+        Route::post('/projets/{code}/notes', [ProjetRapportApiController::class, 'storeNote']);
+    });
 
     // Rapports agents (lecture tous, écriture via scope)
     Route::get('/rapports-agents',              [RapportAgentApiController::class, 'index'])->middleware('ability:mcp:read,mcp:write,mobile,rapports:create');

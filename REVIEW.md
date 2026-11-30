@@ -40,3 +40,22 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : audit à 0, l'avis critique TokenGuard ne concernait pas SGT (session web et Sanctum), suite complète relancée par l'audit, php8.3 du VPS compatible.
 **Risques identifiés** : retour arrière interrompu par `set -e` (bloquant), migration non protégée, notifications non contrôlées. Le message de commit omet trois montées majeures indirectes : brick/math 1.0, uri-template 2, hamcrest 3 (développement).
 **Corrections appliquées** : voir `controle/DEPS-001_VERDICT.md`, R1 à R8.
+
+## Revue du 30/11/2026 — RAPPORT-PROJETS-001 (rubrique Rapport par projet, SGT #390)
+**Demandé par** : Project-Agent (mode A complet, GO global du manager le 30/11)
+**Réviseurs** : Expert-KT, Le-Doyen-BD-KT, Le-Doyen-KT (cadrage) ; Expert-Cybersécurité-KT (G2), Le-Doyen-BD-KT, Le-Doyen-Design, Le-Doyen-Audit-Contrôle-KT (contrôle du code)
+**Contexte** : portefeuille par projet, fiche (avancement par grand titre, revues des doyens, points d'attention, notes, évolution), rapport du soir planifié, API v1 /projets, 6 outils MCP, correctifs /rapports-agents.
+
+| Étape | Réviseur | Verdict |
+|---|---|---|
+| Cadrage | Expert-KT | Corrections demandées ⚠️ |
+| Cadrage | Le-Doyen-BD-KT | 66/100 — Corrections demandées ⚠️ |
+| Cadrage | Le-Doyen-KT | Validé sous réserve ⚠️ |
+| Code | Le-Doyen-BD-KT | 86/100 — Validé ✅ |
+| Code | Expert-Cybersécurité-KT (G2) | 80/100 — Favorable avec réserves ⚠️ |
+| Code | Le-Doyen-Design | 6,5/10 — Fragile ⚠️ |
+| Recette | Le-Doyen-Audit-Contrôle-KT | 84/100 — GO sous réserve ⚠️ (synchronisation des projets à la mise en production : intégrée) |
+
+**Points validés** : tables dédiées (pas d'extension de rapports_agents) ; référentiel `projets` + alias, clé normalisée en majuscules et fusions (`config/projets.php`) sans réécrire `taches.projet` ; verdict/gravité en varchar + Rule::in ; CHECK MySQL ; instantanés unique(projet_id, jour) + upsert ; jour en Africa/Libreville ; vues sans `{!! !!}`.
+**Risques identifiés** : variantes du champ projet en production ; fuite GET /rapports-agents (index + show) ; 403 OAuth sur publier_rapport ; revues falsifiables ; synthèse du soir exposant aux membres des tâches et revues invisibles ; type « synthese » publiable par un membre ; impression défaillante ; projets en rouge non mis en tête.
+**Corrections appliquées** : toutes les réserves P0/P1 et les P2 listées (cloisonnement rapports-agents, mcp:write accepté, écriture revues/points réservée manager + agent_ia avec auteur forcé, code inconnu 422 pour rédacteurs / 404 sinon, tâche d'un autre projet refusée, synthèses et rapports d'agents réservés au manager, détail des points issus de revues masqué aux membres, regex MCP, throttle 30/min, down de 000002 sur toutes les valeurs, clé de synthèse sans libellé ; impression couleurs + ouverture des sections, tri rouge d'abord + libellé d'état, chevron, point levé lisible, police de la charte, boutons 40 px, ancres). 26 tests dédiés.

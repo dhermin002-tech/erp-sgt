@@ -15,6 +15,11 @@ class RapportAgentApiController extends Controller
         $query = RapportAgent::with('user')
             ->orderByDesc('created_at');
 
+        // Cloisonnement : hors manager, on ne lit que ses propres rapports.
+        if (! $request->user()->isManager()) {
+            $query->where('user_id', $request->user()->id);
+        }
+
         if ($request->filled('projet')) {
             $query->where('projet', $request->projet);
         }
@@ -42,17 +47,21 @@ class RapportAgentApiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $request->user()->tokenCan('rapports:create')
+        ($request->user()->tokenCan('rapports:create') || $request->user()->tokenCan('mcp:write'))
             || abort(403, 'Token sans permission rapports:create.');
 
         $data = $request->validate([
             'projet'  => 'required|string|max:100',
-            'type'    => 'required|in:session,sprint,bug,deploiement,audit,quotidien',
+            'type'    => 'required|in:session,sprint,bug,deploiement,audit,quotidien,synthese',
             'titre'   => 'required|string|max:250',
             'contenu' => 'required|string|max:50000',
             'statut'  => 'in:info,warning,erreur',
             'meta'    => 'nullable|array',
         ]);
+
+        // Un rapport d'évolution est un document officiel : manager et comptes agents seulement.
+        abort_if($data['type'] === 'synthese' && ! $request->user()->isManager() && ! $request->user()->isAgentIa(), 403,
+            "Type « synthese » réservé au manager et aux comptes agents.");
 
         $rapport = RapportAgent::create([
             ...$data,
@@ -69,8 +78,10 @@ class RapportAgentApiController extends Controller
         ], 201);
     }
 
-    public function show(RapportAgent $rapportAgent): JsonResponse
+    public function show(Request $request, RapportAgent $rapportAgent): JsonResponse
     {
+        abort_unless($request->user()->isManager() || $rapportAgent->user_id === $request->user()->id, 404);
+
         return response()->json(['data' => $this->formatRapport($rapportAgent->load('user'))]);
     }
 

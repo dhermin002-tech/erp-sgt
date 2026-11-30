@@ -1,0 +1,258 @@
+@extends('layouts.app')
+@section('title', 'Rapport — ' . $fiche['libelle'])
+@include('rapports.projets._styles')
+
+@php
+    $s = $fiche['stats'];
+    $estManager = auth()->user()->isManager();
+    $fuseau = config('projets.fuseau');
+    $derniereSynthese = $fiche['syntheses']->first();
+    $ouverts = $fiche['points']->where('statut', 'ouvert');
+    $statuts = ['nouveau' => 'Nouveau', 'en_cours' => 'En cours', 'en_attente' => 'En attente', 'en_arret' => 'En arrêt', 'termine' => 'Terminé'];
+@endphp
+
+@section('content')
+<div class="rp-header">
+    <div>
+        <a href="{{ route('rapports.projets.index') }}" class="rp-lien"><i class="bi bi-arrow-left"></i> Tous les projets</a>
+        <h1 style="margin-top:.3rem">{{ $fiche['libelle'] }}</h1>
+        <p>Code {{ $fiche['code'] }} · {{ $s['nb_taches'] }} grand(s) titre(s)</p>
+    </div>
+    <button type="button" class="rp-btn orange" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+</div>
+
+<nav class="rp-onglets" aria-label="Sections du rapport">
+    <a href="#synthese">Synthèse</a>
+    <a href="#grands-titres">Grands titres</a>
+    @if($estManager)<a href="#revues">Revues des doyens ({{ $fiche['revues']->count() }})</a>@endif
+    <a href="#points">Points d'attention ({{ $ouverts->count() }})</a>
+    <a href="#notes">Notes ({{ $fiche['notes']->count() }})</a>
+    <a href="#evolution">Évolution</a>
+</nav>
+
+<div class="rp-kpis" id="synthese">
+    <div class="rp-kpi"><span>Avancement</span><b>{{ $s['avancement'] }} %</b>
+        <div class="rp-barre fin {{ $s['avancement'] >= 100 ? 'ok' : '' }}" style="margin-top:.4rem"><span style="width:{{ $s['avancement'] }}%"></span></div></div>
+    <div class="rp-kpi"><span>Terminés</span><b>{{ $s['nb_terminees'] }}/{{ $s['nb_taches'] }}</b></div>
+    <div class="rp-kpi"><span>En retard</span><b class="{{ $s['nb_en_retard'] ? 'rp-rouge' : '' }}">{{ $s['nb_en_retard'] }}</b></div>
+    <div class="rp-kpi"><span>Sans activité &gt; {{ config('projets.jours_figee') }} j</span><b>{{ $s['nb_figees'] }}</b></div>
+    <div class="rp-kpi"><span>Points ouverts</span><b class="{{ $ouverts->where('gravite','P0')->count() ? 'rp-rouge' : '' }}">{{ $ouverts->count() }}</b></div>
+</div>
+
+@if($estManager)
+<section class="rp-section">
+    <h2><i class="bi bi-journal-text"></i> Dernier rapport d'évolution</h2>
+    @if($derniereSynthese)
+        <div class="rp-meta" style="margin-bottom:.4rem">{{ $derniereSynthese->titre }}</div>
+        <pre class="rp-md">{{ $derniereSynthese->contenu }}</pre>
+    @else
+        <p class="rp-vide">Le prochain rapport d'évolution est produit chaque soir à 21 h 00 (heure de Libreville), dès qu'il y a eu de l'activité sur le projet.</p>
+    @endif
+</section>
+@endif
+
+<section class="rp-section" id="grands-titres">
+    <h2><i class="bi bi-list-ol"></i> Grands titres et avancement</h2>
+    @forelse($fiche['grands_titres'] as $g)
+        @php $t = $g['tache']; $revuesTache = $fiche['revues_par_tache']->get($t->id, collect()); @endphp
+        <details class="rp-titre">
+            <summary>
+                <div class="rp-titre-nom">
+                    #{{ $t->id }} {{ $t->titre }}
+                    <small>
+                        {{ $statuts[$t->statut] ?? $t->statut }} · priorité {{ $t->priorite }}
+                        @if($t->date_echeance) · échéance {{ $t->date_echeance->format('d/m/Y') }}@endif
+                        @if($g['en_retard']) · <span class="rp-rouge">en retard</span>@endif
+                        @if($g['figee']) · sans activité depuis {{ $t->updated_at->timezone($fuseau)->format('d/m/Y') }}@endif
+                        @if($t->sous_taches_count) · {{ $t->sous_taches_terminees_count }}/{{ $t->sous_taches_count }} étapes @endif
+                    </small>
+                </div>
+                <div class="rp-barre fin {{ $g['progression'] === 100 ? 'ok' : '' }}" aria-hidden="true"><span style="width:{{ $g['progression'] ?? 0 }}%"></span></div>
+                <div class="rp-titre-pct">{{ $g['progression'] === null ? '—' : $g['progression'] . ' %' }}</div>
+            </summary>
+            <div class="rp-titre-corps">
+                @if($t->sousTaches->isNotEmpty())
+                <div>
+                    <p class="rp-sous">Étapes</p>
+                    <ul class="rp-liste">
+                        @foreach($t->sousTaches as $st)
+                            <li><i class="bi {{ $st->termine ? 'bi-check-circle-fill fait' : 'bi-circle afaire' }}" aria-hidden="true"></i><span class="rp-sr">{{ $st->termine ? 'Fait :' : 'À faire :' }}</span> {{ $st->titre }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+                @if($revuesTache->isNotEmpty())
+                <div>
+                    <p class="rp-sous">Revues des doyens sur ce titre</p>
+                    @foreach($revuesTache as $r)
+                        <div><span class="rp-badge {{ $r->tonVerdict() }}">{{ $r->libelleVerdict() }}@if($r->score !== null) · {{ $r->score }}/100 @endif</span> {{ $r->doyen_code }} — {{ $r->revue_le->timezone($fuseau)->format('d/m/Y') }}</div>
+                    @endforeach
+                </div>
+                @endif
+                <div class="rp-meta">
+                    Responsables : {{ $t->responsables->map(fn($u) => $u->nom_complet)->implode(', ') ?: '—' }}
+                    · {{ $t->commentaires_count }} commentaire(s)
+                    · <a href="{{ route('taches.show', $t) }}">Ouvrir la tâche</a>
+                </div>
+            </div>
+        </details>
+    @empty
+        <p class="rp-vide">Aucun grand titre.</p>
+    @endforelse
+</section>
+
+@if($estManager)
+<section class="rp-section" id="revues">
+    <h2><i class="bi bi-award"></i> Revues des doyens</h2>
+    @forelse($fiche['revues'] as $r)
+        <details class="rp-revue">
+            <summary>
+                <span class="rp-badge {{ $r->tonVerdict() }}">{{ $r->libelleVerdict() }}</span>
+                @if($r->score !== null)<b>{{ $r->score }}/100</b>@endif
+                <span><b>{{ $r->doyen_code }}</b> · {{ $r->domaine }}</span>
+                <span class="rp-meta">{{ $r->revue_le->timezone($fuseau)->format('d/m/Y H:i') }}@if($r->tache) · #{{ $r->tache->id }} {{ \Illuminate\Support\Str::limit($r->tache->titre, 50) }}@endif</span>
+                @if($r->decision_manager)<span class="rp-badge neutre">Manager : {{ \App\Models\RevueDoyen::LIBELLES_DECISION[$r->decision_manager] ?? $r->decision_manager }}</span>@endif
+            </summary>
+            <div class="rp-revue-corps">
+                @if($r->points_valides)<h3>Points validés</h3><pre class="rp-md">{{ $r->points_valides }}</pre>@endif
+                @if($r->risques)<h3>Risques identifiés</h3><pre class="rp-md">{{ $r->risques }}</pre>@endif
+                @if($r->corrections)<h3>Corrections demandées</h3><pre class="rp-md">{{ $r->corrections }}</pre>@endif
+                @if($r->contenu)<h3>Rapport détaillé</h3><pre class="rp-md">{{ $r->contenu }}</pre>@endif
+                @if($r->source)<p class="rp-meta">Source : {{ $r->source }}</p>@endif
+                <form method="POST" action="{{ route('rapports.revues.decider', $r) }}" class="rp-form">
+                    @csrf @method('PATCH')
+                    <label class="rp-meta" for="decision-{{ $r->id }}">Décision du manager</label>
+                    <select name="decision_manager" id="decision-{{ $r->id }}">
+                        @foreach(\App\Models\RevueDoyen::LIBELLES_DECISION as $v => $l)
+                            <option value="{{ $v }}" @selected($r->decision_manager === $v)>{{ $l }}</option>
+                        @endforeach
+                    </select>
+                    <button class="rp-btn discret" type="submit">Enregistrer</button>
+                </form>
+            </div>
+        </details>
+    @empty
+        <p class="rp-vide">Aucune revue de doyen enregistrée pour ce projet.</p>
+    @endforelse
+</section>
+@endif
+
+<section class="rp-section" id="points">
+    <h2><i class="bi bi-exclamation-triangle"></i> Points d'attention</h2>
+    @forelse($fiche['points'] as $p)
+        <div class="rp-ligne {{ $p->statut !== 'ouvert' ? 'levee' : '' }}">
+            <span class="rp-badge {{ strtolower($p->gravite) }}">{{ $p->gravite }}</span>
+            <div class="rp-ligne-texte">
+                <div><b>{{ $p->libelle }}</b> @if($p->statut !== 'ouvert')<span class="rp-badge ok">Levé</span>@endif</div>
+                @if($p->detail && ($estManager || ! $p->revue_id))<div>{{ $p->detail }}</div>@endif
+                <div class="rp-meta">
+                    {{ ucfirst($p->origine) }}@if($p->signaleur) · {{ $p->signaleur->nom_complet }}@endif
+                    · {{ $p->created_at->timezone($fuseau)->format('d/m/Y') }}
+                    @if($p->tache) · #{{ $p->tache->id }} @endif
+                    @if($p->leve_le) · levé le {{ $p->leve_le->timezone($fuseau)->format('d/m/Y') }}@if($p->motif_levee) : {{ $p->motif_levee }}@endif @endif
+                </div>
+            </div>
+            @if($estManager && $p->statut === 'ouvert')
+                <form method="POST" action="{{ route('rapports.points.lever', $p) }}">
+                    @csrf @method('PATCH')
+                    <button class="rp-btn discret" type="submit" title="Lever ce point">Lever</button>
+                </form>
+            @endif
+        </div>
+    @empty
+        <p class="rp-vide">Aucun point d'attention.</p>
+    @endforelse
+
+    @if($estManager && $fiche['projet'])
+    <form method="POST" action="{{ route('rapports.points.store', $fiche['code']) }}" class="rp-form">
+        @csrf
+        <select name="gravite" aria-label="Gravité">
+            @foreach(config('projets.gravites') as $gv)<option value="{{ $gv }}" @selected($gv === 'P2')>{{ $gv }}</option>@endforeach
+        </select>
+        <input type="text" name="libelle" maxlength="255" required placeholder="Nouveau point d'attention" aria-label="Libellé du point">
+        <button class="rp-btn" type="submit"><i class="bi bi-plus"></i> Ajouter</button>
+    </form>
+    @endif
+</section>
+
+<section class="rp-section" id="notes">
+    <h2><i class="bi bi-sticky"></i> Notes</h2>
+    @forelse($fiche['notes'] as $n)
+        <div class="rp-ligne">
+            @if($n->epinglee)<i class="bi bi-pin-angle-fill" style="color:#CC5500" aria-label="Épinglée"></i>@endif
+            <div class="rp-ligne-texte">
+                <pre class="rp-md">{{ $n->contenu }}</pre>
+                <div class="rp-meta">{{ $n->auteur?->nom_complet }} · {{ $n->created_at->timezone($fuseau)->format('d/m/Y H:i') }}@if($n->tache) · #{{ $n->tache->id }}@endif</div>
+            </div>
+            @if($estManager || $n->auteur_id === auth()->id())
+                <form method="POST" action="{{ route('rapports.notes.destroy', $n) }}" onsubmit="return confirm('Supprimer cette note ?')">
+                    @csrf @method('DELETE')
+                    <button class="rp-btn discret" type="submit" aria-label="Supprimer la note"><i class="bi bi-trash"></i></button>
+                </form>
+            @endif
+        </div>
+    @empty
+        <p class="rp-vide">Aucune note.</p>
+    @endforelse
+
+    @if($fiche['projet'])
+    <form method="POST" action="{{ route('rapports.notes.store', $fiche['code']) }}" class="rp-form">
+        @csrf
+        <textarea name="contenu" maxlength="5000" required placeholder="Ajouter une note sur ce projet" aria-label="Note"></textarea>
+        @if($estManager)<label class="rp-meta"><input type="checkbox" name="epinglee" value="1"> Épingler</label>@endif
+        <button class="rp-btn" type="submit"><i class="bi bi-plus"></i> Ajouter</button>
+    </form>
+    @endif
+</section>
+
+<section class="rp-section" id="evolution">
+    <h2><i class="bi bi-graph-up"></i> Évolution de l'avancement</h2>
+    @if($fiche['evolution']->isEmpty())
+        <p class="rp-vide">L'historique commence avec le premier relevé du soir.</p>
+    @else
+        <div class="rp-evolution" role="img" aria-label="Avancement sur les {{ $fiche['evolution']->count() }} derniers relevés">
+            @foreach($fiche['evolution'] as $i)
+                <div style="height:{{ max(2, $i->avancement) }}%" title="{{ $i->jour->format('d/m') }} : {{ $i->avancement }} %"></div>
+            @endforeach
+        </div>
+        <div class="rp-meta" style="display:flex;justify-content:space-between;margin-top:.3rem">
+            <span>{{ $fiche['evolution']->first()->jour->format('d/m/Y') }} : {{ $fiche['evolution']->first()->avancement }} %</span>
+            <span>{{ $fiche['evolution']->last()->jour->format('d/m/Y') }} : {{ $fiche['evolution']->last()->avancement }} %</span>
+        </div>
+    @endif
+
+    @if($fiche['syntheses']->count() > 1)
+        <p class="rp-sous" style="margin-top:1rem">Rapports d'évolution précédents</p>
+        @foreach($fiche['syntheses']->skip(1) as $syn)
+            <details class="rp-revue">
+                <summary>{{ $syn->titre }}</summary>
+                <div class="rp-revue-corps"><pre class="rp-md">{{ $syn->contenu }}</pre></div>
+            </details>
+        @endforeach
+    @endif
+
+    @if($estManager && $fiche['rapports']->isNotEmpty())
+        <p class="rp-sous" style="margin-top:1rem">Rapports des agents</p>
+        @foreach($fiche['rapports'] as $ra)
+            <details class="rp-revue">
+                <summary><span class="rp-badge neutre">{{ $ra->type }}</span> {{ $ra->titre }} <span class="rp-meta">{{ $ra->created_at->timezone($fuseau)->format('d/m/Y H:i') }}</span></summary>
+                <div class="rp-revue-corps"><pre class="rp-md">{{ $ra->contenu }}</pre></div>
+            </details>
+        @endforeach
+    @endif
+</section>
+@endsection
+
+@push('scripts')
+<script>
+// Ouvre toutes les sections repliées avant l'impression, puis rétablit l'état.
+(function () {
+    var ouvertes = [];
+    window.addEventListener('beforeprint', function () {
+        ouvertes = [];
+        document.querySelectorAll('details').forEach(function (d) { if (!d.open) { ouvertes.push(d); d.open = true; } });
+    });
+    window.addEventListener('afterprint', function () { ouvertes.forEach(function (d) { d.open = false; }); });
+})();
+</script>
+@endpush

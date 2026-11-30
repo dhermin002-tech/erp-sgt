@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Projet;
 use App\Models\RapportAgent;
 use App\Models\Tache;
 
@@ -11,6 +12,14 @@ class TacheObserver
     {
         if ($tache->isDirty('statut')) {
             $tache->terminee_at = $tache->statut === 'termine' ? now() : null;
+        }
+    }
+
+    /** RAPPORT-PROJETS-001 : le référentiel des projets suit les libellés saisis dès la création. */
+    public function saved(Tache $tache): void
+    {
+        if ($tache->wasRecentlyCreated || $tache->wasChanged('projet')) {
+            Projet::synchroniser($tache->projet);
         }
     }
 

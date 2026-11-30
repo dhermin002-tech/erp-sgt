@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OAuthSgtController;
 use App\Http\Controllers\OrdresIaWebController;
 use App\Http\Controllers\PageRapportController;
+use App\Http\Controllers\ProjetRapportController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\PreferencesPageController;
 use App\Http\Controllers\ProfilController;
@@ -73,6 +74,15 @@ Route::middleware(['auth', 'not-agent-account'])->group(function () {
 
     // ── Page Rapport général ──────────────────────────────────────────────────
     Route::get('/rapports', [PageRapportController::class, 'index'])->name('rapports.index');
+
+    // ── Rapport par projet (RAPPORT-PROJETS-001) ──────────────────────────────
+    Route::get('/rapports/projets', [ProjetRapportController::class, 'index'])->name('rapports.projets.index');
+    Route::get('/rapports/projets/{code}', [ProjetRapportController::class, 'show'])->name('rapports.projets.show');
+    Route::post('/rapports/projets/{code}/notes', [ProjetRapportController::class, 'storeNote'])->name('rapports.notes.store');
+    Route::delete('/rapports/notes/{note}', [ProjetRapportController::class, 'destroyNote'])->name('rapports.notes.destroy');
+    Route::post('/rapports/projets/{code}/points', [ProjetRapportController::class, 'storePoint'])->name('rapports.points.store');
+    Route::patch('/rapports/points/{point}/lever', [ProjetRapportController::class, 'leverPoint'])->name('rapports.points.lever');
+    Route::patch('/rapports/revues/{revue}/decision', [ProjetRapportController::class, 'deciderRevue'])->name('rapports.revues.decider');
 
     // ── Rapports & Actions ────────────────────────────────────────────────────
     Route::post('/taches/{tache}/rapports', [RapportController::class, 'store'])->name('rapports.store');
