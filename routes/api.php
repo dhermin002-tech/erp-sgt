@@ -164,6 +164,7 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
     Route::get('/projets/ouverts', [ProjetApiController::class, 'ouverts'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
     Route::get('/projets/{code}/sprints', [ProjetApiController::class, 'sprints'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
     Route::get('/projets/{code}/reajustements', [ProjetApiController::class, 'reajustements'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::post('/projets/{code}/plan', [ProjetApiController::class, 'proposerPlan'])->middleware(['ability:mcp:write', 'throttle:api-projets-ecriture']);
     Route::post('/projets/{code}/reajustements', [ProjetApiController::class, 'proposerReajustement'])->middleware(['ability:mcp:write,mobile', 'throttle:api-projets-ecriture']);
 
     // Rapport par projet (RAPPORT-PROJETS-001) — revues des doyens, points d'attention, notes

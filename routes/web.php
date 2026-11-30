@@ -105,6 +105,8 @@ Route::middleware(['auth', 'not-agent-account'])->group(function () {
         Route::scopeBindings()->group(function () {
             Route::put('/{projet}/sprints/{sprint}', 'updateSprint')->name('sprints.update');
             Route::post('/{projet}/sprints/{sprint}/statut', 'statutSprint')->name('sprints.statut');
+            Route::post('/{projet}/sprints/{sprint}/accepter', 'accepterSprint')->name('sprints.accepter');
+            Route::post('/{projet}/sprints/{sprint}/ecarter', 'ecarterSprint')->name('sprints.ecarter');
             Route::post('/{projet}/sprints/{sprint}/evaluer', 'evaluerSprint')->name('sprints.evaluer');
             Route::post('/{projet}/reajustements/{reajustement}/decider', 'deciderReajustement')->name('reajustements.decider');
             Route::post('/{projet}/reajustements/{reajustement}/integrer', 'integrerReajustement')->name('reajustements.integrer');

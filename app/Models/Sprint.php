@@ -41,6 +41,12 @@ class Sprint extends Model
         return $this->statut === 'valide';
     }
 
+    /** Plan déposé par le project-agent, pas encore accepté par le manager (AUD-005). */
+    public function estPropose(): bool
+    {
+        return $this->statut === 'propose';
+    }
+
     public function reference(): string
     {
         return 'S' . $this->numero;

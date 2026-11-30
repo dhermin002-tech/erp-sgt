@@ -181,7 +181,7 @@ class ProjetController extends Controller
             'delai'  => (int) $acceptes->sum('impact_delai_jours'),
             'budget' => (int) $acceptes->sum('impact_budget_fcfa'),
         ];
-        $sprintsOuverts = $projet->sprints()->where('statut', '!=', 'valide')->get();
+        $sprintsOuverts = $projet->sprints()->whereNotIn('statut', ['valide', 'propose'])->get();
         $peutProposer = $this->peutProposer($request->user(), $projet);
 
         return view('projets.reajustements', compact('liste', 'synthese', 'statut', 'sprintsOuverts', 'peutProposer') + $entete);
@@ -204,6 +204,7 @@ class ProjetController extends Controller
     {
         $this->exigerManager($request);
         $sprint = $this->gestion->creerSprint($projet, $this->validerSprint($request), $request->user());
+        // Un sprint créé par le manager est directement planifié.
 
         return redirect()->route('projets.sprints', $projet)->with('success', "Sprint S{$sprint->numero} planifié.");
     }
@@ -214,6 +215,23 @@ class ProjetController extends Controller
         $this->gestion->modifierSprint($sprint, $this->validerSprint($request), $request->user());
 
         return redirect()->route('projets.sprints', $projet)->with('success', "Sprint S{$sprint->numero} mis à jour.");
+    }
+
+    public function accepterSprint(Request $request, Projet $projet, Sprint $sprint)
+    {
+        $this->exigerManager($request);
+        $this->gestion->accepterSprintPropose($sprint, $request->user());
+
+        return redirect()->route('projets.sprints', $projet)->with('success', "Sprint S{$sprint->numero} accepté dans le plan.");
+    }
+
+    public function ecarterSprint(Request $request, Projet $projet, Sprint $sprint)
+    {
+        $this->exigerManager($request);
+        $motif = $request->validate(['motif' => 'nullable|string|max:1000'])['motif'] ?? null;
+        $this->gestion->ecarterSprintPropose($sprint, $request->user(), $motif);
+
+        return redirect()->route('projets.sprints', $projet)->with('success', "Sprint S{$sprint->numero} écarté du plan.");
     }
 
     public function statutSprint(Request $request, Projet $projet, Sprint $sprint)
@@ -306,7 +324,7 @@ class ProjetController extends Controller
         // Suggestion = l'ancienne déduction depuis le titre, si elle désigne un projet existant.
         $suggestions = $taches->getCollection()->mapWithKeys(fn (Tache $t) => [$t->id => Projet::trouver(Projet::libelleDe(null, $t->titre))]);
         $projets = Projet::reels()->where('statut', '!=', 'clos')->orderBy('libelle')->get(['id', 'code', 'libelle']);
-        $sprints = Sprint::whereIn('projet_id', $projets->pluck('id'))->where('statut', '!=', 'valide')->orderBy('numero')->get(['id', 'projet_id', 'numero', 'titre']);
+        $sprints = Sprint::whereIn('projet_id', $projets->pluck('id'))->whereNotIn('statut', ['valide', 'propose'])->orderBy('numero')->get(['id', 'projet_id', 'numero', 'titre']);
         $total = $taches->total();
 
         return view('projets.reclasser', compact('taches', 'suggestions', 'projets', 'sprints', 'recherche', 'total'));

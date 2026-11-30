@@ -109,21 +109,61 @@ class GestionProjets
 
     // ── Sprints ─────────────────────────────────────────────────────────────
 
-    public function creerSprint(Projet $projet, array $donnees, User $auteur, ?Reajustement $reajustement = null): Sprint
+    /**
+     * AUD-005 (décision du manager du 30/11) : le project-agent PROPOSE le plan de conception ;
+     * les sprints restent « proposés » jusqu'à l'accord du manager sur le web.
+     */
+    public function proposerPlan(Projet $projet, array $sprints, User $auteur): array
+    {
+        if ($projet->technique || $projet->statut === 'clos') {
+            throw ValidationException::withMessages(['sprints' => 'Ce projet n’accepte pas de plan.']);
+        }
+
+        return DB::transaction(fn () => array_map(fn (array $s) => $this->creerSprint($projet, $s, $auteur, null, 'propose'), $sprints));
+    }
+
+    public function accepterSprintPropose(Sprint $sprint, User $auteur): Sprint
+    {
+        return DB::transaction(function () use ($sprint, $auteur) {
+            $sprint = Sprint::whereKey($sprint->id)->lockForUpdate()->firstOrFail();
+            if (! $sprint->estPropose()) {
+                throw new ConflictHttpException('Ce sprint n’est plus à l’état proposé.');
+            }
+            $sprint->statut = 'planifie';
+            $sprint->save();
+            $this->journal($sprint->projet, 'sprint', $sprint->id, 'sprint_accepte', $auteur, null, ['statut' => 'propose'], ['statut' => 'planifie']);
+
+            return $sprint;
+        });
+    }
+
+    public function ecarterSprintPropose(Sprint $sprint, User $auteur, ?string $motif): void
+    {
+        DB::transaction(function () use ($sprint, $auteur, $motif) {
+            $sprint = Sprint::whereKey($sprint->id)->lockForUpdate()->firstOrFail();
+            if (! $sprint->estPropose()) {
+                throw new ConflictHttpException('Ce sprint n’est plus à l’état proposé.');
+            }
+            $this->journal($sprint->projet, 'sprint', $sprint->id, 'sprint_ecarte', $auteur, $motif, ['statut' => 'propose'], null);
+            $sprint->delete(); // numéro jamais réutilisé (withTrashed)
+        });
+    }
+
+    public function creerSprint(Projet $projet, array $donnees, User $auteur, ?Reajustement $reajustement = null, string $statut = 'planifie'): Sprint
     {
         if ($projet->technique) {
             throw ValidationException::withMessages(['titre' => 'Aucun sprint sur « Sans projet ».']);
         }
 
-        return $this->avecNumero(function () use ($projet, $donnees, $auteur, $reajustement) {
+        return $this->avecNumero(function () use ($projet, $donnees, $auteur, $reajustement, $statut) {
             $sprint = new Sprint($donnees);
             $sprint->projet_id = $projet->id;
             $sprint->numero = $projet->prochainNumero(Sprint::class);
             $sprint->origine = $reajustement ? 'reajustement' : 'conception';
             $sprint->reajustement_id = $reajustement?->id;
-            $sprint->statut = 'planifie';
+            $sprint->statut = $statut;
             $sprint->save();
-            $this->journal($projet, 'sprint', $sprint->id, 'sprint_cree', $auteur, null, null,
+            $this->journal($projet, 'sprint', $sprint->id, $statut === 'propose' ? 'sprint_propose' : 'sprint_cree', $auteur, null, null,
                 ['numero' => $sprint->numero, 'titre' => $sprint->titre, 'origine' => $sprint->origine]);
 
             return $sprint;
@@ -152,6 +192,9 @@ class GestionProjets
         }
         if ($sprint->estClos()) {
             throw new ConflictHttpException('Ce sprint est déjà validé.');
+        }
+        if ($sprint->estPropose()) {
+            throw ValidationException::withMessages(['statut' => 'Acceptez d’abord ce sprint proposé.']);
         }
 
         return DB::transaction(function () use ($sprint, $statut, $auteur, $motif) {
@@ -337,7 +380,7 @@ class GestionProjets
         if ($projet->technique) {
             throw ValidationException::withMessages(['projet_id' => 'Choisissez un vrai projet.']);
         }
-        if ($sprint && ($sprint->projet_id !== $projet->id || $sprint->estClos())) {
+        if ($sprint && ($sprint->projet_id !== $projet->id || $sprint->estClos() || $sprint->estPropose())) {
             throw ValidationException::withMessages(['sprint_id' => 'Ce sprint n’appartient pas au projet ou est déjà validé.']);
         }
 

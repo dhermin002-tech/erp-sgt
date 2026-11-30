@@ -32,7 +32,8 @@ class ProjetEvenement extends Model
     {
         return [
             'projet_cree' => 'Projet créé', 'projet_modifie' => 'Projet modifié', 'projet_statut' => 'Statut du projet changé',
-            'projet_fusionne' => 'Projet fusionné', 'sprint_cree' => 'Sprint planifié', 'sprint_modifie' => 'Sprint modifié',
+            'projet_fusionne' => 'Projet fusionné', 'sprint_cree' => 'Sprint planifié', 'sprint_propose' => 'Sprint proposé', 'sprint_accepte' => 'Sprint du plan accepté',
+            'sprint_ecarte' => 'Sprint proposé écarté', 'tache_sprint_change' => 'Tâche changée de sprint', 'sprint_modifie' => 'Sprint modifié',
             'sprint_demarre' => 'Sprint démarré', 'sprint_valide' => 'Sprint validé', 'sprint_valide_force' => 'Sprint validé (forcé)',
             'sprint_statut' => 'Statut du sprint changé', 'sprint_evalue' => 'Sprint évalué',
             'reajustement_propose' => 'Réajustement proposé', 'reajustement_accepte' => 'Réajustement accepté',

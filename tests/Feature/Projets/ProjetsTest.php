@@ -520,5 +520,33 @@ class ProjetsTest extends TestCase
         app(GestionProjets::class)->rattacher([$t->id], $this->ccpe, null, $this->manager);
         $this->assertNull($t->fresh()->reajustement_id);
     }
+
+    // ── AUD-005 (décision du manager) : plan proposé par le project-agent ────
+
+    public function test_aud005_plan_propose_par_l_agent_puis_accepte_par_le_manager(): void
+    {
+        Sanctum::actingAs($this->membre, ['mcp:write']);
+        $this->postJson('/api/v1/projets/SGT/plan', ['sprints' => [['titre' => 'Socle']]])->assertForbidden();
+
+        Sanctum::actingAs($this->agentIa, ['mcp:write']);
+        $ids = $this->postJson('/api/v1/projets/SGT/plan', ['sprints' => [['titre' => 'Socle'], ['titre' => 'Écrans', 'objectif' => 'Liste et fiche']]])
+            ->assertCreated()->assertJsonPath('data.0.statut', 'propose')->json('data.*.id');
+        [$s1, $s2] = Sprint::findMany($ids)->sortBy('numero')->values();
+        $this->assertDatabaseHas('projets_evenements', ['objet_id' => $s1->id, 'action' => 'sprint_propose']);
+
+        // Aucune tâche dans un sprint encore proposé.
+        $this->actingAs($this->manager, 'web')->post('/taches', $this->donneesWeb(['projet_id' => $this->sgt->id, 'sprint_id' => $s1->id]))
+            ->assertSessionHasErrors('sprint_id');
+
+        $this->actingAs($this->membre, 'web')->post("/projets/SGT/sprints/{$s1->id}/accepter")->assertForbidden();
+        $this->actingAs($this->manager, 'web')->post("/projets/SGT/sprints/{$s1->id}/accepter")->assertRedirect();
+        $this->actingAs($this->manager, 'web')->post("/projets/SGT/sprints/{$s2->id}/ecarter", ['motif' => 'Fusionné avec S1'])->assertRedirect();
+        $this->actingAs($this->manager, 'web')->post("/projets/SGT/sprints/{$s1->id}/accepter")->assertStatus(409);
+
+        $this->assertSame('planifie', $s1->fresh()->statut);
+        $this->assertSoftDeleted('sprints', ['id' => $s2->id]);
+        $this->assertDatabaseHas('projets_evenements', ['objet_id' => $s2->id, 'action' => 'sprint_ecarte', 'motif' => 'Fusionné avec S1']);
+        $this->actingAs($this->manager, 'web')->get('/projets/SGT/sprints')->assertOk()->assertDontSee('à valider');
+    }
 }
 

@@ -158,8 +158,8 @@ class RattachementTache
             return null;
         }
         $sprint = Sprint::whereKey((int) $sprintId)->where('projet_id', $projet?->id)->first();
-        if (! $sprint || $sprint->estClos()) {
-            throw ValidationException::withMessages(['sprint_id' => 'Ce sprint n’appartient pas au projet ou est déjà validé.']);
+        if (! $sprint || $sprint->estClos() || $sprint->estPropose()) {
+            throw ValidationException::withMessages(['sprint_id' => 'Ce sprint n’appartient pas au projet, est déjà validé ou attend l’accord du manager.']);
         }
 
         return $sprint;

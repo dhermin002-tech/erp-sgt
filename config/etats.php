@@ -20,6 +20,7 @@ return [
         'clos'     => ['todo', 'Clos', 'bi-lock'],
     ],
     'sprint' => [
+        'propose'  => ['wait', 'Proposé', 'bi-lightbulb'],
         'planifie' => ['todo', 'Planifié', null],
         'en_cours' => ['progress', 'En cours', null],
         'en_revue' => ['wait', 'En revue', null],

@@ -103,6 +103,7 @@ return [
     'statuts_fermes' => ['suspendu', 'clos'],
 
     'statuts_sprint' => [
+        'propose'  => 'Proposé',   // AUD-005 : plan déposé par le project-agent, à valider par le manager
         'planifie' => 'Planifié',
         'en_cours' => 'En cours',
         'en_revue' => 'En revue',

@@ -4,7 +4,7 @@
 
 @php
     $estManager = auth()->user()->isManager();
-    $groupes = ['conception' => 'Plan de conception', 'reajustement' => 'Ajoutés par réajustement'];
+    $groupes = ['__propose' => 'Plan proposé par le project-agent — à valider', 'conception' => 'Plan de conception', 'reajustement' => 'Ajoutés par réajustement'];
 @endphp
 
 @section('content')
@@ -33,7 +33,7 @@
 @endif
 
 @foreach($groupes as $origine => $titreGroupe)
-    @php $liste = $sprints->where('origine', $origine); @endphp
+    @php $liste = $origine === '__propose' ? $sprints->where('statut', 'propose') : $sprints->where('origine', $origine)->where('statut', '!=', 'propose'); @endphp
     @continue($liste->isEmpty())
     <h2 style="font-family:var(--font-display);font-size:1.05rem;margin:1.2rem 0 .6rem">{{ $titreGroupe }}</h2>
     <div class="pj-frise">
@@ -86,7 +86,15 @@
             </div>
             @endif
 
-            @if($estManager && ! $s->estClos())
+            @if($estManager && $s->estPropose())
+            <div class="pj-actions" style="margin-top:.7rem">
+                <form method="POST" action="{{ route('projets.sprints.accepter', [$projetModele, $s]) }}">@csrf
+                    <button type="submit" class="pj-btn principal"><i class="bi bi-check2"></i> Accepter dans le plan</button></form>
+                <form method="POST" action="{{ route('projets.sprints.ecarter', [$projetModele, $s]) }}" class="pj-ligne">@csrf
+                    <input name="motif" maxlength="1000" placeholder="Motif (facultatif)" style="min-height:40px;border:1px solid var(--slate-300, #cbd5e1);border-radius:8px;padding:.35rem .6rem">
+                    <button type="submit" class="pj-btn">Écarter</button></form>
+            </div>
+            @elseif($estManager && ! $s->estClos())
             <details style="margin-top:.7rem">
                 <summary style="cursor:pointer;font-weight:600">Évaluer / valider le sprint</summary>
                 <form method="POST" action="{{ route('projets.sprints.evaluer', [$projetModele, $s]) }}" class="pj-form" style="margin-top:.6rem">

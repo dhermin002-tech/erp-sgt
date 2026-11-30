@@ -195,7 +195,7 @@ class TacheController extends Controller
         if ($tache && $tache->projetRattache && ! $projets->contains('id', $tache->projet_id)) {
             $projets->push($tache->projetRattache);
         }
-        $sprints = \App\Models\Sprint::whereIn('projet_id', $projets->pluck('id'))->where('statut', '!=', 'valide')
+        $sprints = \App\Models\Sprint::whereIn('projet_id', $projets->pluck('id'))->whereNotIn('statut', ['valide', 'propose'])
             ->orderBy('projet_id')->orderBy('numero')->get(['id', 'projet_id', 'numero', 'titre']);
 
         return compact('projets', 'sprints');

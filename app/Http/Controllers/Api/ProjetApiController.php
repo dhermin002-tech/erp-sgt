@@ -86,6 +86,34 @@ class ProjetApiController extends Controller
             'data' => ['id' => $raj->id, 'reference' => $raj->reference, 'statut' => $raj->statut]], 201);
     }
 
+    /**
+     * AUD-005 : le project-agent dépose le plan de conception (sprints « proposés »).
+     * Réservé au manager et aux comptes agents ; l'acceptation se fait sur le web.
+     */
+    public function proposerPlan(Request $request, string $code): JsonResponse
+    {
+        abort_unless($request->user()->isManager() || $request->user()->isAgentIa(), 403, 'Réservé au manager et aux comptes agents.');
+        $projet = $this->projetVisible($request, $code, pourAgent: true);
+        $data = $request->validate([
+            'sprints'                     => 'required|array|min:1|max:20',
+            'sprints.*.titre'             => 'required|string|min:2|max:160',
+            'sprints.*.objectif'          => 'nullable|string|max:5000',
+            'sprints.*.date_debut_prevue' => 'nullable|date',
+            'sprints.*.date_fin_prevue'   => 'nullable|date',
+        ]);
+        foreach ($data['sprints'] as $i => $s) {
+            if (! empty($s['date_debut_prevue']) && ! empty($s['date_fin_prevue']) && $s['date_fin_prevue'] < $s['date_debut_prevue']) {
+                throw \Illuminate\Validation\ValidationException::withMessages(["sprints.$i.date_fin_prevue" => 'La fin prévue doit suivre le début prévu.']);
+            }
+        }
+        $sprints = app(GestionProjets::class)->proposerPlan($projet, $data['sprints'], $request->user());
+
+        return response()->json([
+            'message' => count($sprints) . ' sprint(s) proposé(s) : le manager les accepte ou les écarte sur le web.',
+            'data' => array_map(fn (Sprint $s) => ['id' => $s->id, 'reference' => $s->reference(), 'titre' => $s->titre, 'statut' => $s->statut], $sprints),
+        ], 201);
+    }
+
     /** Curseur opaque (E5) : le mobile recharge ses écrans quand il change. */
     public function curseur(Request $request): JsonResponse
     {
