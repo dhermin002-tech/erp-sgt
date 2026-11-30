@@ -458,3 +458,29 @@
 ### [P3] BONUS-003 — Intégration SMS notification retard (Africa's Talking)
 **Skills** : `sms-notifications`
 **Statut** : ⬜ Backlog
+
+---
+
+## NOTIF-ORDRES-001 — Notifications Telegram/WhatsApp + ordres à distance (SGT #389)
+**Cadrage** : `NOTIF_ORDRES_001_CADRAGE.md` · **Statut global** : ⏸️ En attente de la décision du manager (mode A/B + 3 lots) · Coût : 0 FCFA
+
+### [P1] NOTIF-ORDRES-001-L1 — Notifications sortantes Telegram + WhatsApp (CallMeBot)
+**SGT** : #2075 · **Skills** : `laravel-php`, `laravel-queues-jobs`, `qa-testing`
+**Critères d'acceptation** :
+- [ ] Message Telegram (résumé + rapport joint) et WhatsApp (alerte + lien) sur tâche « terminé » et rapport d'agent publié
+- [ ] Sous-tâches non notifiées ; job en file, 3 essais ; heures de silence ; interrupteur par canal
+- [ ] Secrets dans /etc/sgt/ (jamais dans le dépôt) ; aucune donnée personnelle client dans les messages
+- [ ] Tests PHPUnit (envoi simulé), suite complète verte
+**Statut** : ⬜ À faire (bloqué par #2072, #2073, #2074)
+
+### [P1] NOTIF-ORDRES-001-L2 — Exécuteur d'ordres sur le PC + commandes Telegram
+**SGT** : #2076 · **Skills** : `process-management-windows`, `node-express-best-practices`, `security-agent`
+**Critères d'acceptation** :
+- [ ] Interroge le SGT toutes les 1-2 min ; confirmation Telegram [Oui/Non] avant lancement
+- [ ] `claude -p` dans le dossier autorisé, branche ordre/<n°>, tests ; jamais de déploiement ni de push sur main
+- [ ] 1 ordre à la fois, 45 min max, /stop ; compte Telegram du manager seul + PIN
+- [ ] Reprise après coupure (ordre resté en attente)
+**Statut** : ⬜ À faire (bloqué par L1)
+
+### [P3] NOTIF-ORDRES-001-L3 — Ordres entrants par WhatsApp (API officielle Meta Cloud)
+**SGT** : #2078 · **Statut** : ⬜ Backlog
