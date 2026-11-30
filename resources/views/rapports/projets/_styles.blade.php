@@ -104,12 +104,31 @@
 .rp-onglets a { font-size:.82rem;font-weight:600;padding:.35rem .8rem;border-radius:999px;border:1.5px solid var(--slate-200);text-decoration:none;color:var(--slate-600);background:var(--white); }
 .rp-onglets a:hover { border-color:#003366;color:#003366; }
 
+.rp-impression-entete { display:none; }
+.rp-synthese { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.6rem; }
+.rp-filtre { display:inline-flex; align-items:center; gap:.4rem; min-height:40px; padding:.4rem .85rem; border-radius:999px;
+    border:1.5px solid var(--slate-200); background:var(--white); color:var(--slate-700); font-size:.84rem; font-weight:600; cursor:pointer; }
+.rp-filtre b { font-family:var(--font-display,'Archivo',sans-serif); }
+.rp-filtre.ko { color:#8B0000; } .rp-filtre.attention { color:#9A3F00; } .rp-filtre.ok { color:#166534; }
+.rp-filtre.actif { background:#003366; border-color:#003366; color:#fff; }
+.rp-carte[hidden] { display:none; }
+.rp-explication { font-size:.8rem; color:var(--slate-500); margin:0 0 1rem; line-height:1.5; max-width:90ch; }
+.rp-repli.repliable .rp-repli-contenu { max-height:13.5rem; overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent); mask-image:linear-gradient(180deg,#000 70%,transparent); }
+.rp-repli.repliable.ouvert .rp-repli-contenu { max-height:none; -webkit-mask-image:none; mask-image:none; }
+.rp-repli-bouton { margin-top:.5rem; }
+.rp-revue-corps.sgt-md { padding-top:.6rem; }
+
 @media (max-width:640px) {
-    .rp-titre > summary { grid-template-columns:1fr 56px 16px; }
-    .rp-titre > summary .rp-barre { grid-column:1 / -1;order:3; }
+    .rp-titre > summary { grid-template-columns:1fr 48px 16px; row-gap:.45rem; }
+    .rp-titre > summary .rp-titre-nom { grid-column:1 / -1; }
+    .rp-titre-pct { text-align:right; }
+    .rp-synthese .rp-filtre { flex:1 1 calc(50% - .5rem); justify-content:center; }
 }
 @media print {
-    .rp-form, .rp-onglets, .rp-btn, .sidebar, .sidebar-overlay, .top-bar { display:none !important; }
+    .rp-impression-entete { display:flex !important; align-items:center; gap:1rem; margin-bottom:1rem; padding-bottom:.6rem; border-bottom:2px solid #CC5500; font-size:.85rem; color:#1E293B; }
+    .rp-form, .rp-onglets, .rp-btn, .sidebar, .sidebar-overlay, .top-bar, .rp-synthese { display:none !important; }
+    .rp-repli .rp-repli-contenu { max-height:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
     .main-content { margin:0 !important;padding:0 !important;width:100% !important; }
     .rp-header { background:#003366 !important; }
     .rp-header, .rp-barre, .rp-barre > span, .rp-badge, .rp-evolution > div, .rp-carte {

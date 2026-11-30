@@ -12,7 +12,7 @@ class NotificationsApiController extends Controller
     {
         return PageParite::reponse($request->user()->notifications()->paginate(20), fn ($notification) => [
             'id' => $notification->id,
-            'message' => $notification->data['message'] ?? $notification->data['titre'] ?? 'Notification',
+            'message' => \App\Support\MessageNotification::texte($notification->data['message'] ?? $notification->data['titre'] ?? null, 'Notification'),
             'tache_id' => $notification->data['tache_id'] ?? null,
             'read_at' => $notification->read_at,
             'created_at' => $notification->created_at,

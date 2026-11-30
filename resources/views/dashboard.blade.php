@@ -32,7 +32,7 @@
 }
 .dash-hero-left { position: relative; z-index: 1; }
 .dash-hero-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: 1.35rem; font-weight: 700; color: #fff;
     letter-spacing: -.03em; line-height: 1.1; margin-bottom: .2rem;
 }
@@ -46,7 +46,7 @@
     background: #CC5500; color: #fff;
     padding: .55rem 1.1rem;
     border-radius: 9px; text-decoration: none;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .875rem; font-weight: 600;
     transition: all .2s;
     box-shadow: 0 4px 14px rgba(204,85,0,.35);
@@ -65,6 +65,7 @@
     gap: .5rem;
     margin-bottom: 1rem;
 }
+@media (min-width: 901px)  { .kpi-grid > .kpi-card--completion { grid-column: span 2; } }
 @media (max-width: 900px)  { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 
@@ -99,7 +100,7 @@
     line-height: 1;
 }
 .kpi-value {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: 1.75rem; font-weight: 800;
     line-height: 1; color: #0F172A;
     letter-spacing: -.03em;
@@ -165,7 +166,7 @@
     background: linear-gradient(180deg, #fafafa, var(--white));
 }
 .chart-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .88rem; font-weight: 700; color: var(--kt-navy);
     letter-spacing: -.015em;
     display: flex; align-items: center; gap: .5rem;
@@ -192,7 +193,7 @@
     display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem;
 }
 .section-title-bar-label {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .78rem; font-weight: 700; color: var(--slate-500);
     text-transform: uppercase; letter-spacing: .08em;
     white-space: nowrap;
@@ -236,7 +237,7 @@
         <div class="dash-hero-title">Tableau de bord</div>
         <div class="dash-hero-sub">
             Bonjour <strong>{{ auth()->user()->nom_complet }}</strong>
-            &nbsp;·&nbsp; {{ ucfirst(auth()->user()->role) }}
+            &nbsp;·&nbsp; {{ auth()->user()->libelleRole() }}
             &nbsp;·&nbsp; {{ now()->isoFormat('dddd D MMMM YYYY') }}
         </div>
     </div>
@@ -291,7 +292,7 @@
             <div class="kpi-label">Tâches actives</div>
         </div>
         <div class="kpi-value" data-target="{{ $stats['total_actives'] }}">{{ $stats['total_actives'] }}</div>
-        <div class="kpi-sub">en cours de traitement</div>
+        <div class="kpi-sub">{{ $periode === 'tout' ? 'non terminées, toutes périodes' : 'non terminées, créées sur ' . ($periode === '90' ? '3 mois' : $periode . ' jours') }}</div>
     </div>
 
     <div class="kpi-card kpi-card--cours">
@@ -326,14 +327,14 @@
             <div class="kpi-icon"><i class="bi bi-bar-chart"></i></div>
             <div class="kpi-label">Taux de complétion</div>
         </div>
-        <div class="kpi-value" data-target="{{ $stats['taux_completion'] }}">{{ $stats['taux_completion'] }}%</div>
+        <div class="kpi-value" data-target="{{ $stats['taux_completion'] }}" data-suffixe="%">{{ $stats['taux_completion'] }}%</div>
         <div class="kpi-progress-track">
             <div class="kpi-progress-fill" style="width:{{ $stats['taux_completion'] }}%"></div>
         </div>
         <div class="kpi-sub">tâches terminées</div>
     </div>
 
-    <div class="kpi-card kpi-card--retard {{ $stats['en_retard'] == 0 ? 'is-zero' : '' }}">
+    <div class="kpi-card kpi-card--retard kpi-mise-en-avant {{ $stats['en_retard'] == 0 ? 'is-zero' : '' }}">
         <div class="kpi-header">
             <div class="kpi-icon"><i class="bi bi-clock-history"></i></div>
             <div class="kpi-label">En retard</div>
@@ -409,7 +410,6 @@
 {{-- ══ Panneaux secondaires (maquette premium) ══ --}}
 @php
 $rangPrioColor = ['urgente'=>'#B0202E','haute'=>'#C97A0A','normale'=>'#2563EB','basse'=>'#64748B'];
-$avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--kt-maroon)','#15885A'];
 @endphp
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.35rem;margin-bottom:1.35rem">
 
@@ -426,7 +426,7 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
                     <div style="font-weight:600;color:var(--slate-800);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                         <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $rangPrioColor[$t->priorite] ?? '#64748B' }};margin-right:.4rem"></span>{{ $t->titre }}
                     </div>
-                    <div style="font-size:.74rem;color:var(--slate-400);margin-top:.1rem">{{ $t->site?->nom ?? '—' }}</div>
+                    @if($t->site)<div style="font-size:.74rem;color:var(--slate-400);margin-top:.1rem">{{ $t->site->nom }}</div>@endif
                 </div>
                 <div style="text-align:right;white-space:nowrap">
                     @if($t->estEnRetard())
@@ -437,7 +437,7 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
                 </div>
             </a>
             @empty
-            <div style="text-align:center;padding:1.5rem;color:var(--slate-400);font-size:.85rem">Aucune tâche critique 🎉</div>
+            <div style="text-align:center;padding:1.5rem;color:var(--slate-400);font-size:.85rem">Aucune tâche critique <i class="bi bi-check2-all" aria-hidden="true"></i></div>
             @endforelse
         </div>
     </div>
@@ -457,9 +457,9 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
                 </div>
                 <div style="min-width:0;flex:1">
                     <div style="font-weight:600;color:var(--slate-800);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $t->titre }}</div>
-                    <div style="font-size:.74rem;color:var(--slate-400)">{{ $t->site?->nom ?? '—' }}</div>
+                    @if($t->site)<div style="font-size:.74rem;color:var(--slate-400)">{{ $t->site->nom }}</div>@endif
                 </div>
-                <span style="font-size:.68rem;font-weight:700;color:#fff;background:{{ $rangPrioColor[$t->priorite] ?? '#64748B' }};padding:.15rem .5rem;border-radius:20px;text-transform:capitalize;flex-shrink:0">{{ $t->priorite }}</span>
+                <span style="flex-shrink:0">@include('partials.badge_priorite', ['priorite' => $t->priorite])</span>
             </a>
             @empty
             <div style="text-align:center;padding:1.5rem;color:var(--slate-400);font-size:.85rem">Aucune échéance dans les 14 jours</div>
@@ -476,7 +476,7 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
             @forelse($panneaux['activites'] as $i => $t)
             @php $init = strtoupper(mb_substr($t->createur->prenom ?? '', 0, 1) . mb_substr($t->createur->nom ?? '?', 0, 1)); @endphp
             <a href="{{ route('taches.show', $t) }}" style="display:flex;align-items:center;gap:.7rem;padding:.6rem .25rem;border-bottom:1px solid var(--slate-100);text-decoration:none">
-                <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:{{ $avatarBgDash[$i % count($avatarBgDash)] }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700">{{ $init }}</div>
+                <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:{{ $t->createur?->couleur_avatar ?? '#64748B' }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700">{{ $init }}</div>
                 <div style="min-width:0;flex:1">
                     <div style="font-size:.82rem;color:var(--slate-700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                         <strong>{{ $t->createur->nom_complet ?? 'Système' }}</strong> · {{ \App\Models\Tache::libelleStatut($t->statut) }}
@@ -491,10 +491,10 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
     </div>
 
     {{-- Recommandations (règles dérivées des KPIs, pas de l'IA) --}}
-    <div class="chart-card" style="background:linear-gradient(135deg,#faf9ff,#fff)">
+    <div class="chart-card" style="background:#fff">
         <div class="chart-header">
-            <span class="chart-title"><span class="chart-title-dot" style="background:#7C3FBF"></span> Recommandations</span>
-            <span class="chart-tag" style="background:#7C3FBF;color:#fff">Auto</span>
+            <span class="chart-title"><span class="chart-title-dot" style="background:#CC5500"></span> Recommandations</span>
+            <span class="chart-tag" style="background:#F1F5F9;color:#475569">Auto</span>
         </div>
         <div style="padding:.35rem 0">
             @foreach($panneaux['actionsIA'] as $a)
@@ -516,35 +516,35 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
 <div style="margin-bottom:1.35rem">
     <div class="section-title-bar">
         <div class="section-title-bar-line"></div>
-        <span class="section-title-bar-label">🤖 Activité Agents IA — aujourd'hui</span>
+        <span class="section-title-bar-label"><i class="bi bi-cpu" aria-hidden="true"></i> Activité Agents IA — aujourd'hui</span>
         <div class="section-title-bar-line"></div>
     </div>
 
     {{-- KPIs agents ── --}}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;margin-bottom:1rem">
-        <div style="background:#f5f3ff;border-radius:12px;padding:1rem 1.1rem;border:1px solid #ede9fe">
-            <div style="font-size:.68rem;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Sessions actives</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;color:#5b21b6;line-height:1">{{ $agentsSupervision['sessions_actives'] }}</div>
-            <div style="font-size:.75rem;color:#8b5cf6;margin-top:.25rem">en ce moment</div>
+        <div style="background:#EEF3FA;border-radius:12px;padding:1rem 1.1rem;border:1px solid #EEF3FA">
+            <div style="font-size:.68rem;font-weight:700;color:#003366;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Sessions actives</div>
+            <div style="font-family:'Archivo',var(--font-display),sans-serif;font-size:2rem;font-weight:800;color:#0E2350;line-height:1">{{ $agentsSupervision['sessions_actives'] }}</div>
+            <div style="font-size:.75rem;color:#003366;margin-top:.25rem">en ce moment</div>
         </div>
-        <div style="background:#faf5ff;border-radius:12px;padding:1rem 1.1rem;border:1px solid #ede9fe">
-            <div style="font-size:.68rem;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Rapports publiés</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;color:#5b21b6;line-height:1">{{ $agentsSupervision['rapports_jour'] }}</div>
-            <div style="font-size:.75rem;color:#8b5cf6;margin-top:.25rem">aujourd'hui</div>
+        <div style="background:#EEF3FA;border-radius:12px;padding:1rem 1.1rem;border:1px solid #EEF3FA">
+            <div style="font-size:.68rem;font-weight:700;color:#003366;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Rapports publiés</div>
+            <div style="font-family:'Archivo',var(--font-display),sans-serif;font-size:2rem;font-weight:800;color:#0E2350;line-height:1">{{ $agentsSupervision['rapports_jour'] }}</div>
+            <div style="font-size:.75rem;color:#003366;margin-top:.25rem">aujourd'hui</div>
         </div>
-        <div style="background:#f5f3ff;border-radius:12px;padding:1rem 1.1rem;border:1px solid #ede9fe;display:flex;align-items:center;gap:.75rem">
+        <div style="background:#EEF3FA;border-radius:12px;padding:1rem 1.1rem;border:1px solid #EEF3FA;display:flex;align-items:center;gap:.75rem">
             <div>
-                <div style="font-size:.68rem;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Agents enregistrés</div>
-                <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;color:#5b21b6;line-height:1">{{ $agentsSupervision['agents']->count() }}</div>
-                <div style="font-size:.75rem;color:#8b5cf6;margin-top:.25rem">comptes actifs</div>
+                <div style="font-size:.68rem;font-weight:700;color:#003366;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem">Agents enregistrés</div>
+                <div style="font-family:'Archivo',var(--font-display),sans-serif;font-size:2rem;font-weight:800;color:#0E2350;line-height:1">{{ $agentsSupervision['agents']->count() }}</div>
+                <div style="font-size:.75rem;color:#003366;margin-top:.25rem">comptes actifs</div>
             </div>
         </div>
-        <div style="background:#faf5ff;border-radius:12px;padding:1rem 1.1rem;border:1px solid #ede9fe;display:flex;align-items:center;gap:.75rem">
+        <div style="background:#EEF3FA;border-radius:12px;padding:1rem 1.1rem;border:1px solid #EEF3FA;display:flex;align-items:center;gap:.75rem">
             <div style="flex:1">
-                <a href="{{ route('agents.rapports') }}" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:#7c3aed;font-weight:700;font-size:.85rem;margin-bottom:.4rem">
+                <a href="{{ route('agents.rapports') }}" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:#003366;font-weight:700;font-size:.85rem;margin-bottom:.4rem">
                     <i class="bi bi-file-earmark-text"></i> Rapports agents →
                 </a>
-                <a href="{{ route('agents.sessions') }}" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:#7c3aed;font-weight:700;font-size:.85rem">
+                <a href="{{ route('agents.sessions') }}" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:#003366;font-weight:700;font-size:.85rem">
                     <i class="bi bi-play-circle"></i> Sessions agents →
                 </a>
             </div>
@@ -553,18 +553,18 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
 
     {{-- Ligne par agent ── --}}
     @if($agentsSupervision['agents']->isNotEmpty())
-    <div style="background:#fff;border-radius:12px;border:1px solid #ede9fe;overflow:hidden">
+    <div style="background:#fff;border-radius:12px;border:1px solid #EEF3FA;overflow:hidden">
         @foreach($agentsSupervision['agents'] as $item)
         @php $agent = $item['agent']; $session = $item['session_active']; @endphp
-        <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 1.1rem;border-bottom:1px solid #f5f3ff;{{ $loop->last ? 'border-bottom:none' : '' }}">
+        <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 1.1rem;border-bottom:1px solid #EEF3FA;{{ $loop->last ? 'border-bottom:none' : '' }}">
             {{-- Avatar ── --}}
-            <div style="width:34px;height:34px;border-radius:50%;background:{{ $agent->agent_couleur ?? '#7c3aed' }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0">
+            <div style="width:34px;height:34px;border-radius:50%;background:{{ $agent->couleur_avatar }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0">
                 {{ strtoupper(substr($agent->agent_code ?? 'A', 0, 1)) }}
             </div>
             {{-- Nom + code ── --}}
             <div style="flex:1;min-width:0">
-                <div style="font-weight:700;font-size:.875rem;color:#1e1b4b">{{ $agent->nom_complet }}</div>
-                <div style="font-size:.75rem;color:#7c3aed;font-family:'IBM Plex Mono',monospace">{{ $agent->agent_code }}</div>
+                <div style="font-weight:700;font-size:.875rem;color:#1E293B">{{ $agent->nom_complet }}</div>
+                <div style="font-size:.75rem;color:#003366;font-family:'IBM Plex Mono',monospace">{{ $agent->agent_code }}</div>
             </div>
             {{-- Session ── --}}
             <div style="min-width:180px">
@@ -580,7 +580,7 @@ $avatarBgDash  = ['var(--kt-navy)','var(--kt-orange)','var(--kt-purple)','var(--
             {{-- Rapports aujourd'hui ── --}}
             <div style="text-align:right;min-width:80px">
                 @if($item['rapports_jour'] > 0)
-                <span style="background:#f5f3ff;color:#7c3aed;font-size:.75rem;font-weight:700;padding:.18rem .55rem;border-radius:20px">
+                <span style="background:#EEF3FA;color:#003366;font-size:.75rem;font-weight:700;padding:.18rem .55rem;border-radius:20px">
                     {{ $item['rapports_jour'] }} rapport(s)
                 </span>
                 @else
@@ -672,7 +672,7 @@ Chart.defaults.plugins.tooltip.boxPadding = 4;
 // Affiche un message « pas de donnée » à la place d'un graphique vide
 function chartVide(canvas, message) {
     const card = canvas.closest('.chart-body');
-    card.innerHTML = `<div class="chart-empty"><span>📭</span><span>${message}</span></div>`;
+    card.innerHTML = `<div class="chart-empty"><span><i class="bi bi-inbox" aria-hidden="true"></i></span><span>${message}</span></div>`;
 }
 
 // Paramètres des filtres courants pour l'API

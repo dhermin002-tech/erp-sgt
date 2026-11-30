@@ -8,7 +8,7 @@
     gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;
 }
 .page-header-simple h1 {
-    font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:700;color:var(--kt-navy);
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:1.35rem;font-weight:700;color:var(--kt-navy);
     letter-spacing:-.02em;
 }
 .page-header-simple p { color:var(--slate-400);font-size:.84rem;margin-top:.2rem; }
@@ -26,7 +26,7 @@ table.kt-table { width:100%;border-collapse:collapse; }
 table.kt-table thead th {
     padding:.8rem 1rem;text-align:left;
     background:#003366;color:rgba(255,255,255,.9);
-    font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.7rem;font-weight:700;
     letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
 }
 table.kt-table thead th:first-child { padding-left:1.25rem; }
@@ -50,7 +50,7 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
 
 .taches-pill {
     display:inline-flex;align-items:center;gap:.35rem;
-    font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.82rem;font-weight:700;
     padding:.25rem .65rem;border-radius:8px;
 }
 .taches-pill.zero { background:var(--slate-100);color:var(--slate-400); }
@@ -78,23 +78,18 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
 
 @section('content')
 
-<div class="page-header-simple">
-    <div>
-        <h1><i class="bi bi-geo-alt" style="margin-right:.4rem;color:#CC5500"></i>Sites d'intervention</h1>
-        <p>{{ $sites->total() }} site(s) enregistré(s)</p>
-    </div>
-    <a href="{{ route('sites.create') }}" class="btn-new">
-        <i class="bi bi-plus-lg"></i> Nouveau site
-    </a>
-</div>
+<x-page-header titre="Sites d'intervention" icone="bi-geo-alt">
+    <x-slot:sous>{{ $sites->total() }} site{{ $sites->total() > 1 ? 's' : '' }} enregistré{{ $sites->total() > 1 ? 's' : '' }}</x-slot:sous>
+    <x-slot:actions>
+        <a href="{{ route('sites.create') }}" class="sgt-btn-ph"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau site</a>
+    </x-slot:actions>
+</x-page-header>
 
 <div class="table-card">
     @if($sites->isEmpty())
-    <div style="text-align:center;padding:3rem;color:var(--slate-400)">
-        <i class="bi bi-geo-alt" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.3"></i>
-        <div style="font-weight:600">Aucun site enregistré</div>
-        <div style="margin-top:.5rem"><a href="{{ route('sites.create') }}" style="color:var(--kt-navy)">Créer le premier site</a></div>
-    </div>
+    <div style="padding:1.25rem"><x-etat-vide titre="Aucun site enregistré" icone="bi-geo-alt"
+        texte="Les sites d'intervention permettent de rattacher les tâches à un lieu."
+        :action="route('sites.create')" action-libelle="Nouveau site" /></div>
     @else
     <div style="overflow-x:auto">
         <table class="kt-table">
@@ -103,8 +98,8 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                     <th>Site</th>
                     <th class="hide-mobile">Ville</th>
                     <th>Tâches actives</th>
-                    <th>Statut</th>
-                    <th></th>
+                    <th class="hide-mobile">Statut</th>
+                    <th><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -118,7 +113,7 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                         <div style="display:flex;align-items:center;gap:.75rem">
                             <div class="site-icon"><i class="bi bi-building"></i></div>
                             <div>
-                                <div class="site-nom">{{ $site->nom }}</div>
+                                <div class="site-nom"><a href="{{ route('sites.edit', $site) }}" style="color:inherit;text-decoration:none">{{ $site->nom }}</a></div>
                                 @if($site->adresse ?? null)
                                 <div class="site-desc">{{ $site->adresse }}</div>
                                 @endif
@@ -131,7 +126,7 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                             <i class="bi bi-list-task"></i> {{ $n }}
                         </span>
                     </td>
-                    <td>
+                    <td class="hide-mobile">
                         @if($site->actif)
                         <span class="statut-badge actif"><i class="bi bi-check-circle-fill"></i> Actif</span>
                         @else
@@ -140,12 +135,12 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                     </td>
                     <td>
                         <div style="display:flex;align-items:center;gap:.25rem">
-                            <a href="{{ route('sites.edit', $site) }}" class="action-link">
+                            <a href="{{ route('sites.edit', $site) }}" class="action-link" aria-label="Modifier {{ $site->nom }}" title="Modifier">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form method="POST" action="{{ route('sites.destroy', $site) }}" onsubmit="return confirm('Supprimer ce site ?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="action-del"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="action-del" aria-label="Supprimer {{ $site->nom }}" title="Supprimer"><i class="bi bi-trash" aria-hidden="true"></i></button>
                             </form>
                         </div>
                     </td>
@@ -158,6 +153,6 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
 </div>
 
 @if($sites->hasPages())
-<div style="margin-top:1rem">{{ $sites->links('pagination::bootstrap-4') }}</div>
+<div style="margin-top:1rem">{{ $sites->links() }}</div>
 @endif
 @endsection

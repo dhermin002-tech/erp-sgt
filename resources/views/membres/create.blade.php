@@ -2,10 +2,7 @@
 @section('title', 'Nouveau membre')
 
 @section('content')
-<div style="margin-bottom:1rem">
-    <a href="{{ route('membres.index') }}" style="color:var(--slate-500);font-size:.875rem;text-decoration:none">← Membres</a>
-    <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--kt-navy);margin-top:.5rem">Nouveau membre</h1>
-</div>
+<x-page-header :titre="'Nouveau membre'" icone="bi-person-plus" :retour="route('membres.index')" retour-libelle="Retour à l'équipe" />
 
 <div style="background:var(--white);border-radius:12px;border:1px solid var(--slate-200);padding:1.75rem;max-width:500px">
     <form method="POST" action="{{ route('membres.store') }}">

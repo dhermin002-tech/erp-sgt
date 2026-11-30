@@ -51,15 +51,12 @@
 }
 /* Titre — 2 lignes max, taille adaptative */
 .tache-titre-show {
-    font-family: 'Space Grotesk', var(--font-display), sans-serif;
-    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    font-family: 'Archivo', var(--font-display), sans-serif;
+    font-size: clamp(1.05rem, 2.5vw, 1.3rem);
     font-weight: 800;
     color: var(--kt-navy);
     line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
     margin-bottom: .5rem;
 }
 /* Description tronquée */
@@ -107,11 +104,8 @@
     border-top: 1px solid var(--slate-100);
     font-size: .8rem;
     color: var(--slate-500);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    row-gap: .45rem;
 }
 .tache-meta-scroll::-webkit-scrollbar { display: none; }
 .tache-meta-scroll .meta-pill {
@@ -145,7 +139,7 @@
 .sep-premium-line.right { background: linear-gradient(90deg, var(--slate-200), transparent); }
 .sep-premium-label {
     display: inline-flex; align-items: center; gap: .45rem;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .72rem; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase;
     color: var(--kt-navy);
@@ -176,7 +170,7 @@
 .sous-tache-item:last-child { border-bottom:none; }
 .sous-tache-cb { width:18px;height:18px;accent-color:var(--st-done);cursor:pointer; }
 .sous-tache-titre { flex:1;font-size:.875rem;font-weight:500; }
-.sous-tache-titre.termine { text-decoration:line-through;color:var(--slate-400); }
+.sous-tache-titre.termine { text-decoration:line-through;text-decoration-color:#94A3B8;color:#64748B; }
 .sous-tache-del { background:none;border:none;cursor:pointer;color:var(--slate-300);font-size:.9rem;padding:.2rem; }
 .sous-tache-del:hover { color:var(--kt-maroon); }
 .add-input { display:flex;gap:.5rem;margin-top:.75rem; }
@@ -193,7 +187,13 @@
 .meta-label { color:var(--slate-500);font-weight:600; }
 .meta-value { color:var(--slate-700); }
 
-@media (max-width:768px) { .tache-body { grid-template-columns:1fr; } }
+@media (max-width:768px) {
+    .tache-body { grid-template-columns:1fr; }
+    /* Le statut, action la plus fréquente, remonte juste sous le titre */
+    .tache-body > .side-col { display:contents; }
+    .tache-body > .side-col > * { order:1; }
+    .tache-body > .side-col > .carte-statut { order:-1; }
+}
 </style>
 @endpush
 
@@ -216,7 +216,7 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
             @include('partials.badge_statut', ['statut' => $tache->statut])
             @include('partials.badge_priorite', ['priorite' => $tache->priorite])
             @if($tache->estEnRetard())
-            <span style="background:var(--st-stop);color:#fff;font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;white-space:nowrap">⚠ Retard</span>
+            <span style="background:var(--st-stop);color:#fff;font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;white-space:nowrap"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Retard</span>
             @endif
         </div>
         <div class="tache-header-actions">
@@ -398,7 +398,7 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.5rem;flex-wrap:wrap;gap:.5rem">
                             <label style="display:flex;align-items:center;gap:.35rem;cursor:pointer;font-size:.82rem;color:var(--slate-500)">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.previousElementSibling.previousElementSibling.textContent = this.files[0]?.name || '📷 Photo terrain'">
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.previousElementSibling.previousElementSibling.textContent = this.files[0]?.name || 'Photo terrain'">
                                 Photo terrain (max 5 Mo)
                             </label>
                             @error('photo') <div style="color:var(--kt-maroon);font-size:.78rem">{{ $message }}</div> @enderror
@@ -516,7 +516,7 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
     <div class="side-col">
 
         {{-- Changement de statut --}}
-        <div class="card overflow-visible">
+        <div class="card overflow-visible carte-statut">
             <div class="card-header-sep">
                 <div class="sep-premium">
                     <span class="sep-premium-line left"></span>
@@ -600,7 +600,7 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
                     </div>
                     <div>
                         <div style="font-size:.85rem;font-weight:600;color:var(--slate-700)">{{ $r->nom_complet }}</div>
-                        <div style="font-size:.72rem;color:var(--slate-400)">{{ ucfirst($r->role) }}</div>
+                        <div style="font-size:.72rem;color:var(--slate-400)">{{ $r->libelleRole() }}</div>
                     </div>
                 </div>
                 @endforeach

@@ -40,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // DESIGN-3011 : pagination à la charte SGT sur toutes les listes.
+        \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.sgt');
+
         View::composer('layouts.app', function (\Illuminate\View\View $vue): void {
             if (auth()->user()?->isManager()) {
                 $vue->with('ordresEnAttente', OrdreIa::query()->where('statut', 'a_executer')->whereHas('tache')->count());

@@ -8,7 +8,7 @@
     gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;
 }
 .page-header-simple h1 {
-    font-family:'Space Grotesk',sans-serif;font-size:1.35rem;font-weight:700;color:var(--kt-navy);
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:1.35rem;font-weight:700;color:var(--kt-navy);
     letter-spacing:-.02em;
 }
 .page-header-simple p { color:var(--slate-400);font-size:.84rem;margin-top:.2rem; }
@@ -22,12 +22,12 @@
 .btn-new:hover { background:#004080;color:#fff; }
 .btn-new-agent {
     display:inline-flex;align-items:center;gap:.45rem;
-    background:#7c3aed;color:#fff;padding:.55rem 1.1rem;
+    background:#003366;color:#fff;padding:.55rem 1.1rem;
     border-radius:8px;text-decoration:none;font-size:.875rem;font-weight:600;
-    box-shadow:0 4px 14px rgba(124,58,237,.25);transition:all .15s;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,51,102,.25);transition:all .15s;white-space:nowrap;
     border:none;cursor:pointer;
 }
-.btn-new-agent:hover { background:#6d28d9; }
+.btn-new-agent:hover { background:#003366; }
 
 /* ── Chips de filtre Membres ── */
 .membres-chips { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
@@ -35,16 +35,16 @@
     display:inline-flex; align-items:center; gap:.45rem;
     padding:.5rem .95rem; border-radius:999px;
     border:1.5px solid var(--slate-200); background:#fff;
-    font-family:'Space Grotesk',sans-serif; font-size:.82rem; font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif; font-size:.82rem; font-weight:700;
     color:var(--slate-600); cursor:pointer; transition:all .15s; white-space:nowrap;
 }
 .mchip:hover { border-color:#003366; color:#003366; }
 .mchip.active { background:#003366; color:#fff; border-color:#003366; box-shadow:0 4px 12px rgba(0,51,102,.22); }
 .mchip-count { display:inline-flex; align-items:center; justify-content:center; min-width:1.35rem; height:1.35rem; padding:0 .35rem; border-radius:999px; font-size:.7rem; font-weight:800; background:var(--slate-100); color:var(--slate-600); }
 .mchip.active .mchip-count { background:rgba(255,255,255,.25); color:#fff; }
-.mchip-agents { border-color:#DDD6FE; color:#6D28D9; }
-.mchip-agents:hover { border-color:#6D28D9; color:#6D28D9; }
-.mchip-agents.active { background:#6D28D9; border-color:#6D28D9; color:#fff; box-shadow:0 4px 12px rgba(109,40,217,.25); }
+.mchip-agents { border-color:#D6E0EE; color:#003366; }
+.mchip-agents:hover { border-color:#003366; color:#003366; }
+.mchip-agents.active { background:#003366; border-color:#003366; color:#fff; box-shadow:0 4px 12px rgba(0,51,102,.25); }
 .membres-section.is-hidden { display:none; }
 
 /* ── Section titre ── */
@@ -52,15 +52,15 @@
     display:flex;align-items:center;gap:.75rem;margin:1.5rem 0 .9rem;
 }
 .section-sep-label {
-    font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.78rem;font-weight:700;
     text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;
 }
 .section-sep-line { flex:1;height:1px; }
 
 .section-sep.collab .section-sep-label { color:#003366; }
 .section-sep.collab .section-sep-line  { background:#dbeafe; }
-.section-sep.agents-ia .section-sep-label { color:#7c3aed; }
-.section-sep.agents-ia .section-sep-line  { background:#ede9fe; }
+.section-sep.agents-ia .section-sep-label { color:#003366; }
+.section-sep.agents-ia .section-sep-line  { background:#EEF3FA; }
 
 /* ── Table ── */
 .table-card {
@@ -71,10 +71,10 @@ table.kt-table { width:100%;border-collapse:collapse; }
 table.kt-table thead th {
     padding:.8rem 1rem;text-align:left;
     background:#003366;color:rgba(255,255,255,.9);
-    font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.7rem;font-weight:700;
     letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
 }
-table.kt-table.agents-table thead th { background:#4c1d95; }
+table.kt-table.agents-table thead th { background:#0E2350; }
 table.kt-table thead th:first-child { padding-left:1.25rem; }
 table.kt-table tbody td {
     padding:.85rem 1rem;font-size:.875rem;color:var(--slate-700);
@@ -82,9 +82,9 @@ table.kt-table tbody td {
 }
 table.kt-table tbody td:first-child { padding-left:1.25rem; }
 table.kt-table tbody tr:nth-child(even) { background:#F8FAFF; }
-table.kt-table.agents-table tbody tr:nth-child(even) { background:#faf5ff; }
+table.kt-table.agents-table tbody tr:nth-child(even) { background:#EEF3FA; }
 table.kt-table tbody tr:hover { background:#EFF6FF; }
-table.kt-table.agents-table tbody tr:hover { background:#f5f3ff; }
+table.kt-table.agents-table tbody tr:hover { background:#EEF3FA; }
 table.kt-table tbody tr:last-child td { border-bottom:none; }
 table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 
@@ -92,7 +92,7 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 .membre-avatar {
     width:42px;height:42px;border-radius:12px;
     display:flex;align-items:center;justify-content:center;
-    font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.85rem;font-weight:700;
     color:#fff;flex-shrink:0;
 }
 .presence-dot {
@@ -114,7 +114,7 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 .taches-count {
     display:inline-flex;align-items:center;justify-content:center;
     min-width:28px;height:28px;border-radius:8px;
-    font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.85rem;font-weight:700;
     background:var(--slate-100);color:var(--slate-600);
 }
 .taches-count.has-tasks { background:#DBEAFE;color:#1D4ED8; }
@@ -127,10 +127,10 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 /* ── Accordéon agents ── */
 .agents-accordeon-toggle {
     width:100%;text-align:left;cursor:pointer;
-    background: linear-gradient(135deg, #1e0a3c, #3b0764);
+    background: linear-gradient(135deg, #0E2350, #003366);
     border:none;border-radius:12px;padding:1rem 1.25rem;
     display:flex;align-items:center;justify-content:space-between;
-    font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:700;color:#fff;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.9rem;font-weight:700;color:#fff;
     transition:all .2s;
 }
 .agents-accordeon-toggle:hover { opacity:.92; }
@@ -147,9 +147,9 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 /* Agent code mono */
 .agent-code-chip {
     display:inline-flex;align-items:center;gap:.3rem;
-    background:#f5f3ff;color:#5b21b6;
+    background:#EEF3FA;color:#0E2350;
     font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:700;
-    padding:.2rem .65rem;border-radius:20px;border:1px solid #ddd6fe;
+    padding:.2rem .65rem;border-radius:20px;border:1px solid #D6E0EE;
 }
 
 /* Session pulse */
@@ -180,10 +180,10 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 .modal-header {
     padding:1.1rem 1.5rem;border-bottom:1px solid #f1f5f9;
     display:flex;align-items:center;justify-content:space-between;
-    background:linear-gradient(135deg,#1e0a3c,#3b0764);
+    background:linear-gradient(135deg,#0E2350,#003366);
 }
 .modal-header-title {
-    font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:700;color:#fff;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.95rem;font-weight:700;color:#fff;
     display:flex;align-items:center;gap:.5rem;
 }
 .modal-close {
@@ -201,7 +201,7 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
     font-size:.9rem;color:#1e293b;outline:none;font-family:inherit;
     transition:border-color .15s;
 }
-.modal-input:focus { border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.08); }
+.modal-input:focus { border-color:#003366;box-shadow:0 0 0 3px rgba(0,51,102,.08); }
 .modal-input.is-invalid { border-color:#f87171; }
 .invalid-msg { font-size:.78rem;color:#dc2626;margin-top:.2rem;display:block; }
 .modal-footer {
@@ -213,17 +213,17 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
     border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;font-family:inherit;
 }
 .btn-modal-submit {
-    padding:.55rem 1.25rem;background:#7c3aed;color:#fff;border:none;
+    padding:.55rem 1.25rem;background:#003366;color:#fff;border:none;
     border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;font-family:inherit;
     transition:background .15s;
 }
-.btn-modal-submit:hover { background:#6d28d9; }
+.btn-modal-submit:hover { background:#003366; }
 
 /* ── Badge niveau ── */
 .niveau-badge {
     display:inline-flex;align-items:center;justify-content:center;
     width:28px;height:28px;border-radius:8px;
-    font-family:'Space Grotesk',sans-serif;font-size:.72rem;font-weight:800;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.72rem;font-weight:800;
     letter-spacing:-.01em;flex-shrink:0;
 }
 .niveau-pip {
@@ -236,7 +236,7 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 .group-separator td {
     padding:.3rem 1.25rem .2rem;
     background:linear-gradient(90deg,#f8faff,#fff);
-    font-family:'Space Grotesk',sans-serif;font-size:.68rem;font-weight:800;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:.68rem;font-weight:800;
     text-transform:uppercase;letter-spacing:.09em;color:#94a3b8;
     border-bottom:1px solid #e2e8f0;
 }
@@ -246,6 +246,18 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
     table.kt-table tbody td.hide-mobile { display:none; }
     .membre-avatar { width:36px;height:36px;border-radius:10px;font-size:.78rem; }
 }
+@media (max-width:640px) {
+    /* Téléphone : la colonne des niveaux disparaît, le nom garde la largeur */
+    .kt-table thead th:first-child,
+    .kt-table tbody tr:not(.group-separator) > td:first-child { display:none; }
+    .kt-table:not(.agents-table) thead th:nth-child(4),
+    .kt-table:not(.agents-table) tbody tr:not(.group-separator) > td:nth-child(4) { display:none; }
+    .membre-role-mobile { display:block !important; }
+    .kt-table .membre-nom { font-size:.88rem; line-height:1.3; }
+    .kt-table .role-badge { white-space:nowrap; }
+    .kt-table td { padding-left:.6rem !important; padding-right:.6rem !important; }
+}
+.membre-role-mobile { display:none; font-size:.74rem; color:var(--slate-500); margin-top:.1rem; }
 </style>
 @endpush
 
@@ -253,42 +265,26 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 @php
 $roleConfig = [
     'manager'     => ['bg'=>'#EFF6FF','color'=>'#1D4ED8','icon'=>'bi-shield-check',  'niveau'=>1,'label'=>'N1'],
-    'developpeur' => ['bg'=>'#F5F3FF','color'=>'#7C3AED','icon'=>'bi-code-slash',    'niveau'=>2,'label'=>'N2'],
+    'developpeur' => ['bg'=>'#EEF3FA','color'=>'#003366','icon'=>'bi-code-slash',    'niveau'=>2,'label'=>'N2'],
     'technicien'  => ['bg'=>'#F0FDF4','color'=>'#15803D','icon'=>'bi-tools',          'niveau'=>3,'label'=>'N3'],
     'agent'       => ['bg'=>'#FFF7ED','color'=>'#C2410C','icon'=>'bi-person-badge',   'niveau'=>4,'label'=>'N4'],
     'stagiaire'   => ['bg'=>'#F1F5F9','color'=>'#475569','icon'=>'bi-mortarboard',    'niveau'=>5,'label'=>'N5'],
 ];
-$avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0891B2','#BE185D'];
 @endphp
 
-{{-- En-tête ── --}}
-<div class="page-header-simple">
-    <div>
-        <h1><i class="bi bi-people" style="margin-right:.4rem;color:#CC5500"></i>Équipe</h1>
-        <p>{{ $humains->count() }} collaborateur(s) · {{ $agentsIa->count() }} agent(s) IA</p>
-    </div>
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
-        <a href="{{ route('membres.create') }}" class="btn-new">
-            <i class="bi bi-person-plus"></i> Nouveau membre
-        </a>
-        <button class="btn-new-agent" onclick="ouvrirModalAgent()">
-            🤖 Nouvel agent IA
-        </button>
-    </div>
-</div>
-
-{{-- Flash ── --}}
-@if(session('success'))
-<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.75rem 1rem;color:#166534;font-size:.875rem;margin-bottom:1.25rem;display:flex;gap:.5rem;align-items:center">
-    <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
-</div>
-@endif
+<x-page-header titre="Équipe" icone="bi-people">
+    <x-slot:sous>{{ $humains->count() }} collaborateur{{ $humains->count() > 1 ? 's' : '' }} · {{ $agentsIa->count() }} agent{{ $agentsIa->count() > 1 ? 's' : '' }} IA</x-slot:sous>
+    <x-slot:actions>
+        <button type="button" class="sgt-btn-ph secondaire" onclick="ouvrirModalAgent()"><i class="bi bi-cpu" aria-hidden="true"></i> Nouvel agent IA</button>
+        <a href="{{ route('membres.create') }}" class="sgt-btn-ph"><i class="bi bi-person-plus" aria-hidden="true"></i> Nouveau membre</a>
+    </x-slot:actions>
+</x-page-header>
 
 {{-- Chips de filtre Collaborateurs / Agents IA --}}
 <div class="membres-chips" id="membresChips">
-    <button type="button" class="mchip active" data-target="all">📋 Tous</button>
-    <button type="button" class="mchip" data-target="collab">👥 Collaborateurs <span class="mchip-count">{{ $humains->count() }}</span></button>
-    <button type="button" class="mchip mchip-agents" data-target="agents">🤖 Agents IA <span class="mchip-count">{{ $agentsIa->count() }}</span></button>
+    <button type="button" class="mchip active" data-target="all"><i class="bi bi-list-ul" aria-hidden="true"></i> Tous</button>
+    <button type="button" class="mchip" data-target="collab"><i class="bi bi-people" aria-hidden="true"></i> Collaborateurs <span class="mchip-count">{{ $humains->count() }}</span></button>
+    <button type="button" class="mchip mchip-agents" data-target="agents"><i class="bi bi-cpu" aria-hidden="true"></i> Agents IA <span class="mchip-count">{{ $agentsIa->count() }}</span></button>
 </div>
 
 {{-- ═══ BLOC 1 : Collaborateurs ═══ --}}
@@ -301,9 +297,9 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
 
 <div class="table-card">
     @if($humains->isEmpty())
-    <div style="text-align:center;padding:3rem;color:var(--slate-400)">
-        <i class="bi bi-people" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.3"></i>
-        Aucun collaborateur humain.
+    <div style="padding:1.25rem">
+        <x-etat-vide titre="Aucun collaborateur" icone="bi-people" texte="Ajoutez les membres de l'équipe pour leur confier des tâches."
+            :action="route('membres.create')" action-libelle="Nouveau membre" />
     </div>
     @else
     <div style="overflow-x:auto">
@@ -323,7 +319,7 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                 @foreach($humains as $i => $membre)
                 @php
                     $rc       = $roleConfig[$membre->role] ?? $roleConfig['stagiaire'];
-                    $aColor   = $avatarColors[$rc['niveau'] % count($avatarColors)];
+                    $aColor   = $membre->couleur_avatar;
                     $initiales= strtoupper(mb_substr($membre->prenom??'',0,1).mb_substr($membre->nom,0,1));
                     $nbTaches = $membre->taches()->whereNull('archived_at')->where('statut','!=','termine')->count();
                     $niveauLabel = ['manager'=>'Management','developpeur'=>'Développement','technicien'=>'Technique','agent'=>'Agent','stagiaire'=>'Stagiaire'];
@@ -366,16 +362,17 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                             </div>
                             <div>
                                 <div class="membre-nom">{{ $membre->nom_complet }}</div>
+                                <div class="membre-role-mobile">{{ $membre->libelleRole() }}</div>
                                 @if($membre->id === auth()->id())
                                 <div class="membre-vous"><i class="bi bi-star-fill"></i> Vous</div>
                                 @endif
                             </div>
                         </div>
                     </td>
-                    <td class="hide-mobile" style="font-family:'Space Grotesk',sans-serif;color:var(--slate-500);font-size:.84rem">{{ $membre->username }}</td>
+                    <td class="hide-mobile" style="color:var(--slate-500);font-size:.84rem">{{ $membre->username }}</td>
                     <td>
                         <span class="role-badge" style="background:{{ $rc['bg'] }};color:{{ $rc['color'] }}">
-                            <i class="bi {{ $rc['icon'] }}"></i> {{ $membre->role }}
+                            <i class="bi {{ $rc['icon'] }}"></i> {{ $membre->libelleRole() }}
                         </span>
                     </td>
                     <td class="hide-mobile">
@@ -406,13 +403,13 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
 <div class="membres-section" data-msection="agents">
 <div class="section-sep agents-ia" style="margin-top:2rem">
     <div class="section-sep-line"></div>
-    <span class="section-sep-label">🤖 Agents IA ({{ $agentsIa->count() }})</span>
+    <span class="section-sep-label"><i class="bi bi-cpu" aria-hidden="true"></i> Agents IA ({{ $agentsIa->count() }})</span>
     <div class="section-sep-line"></div>
 </div>
 
 <button class="agents-accordeon-toggle" id="agentsToggle" onclick="toggleAgents()" aria-expanded="false">
     <span style="display:flex;align-items:center;gap:.65rem">
-        <span style="background:rgba(255,255,255,.15);border-radius:8px;padding:.25rem .5rem;font-size:.8rem">🤖</span>
+        <span style="background:rgba(255,255,255,.15);border-radius:8px;padding:.25rem .5rem;font-size:.8rem"><i class="bi bi-cpu" aria-hidden="true"></i></span>
         {{ $agentsIa->count() }} agent(s) IA enregistré(s)
         @php $actifs = $agentsIa->filter(fn($a) => $a->sessionActive() !== null)->count(); @endphp
         @if($actifs > 0)
@@ -463,12 +460,12 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                         </td>
                         <td>
                             <div style="display:flex;align-items:center;gap:.75rem">
-                                <div class="membre-avatar" style="background:{{ $agent->agent_couleur ?? '#7c3aed' }};border-radius:50%">
+                                <div class="membre-avatar" style="background:{{ $agent->couleur_avatar }};border-radius:50%">
                                     {{ strtoupper(substr($agent->agent_code ?? 'A', 0, 2)) }}
                                 </div>
                                 <div>
-                                    <div class="membre-nom" style="color:#4c1d95;display:flex;align-items:center;gap:.4rem">
-                                        <span title="Rang hiérarchique" style="font-size:.6rem;font-weight:800;background:#ede9fe;color:#6d28d9;padding:.1rem .4rem;border-radius:6px">#{{ $rang }}</span>
+                                    <div class="membre-nom" style="color:#0E2350;display:flex;align-items:center;gap:.4rem">
+                                        <span title="Rang hiérarchique" style="font-size:.6rem;font-weight:800;background:#EEF3FA;color:#003366;padding:.1rem .4rem;border-radius:6px">#{{ $rang }}</span>
                                         {{ $agent->nom_complet }}
                                     </div>
                                     <div style="font-size:.72rem;color:#94a3b8">{{ $agent->username }}</div>
@@ -487,7 +484,7 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                         </td>
                         <td class="hide-mobile">
                             @if($rapports > 0)
-                            <span style="background:#f5f3ff;color:#7c3aed;font-size:.78rem;font-weight:700;padding:.2rem .55rem;border-radius:20px">
+                            <span style="background:#EEF3FA;color:#003366;font-size:.78rem;font-weight:700;padding:.2rem .55rem;border-radius:20px">
                                 {{ $rapports }} rapport(s)
                             </span>
                             @else
@@ -496,8 +493,8 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                         </td>
                         <td>
                             <div style="display:flex;align-items:center;gap:.25rem">
-                                <a href="{{ route('membres.edit', $agent) }}" class="action-link" style="color:#7c3aed" title="Modifier"><i class="bi bi-pencil"></i></a>
-                                <a href="{{ route('agents.rapports') }}?agent_id={{ $agent->id }}" class="action-link" style="color:#7c3aed" title="Voir rapports"><i class="bi bi-file-earmark-text"></i></a>
+                                <a href="{{ route('membres.edit', $agent) }}" class="action-link" style="color:#003366" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ route('agents.rapports') }}?agent_id={{ $agent->id }}" class="action-link" style="color:#003366" title="Voir rapports"><i class="bi bi-file-earmark-text"></i></a>
                                 <form method="POST" action="{{ route('membres.destroy', $agent) }}" onsubmit="return confirm('Supprimer l\'agent {{ $agent->agent_code }} ?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="action-del" title="Supprimer"><i class="bi bi-trash"></i></button>
@@ -518,7 +515,7 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
 <div class="modal-overlay" id="modalAgent" onclick="fermerModalAgent(event)">
     <div class="modal-box">
         <div class="modal-header">
-            <div class="modal-header-title">🤖 Nouvel agent IA</div>
+            <div class="modal-header-title"><i class="bi bi-cpu" aria-hidden="true"></i> Nouvel agent IA</div>
             <button class="modal-close" onclick="document.getElementById('modalAgent').classList.remove('open')">✕</button>
         </div>
         <form method="POST" action="{{ route('membres.storeAgent') }}">
@@ -546,7 +543,7 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
                 <div class="modal-form-group">
                     <label class="modal-label">Couleur avatar</label>
                     <div style="display:flex;align-items:center;gap:.75rem">
-                        <input type="color" name="agent_couleur" value="{{ old('agent_couleur', '#7c3aed') }}"
+                        <input type="color" name="agent_couleur" value="{{ old('agent_couleur', '#003366') }}"
                                style="width:48px;height:38px;border-radius:8px;border:1.5px solid #e2e8f0;padding:2px;cursor:pointer">
                         <span style="font-size:.82rem;color:#64748b">Couleur de l'avatar de l'agent dans l'interface</span>
                     </div>
@@ -555,7 +552,7 @@ $avatarColors = ['#003366','#CC5500','#7C3AED','#059669','#DC2626','#D97706','#0
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-modal-cancel" onclick="document.getElementById('modalAgent').classList.remove('open')">Annuler</button>
-                <button type="submit" class="btn-modal-submit">🤖 Créer l'agent</button>
+                <button type="submit" class="btn-modal-submit"><i class="bi bi-cpu" aria-hidden="true"></i> Créer l'agent</button>
             </div>
         </form>
     </div>

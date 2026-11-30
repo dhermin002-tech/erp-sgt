@@ -18,7 +18,7 @@ class TacheCreeeNotification extends Notification
     public function toArray(object $notifiable): array
     {
         $estAgent = $this->createur->type_compte === 'agent_ia';
-        $auteur   = $estAgent ? "🤖 {$this->createur->nom_complet}" : $this->createur->nom_complet;
+        $auteur   = $estAgent ? "l'agent IA {$this->createur->nom_complet}" : $this->createur->nom_complet;
 
         return [
             'type'      => 'creation',

@@ -1,0 +1,241 @@
+/* ============================================================================
+   SGT KayTechnologie — COUCHE SYSTÈME v1.0 (DESIGN-3011, 30/11/2026)
+   Chargée en DERNIER (après les styles des pages) : composants communs
+   — en-tête de page, état vide, pagination, tableaux en cartes sur mobile,
+   pastille IA, focus clavier. Charte : #003366 / #CC5500 / #8B0000 / #f3f1ec.
+   ============================================================================ */
+
+:root {
+  --sgt-navy: #003366;
+  --sgt-navy-deep: #0E2350;
+  --sgt-orange: #CC5500;
+  --sgt-orange-vif: #E0600F;
+  --sgt-rouge: #8B0000;
+  --sgt-texte: #1E293B;
+  --sgt-texte-2: #475569;
+  --sgt-texte-3: #64748B;
+  --sgt-bord: #E2E8F0;
+  --sgt-rayon: 12px;
+  --kt-purple: #0E7490;
+}
+
+/* ── Accessibilité : focus clavier visible partout ─────────────────────────── */
+a:focus-visible, button:focus-visible, select:focus-visible,
+input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--sgt-orange);
+  outline-offset: 2px;
+}
+
+/* ── En-tête de page unique (<x-page-header>) ──────────────────────────────── */
+.sgt-ph {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  background: linear-gradient(125deg, #0E2350 0%, #003366 55%, #102A5C 100%);
+  border-radius: 14px; padding: 1.15rem 1.5rem; margin-bottom: 1.25rem;
+  box-shadow: 0 8px 30px rgba(14,35,80,.22);
+  color: #fff;
+}
+.sgt-ph::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.sgt-ph-texte { min-width: 0; flex: 1 1 280px; }
+.sgt-ph h1 {
+  font-family: 'Archivo', var(--font-display), system-ui, sans-serif;
+  font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.25;
+  color: #fff; margin: 0; display: flex; align-items: center; gap: .55rem; flex-wrap: wrap;
+}
+.sgt-ph h1 > i { font-size: 1.15rem; opacity: .9; }
+.sgt-ph-sous { color: rgba(255,255,255,.72); font-size: .86rem; margin: .3rem 0 0; line-height: 1.45; }
+.sgt-ph-sous a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.sgt-ph-retour {
+  display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .35rem;
+  color: rgba(255,255,255,.8); font-size: .82rem; text-decoration: none; min-height: 32px;
+}
+.sgt-ph-retour:hover { color: #fff; text-decoration: underline; }
+.sgt-ph-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.sgt-ph-actions .sgt-btn-ph, .sgt-ph-actions a.btn, .sgt-ph-actions button.btn {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 42px;
+  padding: .55rem 1.05rem; border-radius: 9px; border: none; cursor: pointer;
+  font-weight: 600; font-size: .88rem; text-decoration: none;
+  background: linear-gradient(135deg, #E0600F, #CC5500); color: #fff;
+  box-shadow: 0 4px 14px rgba(204,85,0,.35);
+}
+.sgt-ph-actions .sgt-btn-ph.secondaire {
+  background: rgba(255,255,255,.12); box-shadow: none; border: 1px solid rgba(255,255,255,.28);
+}
+.sgt-ph-actions .sgt-btn-ph:hover { filter: brightness(1.06); }
+.sgt-chip-ia {
+  display: inline-flex; align-items: center; gap: .25rem;
+  font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: .15rem .5rem; border-radius: 999px;
+  background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3);
+}
+.sgt-chip-ia.clair { background: #FFF1E6; color: #9A3F00; border-color: #FBD5B5; }
+
+@media (max-width: 640px) {
+  .sgt-ph { padding: 1rem 1.05rem; border-radius: 12px; }
+  .sgt-ph h1 { font-size: 1.15rem; }
+  .sgt-ph-actions { width: 100%; }
+  .sgt-ph-actions .sgt-btn-ph, .sgt-ph-actions a.btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ── État vide (<x-etat-vide>) ────────────────────────────────────────────── */
+.sgt-vide {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: .55rem;
+  padding: 2.25rem 1.25rem; border: 1.5px dashed var(--sgt-bord); border-radius: var(--sgt-rayon);
+  background: #fff; color: var(--sgt-texte-2);
+}
+.sgt-vide-icone {
+  width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: #EEF3FA; color: var(--sgt-navy); font-size: 1.45rem;
+}
+.sgt-vide-titre { font-weight: 700; color: var(--sgt-texte); font-size: .98rem; }
+.sgt-vide-texte { font-size: .86rem; max-width: 46ch; line-height: 1.5; }
+.sgt-vide-action {
+  margin-top: .35rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px;
+  padding: .5rem 1rem; border-radius: 9px; background: var(--sgt-orange); color: #fff;
+  text-decoration: none; font-weight: 600; font-size: .86rem;
+}
+
+/* ── Pagination (vendor/pagination/sgt.blade.php) ──────────────────────────── */
+.sgt-pagination { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin-top: 1.25rem; }
+.sgt-pagination ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+.sgt-pagination a, .sgt-pagination span.sgt-pg {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  min-width: 40px; height: 40px; padding: 0 .7rem; border-radius: 9px;
+  border: 1px solid var(--sgt-bord); background: #fff; color: var(--sgt-texte);
+  font-size: .86rem; font-weight: 600; text-decoration: none;
+}
+.sgt-pagination a:hover { border-color: var(--sgt-navy); color: var(--sgt-navy); }
+.sgt-pagination .actif span.sgt-pg { background: var(--sgt-navy); border-color: var(--sgt-navy); color: #fff; }
+.sgt-pagination .inactif span.sgt-pg { color: #94A3B8; background: #F8FAFC; }
+.sgt-pagination .sgt-pg-info { font-size: .8rem; color: var(--sgt-texte-3); }
+.sgt-pagination .sgt-pg-court { display: none; }
+@media (max-width: 640px) {
+  .sgt-pagination .sgt-pg-long { display: none; }
+  .sgt-pagination .sgt-pg-court { display: flex; }
+}
+
+/* ── Tableaux en cartes sur téléphone (.sgt-table-cartes + td[data-label]) ── */
+@media (max-width: 640px) {
+  table.sgt-table-cartes, table.sgt-table-cartes tbody { display: block; width: 100%; }
+  table.sgt-table-cartes thead { display: none; }
+  table.sgt-table-cartes tr {
+    display: grid; grid-template-columns: 1fr; gap: .35rem;
+    background: #fff; border: 1px solid var(--sgt-bord); border-radius: var(--sgt-rayon);
+    padding: .85rem .95rem; margin-bottom: .65rem; box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
+  table.sgt-table-cartes td {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: 0 !important; border: none !important; min-width: 0; text-align: right;
+    font-size: .86rem;
+  }
+  table.sgt-table-cartes td::before {
+    content: attr(data-label); flex-shrink: 0; text-align: left;
+    font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--sgt-texte-3);
+  }
+  table.sgt-table-cartes td[data-label=""]::before { content: none; }
+  table.sgt-table-cartes td.sgt-td-titre { display: block; text-align: left; font-weight: 600; font-size: .95rem; order: -1; }
+  table.sgt-table-cartes td.sgt-td-titre::before { content: none; }
+  table.sgt-table-cartes td.sgt-td-large { flex-direction: column; align-items: stretch; text-align: left; }
+  table.sgt-table-cartes td.sgt-td-large > * { width: 100%; }
+  .sgt-table-enveloppe { overflow: visible !important; border: none !important; box-shadow: none !important; background: transparent !important; }
+}
+
+/* ── Défilement horizontal maîtrisé (ERR-CSS-002) ──────────────────────────── */
+.sgt-defile-x { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+
+/* ── Barre latérale : élément actif toujours orange (fin du thème violet) ─── */
+[data-direction="A"] .sidebar-nav a.nav-ia.active {
+  background: #CC5500 !important; box-shadow: 0 4px 18px rgba(204,85,0,.42) !important;
+}
+[data-direction="A"] .sidebar-nav a.nav-ia:hover { background: rgba(255,255,255,.1) !important; }
+[data-direction="A"] .sidebar-nav .nav-label.nav-label-ia { color: rgba(255,255,255,.38) !important; }
+
+/* ── Barre supérieure : bouton d'affichage ─────────────────────────────────── */
+.sgt-btn-affichage {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 36px;
+  padding: .3rem .7rem; border-radius: 8px; border: 1px solid var(--sgt-bord);
+  background: #fff; color: var(--sgt-texte-2); font-size: .8rem; font-weight: 600; cursor: pointer;
+}
+.sgt-btn-affichage:hover { border-color: var(--sgt-navy); color: var(--sgt-navy); }
+.notif-btn i { font-size: 1.15rem; color: var(--sgt-navy); }
+
+/* ── Tableau de bord : indicateurs sur 2 colonnes au téléphone ─────────────── */
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem !important; }
+  .kpi-grid > .kpi-card { min-width: 0; padding: .8rem .85rem !important; }
+  .kpi-grid > .kpi-card .kpi-value { font-size: 1.55rem !important; }
+  .kpi-grid > .kpi-card .kpi-label, .kpi-grid > .kpi-card .kpi-header { font-size: .72rem !important; }
+  .kpi-grid > .kpi-card.kpi-mise-en-avant { grid-column: 1 / -1; order: -1; }
+}
+
+/* ── Impression : uniquement le contenu ────────────────────────────────────── */
+@media print {
+  .sgt-ph { background: #003366 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+  .sgt-ph-actions, .sgt-pagination { display: none !important; }
+}
+
+/* ── Contenu Markdown rendu (App\Support\Markdown) ─────────────────────────── */
+.sgt-md { font-size: .88rem; line-height: 1.6; color: var(--sgt-texte); overflow-wrap: anywhere; }
+.sgt-md > :first-child { margin-top: 0; }
+.sgt-md > :last-child { margin-bottom: 0; }
+.sgt-md h1, .sgt-md h2, .sgt-md h3, .sgt-md h4 {
+  font-family: 'Archivo', var(--font-display), sans-serif; color: var(--sgt-navy);
+  font-weight: 700; line-height: 1.3; margin: 1rem 0 .4rem;
+}
+.sgt-md h1 { font-size: 1.1rem; } .sgt-md h2 { font-size: 1.02rem; } .sgt-md h3 { font-size: .95rem; } .sgt-md h4 { font-size: .9rem; }
+.sgt-md p { margin: .45rem 0; }
+.sgt-md ul, .sgt-md ol { margin: .4rem 0 .6rem; padding-left: 1.3rem; }
+.sgt-md li { margin: .2rem 0; }
+.sgt-md li::marker { color: var(--sgt-orange); }
+.sgt-md strong { color: #0F172A; font-weight: 700; }
+.sgt-md a { color: var(--sgt-navy); text-decoration: underline; text-underline-offset: 2px; }
+.sgt-md code { font-family: var(--font-mono, monospace); font-size: .82em; background: #F1F5F9; padding: .08rem .35rem; border-radius: 5px; }
+.sgt-md pre { background: #0F172A; color: #E2E8F0; padding: .8rem 1rem; border-radius: 10px; overflow-x: auto; overscroll-behavior-x: contain; font-size: .8rem; }
+.sgt-md pre code { background: none; padding: 0; color: inherit; }
+.sgt-md blockquote { margin: .6rem 0; padding: .4rem .9rem; border-left: 3px solid var(--sgt-orange); background: #FFF7F0; color: var(--sgt-texte-2); border-radius: 0 8px 8px 0; }
+.sgt-md table { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .82rem; display: block; overflow-x: auto; overscroll-behavior-x: contain; }
+.sgt-md th, .sgt-md td { border: 1px solid var(--sgt-bord); padding: .35rem .55rem; text-align: left; }
+.sgt-md th { background: #F8FAFC; font-weight: 700; }
+.sgt-md hr { border: none; border-top: 1px solid var(--sgt-bord); margin: .9rem 0; }
+
+/* ── Barres de filtres : deux colonnes au téléphone (moitié moins de hauteur) ─ */
+@media (max-width: 640px) {
+  .filters-bar { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem !important; align-items: end; }
+  .filters-bar .filter-group { min-width: 0 !important; flex: none !important; }
+  .filters-bar .filter-group:first-child:has(input[type="text"]) { grid-column: 1 / -1; }
+  .filters-bar select, .filters-bar input { width: 100% !important; min-width: 0 !important; }
+  .filters-bar > button, .filters-bar > .btn, .filters-bar > a { grid-column: 1 / -1; justify-content: center; }
+}
+
+/* ── Formulaires : une colonne au téléphone (dates, sites, priorités) ──────── */
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: minmax(0, 1fr) !important; }
+  .form-row > * { min-width: 0; }
+  input[type="date"], input[type="datetime-local"] { max-width: 100%; min-width: 0; }
+}
+
+/* ── Action principale : toujours orange (Filtrer, Enregistrer) ────────────── */
+.btn-filter, .btn-save {
+  background: linear-gradient(135deg, #E0600F, #CC5500) !important;
+  color: #fff !important; border: none !important;
+  box-shadow: 0 4px 14px rgba(204,85,0,.3) !important;
+}
+.btn-filter:hover, .btn-save:hover { filter: brightness(1.06); }
+
+/* DESIGN-3011 N1 — la priorité a une forme propre (contour + drapeau), distincte des pastilles de statut */
+.kt-prio{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;line-height:1.4;padding:.15rem .5rem;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#475569;white-space:nowrap}
+.kt-prio i{font-size:.7rem;color:#94A3B8}
+.kt-prio[data-prio="urgente"]{color:#B91C1C;border-color:#FECACA}
+.kt-prio[data-prio="urgente"] i{color:#B91C1C}
+.kt-prio[data-prio="haute"]{color:#9A3F00;border-color:#FED7AA}
+.kt-prio[data-prio="haute"] i{color:#CC5500}
+
+/* Utilitaires d'espacement (Bootstrap CSS n'est pas chargé, seules ses icônes le sont) */
+.me-1{margin-right:.25rem}.ms-1{margin-left:.25rem}.mb-3{margin-bottom:1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Onglets qui défilent : signal de bord sur mobile */
+@media (max-width:640px){.profil-tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}

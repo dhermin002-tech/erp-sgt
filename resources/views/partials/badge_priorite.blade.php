@@ -1,18 +1,4 @@
 @php
-$cles = [
-    'urgente' => 'stop',
-    'haute'   => 'wait',
-    'normale' => 'progress',
-    'basse'   => 'todo',
-];
-$icones = [
-    'urgente' => '🔴',
-    'haute'   => '🟠',
-    'normale' => '🔵',
-    'basse'   => '⚪',
-];
-$cle = $cles[$priorite] ?? 'todo';
+$libellesPrio = ['urgente' => 'Urgente', 'haute' => 'Haute', 'normale' => 'Normale', 'basse' => 'Basse'];
 @endphp
-<span class="kt-status" data-st="{{ $cle }}">
-    <span class="dot"></span>{{ ucfirst($priorite) }}
-</span>
+<span class="kt-prio" data-prio="{{ $priorite }}" title="Priorité"><i class="bi bi-flag-fill" aria-hidden="true"></i>{{ $libellesPrio[$priorite] ?? ucfirst($priorite) }}</span>

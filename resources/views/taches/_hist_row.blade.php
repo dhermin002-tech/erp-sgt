@@ -9,15 +9,15 @@
         <div class="hist-row-title">{{ $tache->titre }}</div>
         <div class="hist-row-meta">
             @if($isArchivee)
-                <span class="badge-archive">📦 Archivée</span>
+                <span class="badge-archive"><i class="bi bi-archive" aria-hidden="true"></i> Archivée</span>
             @else
-                <span class="badge-termine">✅ Terminée</span>
+                <span class="badge-termine"><i class="bi bi-check-circle" aria-hidden="true"></i> Terminée</span>
             @endif
             @if($tache->projetRattache && ! $tache->projetRattache->technique)
-            <span>📂 {{ $tache->projetRattache->libelle }}</span>
+            <span><i class="bi bi-folder2-open" aria-hidden="true"></i> {{ $tache->projetRattache->libelle }}</span>
             @endif
-            <span>👤 {{ $resps }}</span>
-            <span>📅 {{ $tache->updated_at?->format('d/m/Y') ?? '—' }}</span>
+            <span><i class="bi bi-person" aria-hidden="true"></i> {{ $resps }}</span>
+            <span><i class="bi bi-calendar3" aria-hidden="true"></i> {{ $tache->updated_at?->format('d/m/Y') ?? '—' }}</span>
         </div>
     </div>
     <div class="hist-row-actions">

@@ -273,7 +273,7 @@ class RapportProjetService
                 $md .= "### Étapes réalisées\n" . $cochees->map(fn ($c) => "- #{$c->tache_id} · {$c->titre}")->implode("\n") . "\n\n";
             }
             if ($revues->isNotEmpty()) {
-                $md .= "### Revues des doyens\n" . $revues->map(fn ($r) => "- {$r->doyen_code} ({$r->domaine}) : " . $r->libelleVerdict() . ($r->score !== null ? " — {$r->score}/100" : ''))->implode("\n") . "\n\n";
+                $md .= "### Revues des doyens\n" . $revues->map(fn ($r) => "- {$r->libelleDoyen()} ({$r->libelleDomaine()}) : " . $r->libelleVerdict() . ($r->score !== null ? " — {$r->score}/100" : ''))->implode("\n") . "\n\n";
             }
             if ($nouveauxPoints->isNotEmpty() || $leves->isNotEmpty()) {
                 $md .= "### Points d'attention\n"

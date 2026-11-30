@@ -4,23 +4,28 @@
 @include('ordres-ia.styles')
 
 @section('content')
-<div class="ordres-ia">
-    <a href="{{ route('ordres-ia.index') }}">Retour aux ordres IA</a>
-    <h1>Ordre IA #{{ $ordre->id }}</h1>
+<x-page-header :titre="'Ordre IA n° ' . $ordre->id" icone="bi-inboxes" :ia="true"
+    :retour="route('ordres-ia.index')" retour-libelle="Retour aux ordres IA"
+    :sous-titre="$ordre->libelleStatut() . ' · ' . $ordre->libelleCible() . ' · ' . $ordre->projet_dossier" />
+
+<div class="ordres-detail">
     <article class="ordres-carte">
-        <h2><a href="{{ route('taches.show', $ordre->tache) }}">{{ $ordre->tache->titre }}</a></h2>
-        <p>{{ $ordre->libelleStatut() }} · {{ $ordre->libelleCible() }} · {{ $ordre->projet_dossier }}</p>
-        <p>Émis par {{ $ordre->emetteur?->nom_complet ?? 'Compte supprimé' }} le {{ $ordre->created_at->format('d/m/Y à H:i') }}</p>
-        @if($ordre->pris_par_agent)
-            <p>Pris par {{ $ordre->pris_par_agent }} le {{ $ordre->pris_le?->format('d/m/Y à H:i') }}</p>
-        @endif
+        <h2><i class="bi bi-check2-square" aria-hidden="true"></i> Tâche</h2>
+        <p><a href="{{ route('taches.show', $ordre->tache) }}">{{ $ordre->tache->titre }}</a></p>
+        <dl class="ordre-infos">
+            <div><dt>Statut</dt><dd><span class="ordre-statut ordre-statut--{{ $ordre->statut }}">{{ $ordre->libelleStatut() }}</span></dd></div>
+            <div><dt>Émis par</dt><dd>{{ $ordre->emetteur?->nom_complet ?? 'Compte supprimé' }}, le {{ $ordre->created_at->timezone('Africa/Libreville')->format('d/m/Y à H:i') }}</dd></div>
+            @if($ordre->pris_par_agent)
+                <div><dt>Pris par</dt><dd>{{ $ordre->pris_par_agent }}, le {{ $ordre->pris_le?->timezone('Africa/Libreville')->format('d/m/Y à H:i') }}</dd></div>
+            @endif
+        </dl>
     </article>
     <section class="ordres-carte">
-        <h2>Consigne</h2>
+        <h2><i class="bi bi-chat-left-text" aria-hidden="true"></i> Consigne</h2>
         <p class="ordres-texte">{{ $ordre->consigne }}</p>
     </section>
     <section class="ordres-carte">
-        <h2>Compte rendu</h2>
+        <h2><i class="bi bi-journal-check" aria-hidden="true"></i> Compte rendu</h2>
         <p class="ordres-texte">{{ $ordre->compte_rendu ?: 'Aucun compte rendu disponible.' }}</p>
     </section>
 </div>

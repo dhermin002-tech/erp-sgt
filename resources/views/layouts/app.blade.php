@@ -6,9 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SGT') — KayTechnologie</title>
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="alternate icon" href="{{ asset('favicon.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <meta name="theme-color" content="#003366">
 
     <link rel="stylesheet" href="{{ asset('charte-graphique.css') }}">
@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="{{ asset('sgt-eclat.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('sgt-systeme.css') }}?v=3011">
 
     <style>
         /* ── Overrides layout ─────────────────────────────── */
@@ -55,7 +56,7 @@
             box-shadow: 0 1px 6px rgba(0,0,0,.2);
         }
         [data-direction="A"] .sidebar-logo .logo-img-wrap img {
-            width: 96px; height: auto;
+            width: 168px; height: auto;
             display: block;
         }
         [data-direction="A"] .sidebar-logo .logo-sub {
@@ -93,13 +94,13 @@
             color: rgba(255,255,255,.25); padding: .9rem 1.25rem .35rem;
             text-transform: uppercase;
         }
-        /* Groupe Agents IA — identité violette */
+        /* Groupe Agents IA */
         [data-direction="A"] .sidebar-nav .nav-label.nav-label-ia {
-            color: #a78bfa; display: flex; align-items: center; gap: .4rem;
+            color: #94A3B8; display: flex; align-items: center; gap: .4rem;
         }
-        [data-direction="A"] .sidebar-nav a.nav-ia:hover { background: rgba(124,58,237,.22); }
+        [data-direction="A"] .sidebar-nav a.nav-ia:hover { background: rgba(0,51,102,.22); }
         [data-direction="A"] .sidebar-nav a.nav-ia.active {
-            background: #6D28D9; box-shadow: 0 4px 14px rgba(109,40,217,.45);
+            background: #003366; box-shadow: 0 4px 14px rgba(0,51,102,.45);
         }
         .nav-ordre-compteur {
             margin-inline-start: auto; border-radius: 100px; padding: .12rem .45rem;
@@ -229,7 +230,7 @@
         .role-chip[data-role="manager"]    { background: rgba(0,51,102,.12);  color: #003366; }
         .role-chip[data-role="technicien"] { background: rgba(37,99,235,.12); color: #1D4ED8; }
         .role-chip[data-role="agent"]      { background: rgba(22,163,74,.12); color: #16A34A; }
-        .role-chip[data-role="dev"]        { background: rgba(126,34,206,.12);color: #7E22CE; }
+        .role-chip[data-role="dev"]        { background: rgba(0,51,102,.12);color: #003366; }
         .role-chip[data-role="stagiaire"]  { background: rgba(100,116,139,.12);color: #475569; }
         /* fallback si rôle inconnu */
         .role-chip:not([data-role])        { background: var(--kt-orange-soft); color: var(--kt-orange); }
@@ -243,14 +244,15 @@
                 gap: .45rem;
             }
             .mobile-logo-wrap img {
-                height: 30px; width: auto;
+                height: 32px; width: 32px;
                 background: #fff;
-                border-radius: 6px;
-                padding: 2px 5px;
+                border-radius: 50%;
+                padding: 1px;
                 display: block;
+                box-shadow: 0 1px 4px rgba(0,0,0,.12);
             }
             .mobile-logo-wrap .mobile-logo-name {
-                font-family: 'Space Grotesk', sans-serif;
+                font-family: 'Archivo', var(--font-display), sans-serif;
                 font-size: .82rem; font-weight: 700;
                 color: var(--kt-navy, #003366);
                 letter-spacing: .03em;
@@ -297,10 +299,13 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo">
             <div class="logo-img-wrap">
-                <img src="{{ asset('images/logo-kt.jpg') }}" alt="KayTechnologie"
-                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <picture>
+                    <source srcset="{{ asset('images/logo-kaytech-480.webp') }}" type="image/webp">
+                    <img src="{{ asset('images/logo-kaytech-480.png') }}" alt="KayTechnologie Gabon — LAN, Software, Hardware" width="168" height="110"
+                         onerror="this.closest('picture').style.display='none';this.closest('.logo-img-wrap').querySelector('.logo-repli').style.display='flex'">
+                </picture>
                 {{-- Fallback texte si image absente --}}
-                <span style="display:none;align-items:center;gap:.4rem;font-family:'IBM Plex Sans',sans-serif;font-weight:800;font-size:1.1rem;color:#1a1a1a">
+                <span class="logo-repli" style="display:none;align-items:center;gap:.4rem;font-family:'IBM Plex Sans',sans-serif;font-weight:800;font-size:1.1rem;color:#1a1a1a">
                     <span style="background:#8B0000;color:#fff;border-radius:6px;padding:.2rem .5rem">KT</span>
                     <span style="color:#1a1a1a">Kay<span style="color:#CC5500">Tech</span></span>
                 </span>
@@ -333,10 +338,10 @@
             <a href="{{ route('sites.index') }}" class="{{ request()->routeIs('sites.*') ? 'active' : '' }}">
                 <i class="bi bi-geo-alt"></i> Sites
             </a>
-            <div class="nav-label nav-label-ia">🤖 Agents IA</div>
+            <div class="nav-label nav-label-ia"><i class="bi bi-cpu" aria-hidden="true"></i> Agents IA</div>
             <a href="{{ route('ordres-ia.index') }}" class="nav-ia {{ request()->routeIs('ordres-ia.*') ? 'active' : '' }}">
                 <i class="bi bi-inboxes"></i> Ordres IA
-                <span class="nav-ordre-compteur" aria-label="{{ $ordresEnAttente }} {{ $ordresEnAttente === 1 ? 'ordre' : 'ordres' }} en attente">{{ $ordresEnAttente }}</span>
+                @if($ordresEnAttente > 0)<span class="nav-ordre-compteur" aria-label="{{ $ordresEnAttente }} {{ $ordresEnAttente === 1 ? 'ordre' : 'ordres' }} en attente">{{ $ordresEnAttente }}</span>@endif
             </a>
             <a href="{{ route('agents.taches') }}" class="nav-ia {{ request()->routeIs('agents.taches') ? 'active' : '' }}">
                 <i class="bi bi-list-check"></i> Tâches IA
@@ -363,22 +368,22 @@
             <div style="display:flex;align-items:center;gap:.75rem">
                 {{-- Logo SGT visible sur mobile à gauche du hamburger --}}
                 <span class="mobile-logo-wrap">
-                    <img src="{{ asset('images/logo-kt.jpg') }}" alt="SGT"
+                    <img src="{{ asset('images/kt-embleme-256.png') }}" alt="" width="30" height="30"
                          onerror="this.style.display='none'">
                     <span class="mobile-logo-name">SGT</span>
                 </span>
-                <button class="hamburger" onclick="toggleSidebarMobile()" aria-label="Menu">
+                <button type="button" class="hamburger" onclick="toggleSidebarMobile()" aria-label="Ouvrir le menu">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 {{-- Direction B logo --}}
                 <span class="top-bar-logo" style="display:none">
-                    <img src="{{ asset('images/logo-kt.jpg') }}" alt="KayTechnologie">
+                    <img src="{{ asset('images/logo-kaytech-480.png') }}" alt="KayTechnologie Gabon" height="36">
                     <span class="logo-sep"></span>
                     <span class="logo-app">SGT</span>
                 </span>
                 {{-- Direction B nav --}}
                 <nav class="top-nav">
-                    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Tableau de bord</a>
                     <a href="{{ route('projets.index') }}" class="{{ request()->routeIs('projets.*') ? 'active' : '' }}">Projets @if(! empty($rajADecider))<span class="nav-ordre-compteur">{{ $rajADecider }}</span>@endif</a>
                     <a href="{{ route('taches.index') }}" class="{{ request()->routeIs('taches.index','taches.show','taches.create','taches.edit') ? 'active' : '' }}">Tâches</a>
                     <a href="{{ route('taches.archives') }}" class="{{ request()->routeIs('taches.archives') ? 'active' : '' }}">Historique</a>
@@ -387,9 +392,9 @@
                     </a>
                     @if(auth()->user()->isManager())
                     <a href="{{ route('ordres-ia.index') }}" class="{{ request()->routeIs('ordres-ia.*') ? 'active' : '' }}">
-                        Ordres IA <span class="nav-ordre-compteur">{{ $ordresEnAttente }}</span>
+                        Ordres IA @if($ordresEnAttente > 0)<span class="nav-ordre-compteur">{{ $ordresEnAttente }}</span>@endif
                     </a>
-                    <a href="#">Membres</a>
+                    <a href="{{ route('membres.index') }}" class="{{ request()->routeIs('membres.*') ? 'active' : '' }}">Membres</a>
                     <a href="{{ route('sites.index') }}" class="{{ request()->routeIs('sites.*') ? 'active' : '' }}">Sites</a>
                     @endif
                 </nav>
@@ -397,31 +402,15 @@
 
             {{-- Droite : notifs + user --}}
             <div style="display:flex;align-items:center;gap:.75rem">
-                {{-- Bascule lang FR/EN --}}
-                @php $locale = app()->getLocale(); @endphp
-                <div class="lang-switch" style="display:flex;align-items:center;gap:.2rem;font-size:.78rem;font-weight:700">
-                    <form method="POST" action="{{ route('preferences.locale') }}" style="display:inline">
-                        @csrf
-                        <input type="hidden" name="locale" value="fr">
-                        <button type="submit" style="background:none;border:none;cursor:pointer;padding:.2rem .35rem;border-radius:4px;font-weight:700;font-size:.78rem;{{ $locale==='fr' ? 'color:var(--kt-navy);text-decoration:underline' : 'color:var(--slate-400)' }}">FR</button>
-                    </form>
-                    <span style="color:var(--slate-300)">|</span>
-                    <form method="POST" action="{{ route('preferences.locale') }}" style="display:inline">
-                        @csrf
-                        <input type="hidden" name="locale" value="en">
-                        <button type="submit" style="background:none;border:none;cursor:pointer;padding:.2rem .35rem;border-radius:4px;font-weight:700;font-size:.78rem;{{ $locale==='en' ? 'color:var(--kt-navy);text-decoration:underline' : 'color:var(--slate-400)' }}">EN</button>
-                    </form>
-                </div>
-
                 {{-- Bascule thème A/B --}}
-                <button class="direction-toggle" onclick="toggleDirectionAjax()" style="background:none;border:none;cursor:pointer;font-size:.82rem;color:var(--slate-500);padding:.2rem .4rem;border-radius:5px;border:1px solid var(--slate-200)" title="Direction A/B">
-                    🎨 <span id="dirLabel">Dir. {{ auth()->user()->direction_ui }}</span>
+                <button type="button" class="direction-toggle sgt-btn-affichage" onclick="toggleDirectionAjax()" title="Changer la disposition du menu (latéral ou horizontal)">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i> <span id="dirLabel">{{ (auth()->user()->direction_ui ?? 'A') === 'B' ? 'Menu horizontal' : 'Menu latéral' }}</span>
                 </button>
 
                 {{-- Notifications --}}
                 <div class="user-menu" id="notifMenu">
-                    <button class="notif-btn" onclick="toggleNotifDropdown()" title="Notifications" id="notifBell">
-                        🔔
+                    <button type="button" class="notif-btn" onclick="toggleNotifDropdown()" title="Notifications" aria-label="Notifications" id="notifBell">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
                         @php $nbNotifs = auth()->user()->unreadNotifications()->count(); @endphp
                         @if($nbNotifs > 0)
                         <span class="notif-badge" id="notifBadge">{{ $nbNotifs > 9 ? '9+' : $nbNotifs }}</span>
@@ -441,8 +430,8 @@
                         @forelse($recentes as $notif)
                         @php $data = $notif->data; @endphp
                         <a href="{{ $data['url'] ?? '#' }}" style="display:block;padding:.6rem 1rem;border-bottom:1px solid var(--slate-50);text-decoration:none;background:{{ is_null($notif->read_at) ? 'var(--slate-50)' : '#fff' }}">
-                            <div style="font-size:.82rem;color:var(--slate-700);font-weight:{{ is_null($notif->read_at) ? '600' : '400' }};line-height:1.4">{{ $data['message'] ?? '—' }}</div>
-                            <div style="font-size:.72rem;color:var(--slate-400);margin-top:.2rem">{{ $notif->created_at->diffForHumans() }}</div>
+                            <div style="font-size:.82rem;color:var(--slate-700);font-weight:{{ is_null($notif->read_at) ? '600' : '400' }};line-height:1.4">{{ \App\Support\MessageNotification::texte($data['message'] ?? null) }}</div>
+                            <div style="font-size:.72rem;color:var(--slate-500);margin-top:.2rem">{{ $notif->created_at->diffForHumans() }}</div>
                         </a>
                         @empty
                         <div style="padding:1rem;text-align:center;font-size:.85rem;color:var(--slate-400)">Aucune notification</div>
@@ -453,17 +442,17 @@
 
                 {{-- User menu --}}
                 <div class="user-menu">
-                    <button class="user-btn" onclick="this.nextElementSibling.classList.toggle('open')">
+                    <button type="button" class="user-btn" aria-label="Menu du compte" onclick="this.nextElementSibling.classList.toggle('open')">
                         <span class="user-fullname" style="font-size:.875rem;font-weight:600;color:var(--slate-700)">{{ auth()->user()->nom_complet }}</span>
-                        <span class="role-chip" data-role="{{ strtolower(auth()->user()->role) }}">{{ auth()->user()->role }}</span>
+                        <span class="role-chip" data-role="{{ strtolower(auth()->user()->role) }}">{{ auth()->user()->libelleRole() }}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="user-dropdown">
-                        <a href="{{ route('profil.index') }}">👤 Mon profil</a>
-                        <a href="{{ route('preferences.index') }}">⚙️ Préférences</a>
+                        <a href="{{ route('profil.index') }}"><i class="bi bi-person" aria-hidden="true"></i> Mon profil</a>
+                        <a href="{{ route('preferences.index') }}"><i class="bi bi-sliders" aria-hidden="true"></i> Préférences</a>
                         <hr class="divider">
                         {{-- ERR-PHP-002 : logout via fetch() + finally pour éviter erreur CSRF 419 --}}
-                        <button onclick="logoutSafe()">🚪 Se déconnecter</button>
+                        <button type="button" onclick="logoutSafe()"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</button>
                     </div>
                 </div>
             </div>
@@ -527,7 +516,7 @@ function toggleDirectionAjax() {
             html.dataset.direction = d.direction;
             localStorage.setItem('sgt_direction', d.direction);
             const lbl = document.getElementById('dirLabel');
-            if (lbl) lbl.textContent = 'Dir. ' + d.direction;
+            if (lbl) lbl.textContent = d.direction === 'B' ? 'Menu horizontal' : 'Menu latéral';
             syncDirectionUI();
         }
     });
@@ -600,7 +589,7 @@ document.addEventListener('DOMContentLoaded', function () {
         function update(now) {
             var progress = Math.min((now - start) / duration, 1);
             var eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = Math.round(eased * target);
+            el.textContent = Math.round(eased * target) + (el.dataset.suffixe || '');
             if (progress < 1) requestAnimationFrame(update);
         }
         requestAnimationFrame(update);

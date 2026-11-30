@@ -1,8 +1,7 @@
 @extends('layouts.app')
 @section('title','Nouveau site')
 @section('content')
-<div style="margin-bottom:1rem"><a href="{{ route('sites.index') }}" style="color:var(--slate-500);font-size:.875rem;text-decoration:none">← Sites</a>
-<h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--kt-navy);margin-top:.5rem">Nouveau site</h1></div>
+<x-page-header :titre="'Nouveau site'" icone="bi-geo-alt" :retour="route('sites.index')" retour-libelle="Retour aux sites" />
 <div style="background:var(--white);border-radius:12px;border:1px solid var(--slate-200);padding:1.5rem;max-width:500px">
 <form method="POST" action="{{ route('sites.store') }}">@csrf
 <div style="margin-bottom:1rem"><label style="display:block;font-size:.85rem;font-weight:600;color:var(--slate-700);margin-bottom:.35rem">Nom *</label>

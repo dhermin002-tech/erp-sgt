@@ -32,6 +32,25 @@ class RevueDoyen extends Model
         'go' => 'GO', 'no_go' => 'NO-GO', 'go_reserves' => 'GO avec réserves', 'en_attente' => 'En attente',
     ];
 
+    public const LIBELLES_DOYEN = [
+        'le-doyen-kt' => 'Le-Doyen-KT', 'expert-kt' => 'Expert-KT', 'le-doyen-bd-kt' => 'Le-Doyen-BD-KT',
+        'le-doyen-design' => 'Le-Doyen-Design', 'expert-cybersecurite-kt' => 'Expert Cybersécurité KT',
+        'le-doyen-audit-controle-kt' => 'Le-Doyen-Audit', 'le-doyen-infratech-kt' => 'Le-Doyen-InfraTech',
+        'doyen-controle-editorial-conformite' => 'Doyen Éditorial', 'expert-controle-editorial-conformite' => 'Expert Éditorial',
+        'le-doyen-reseaux-batiments-kt' => 'Le-Doyen-Réseaux', 'le-doyen-com-market' => 'Le-Doyen-Com',
+    ];
+
+    public function libelleDoyen(): string
+    {
+        return self::LIBELLES_DOYEN[$this->doyen_code] ?? $this->doyen_code;
+    }
+
+    public function libelleDomaine(): string
+    {
+        return ['technique' => 'Technique', 'bdd' => 'Base de données', 'design' => 'Design', 'securite' => 'Sécurité',
+            'audit' => 'Audit', 'editorial' => 'Éditorial', 'infrastructure' => 'Infrastructure'][$this->domaine] ?? ucfirst($this->domaine);
+    }
+
     public function libelleVerdict(): string
     {
         return self::LIBELLES_VERDICT[$this->verdict] ?? $this->verdict;

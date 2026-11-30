@@ -4,24 +4,6 @@
 @push('styles')
 <style>
 /* ── Hero ─── */
-.agents-hero {
-    background: linear-gradient(135deg, #1a0533 0%, #3b0764 60%, #1a0533 100%);
-    border-radius: 16px; padding: 1.4rem 1.75rem; margin-bottom: 1.35rem;
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: .75rem; position: relative; overflow: hidden;
-    box-shadow: 0 4px 24px rgba(76,29,149,.25);
-}
-.agents-hero::before {
-    content: ''; position: absolute; inset: 0;
-    background-image: radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 22px 22px; pointer-events: none;
-}
-.agents-hero-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.35rem; font-weight: 700; color: #fff;
-    letter-spacing: -.03em; display: flex; align-items: center; gap: .6rem;
-}
-.agents-hero-sub { font-size: .82rem; color: rgba(255,255,255,.5); margin-top: .2rem; }
 
 /* ── Filtres ─── */
 .filters-bar {
@@ -35,13 +17,13 @@
     padding: .4rem .75rem; border: 1.5px solid #e2e8f0; border-radius: 7px;
     font-size: .82rem; color: #334155; background: #f8fafc; outline: none; min-width: 140px;
 }
-.filter-select:focus, .filter-input:focus { border-color: #7c3aed; }
+.filter-select:focus, .filter-input:focus { border-color: #003366; }
 .btn-filter {
-    padding: .42rem 1rem; background: #7c3aed; color: #fff; border: none;
+    padding: .42rem 1rem; background: #003366; color: #fff; border: none;
     border-radius: 7px; font-size: .82rem; font-weight: 600; cursor: pointer;
     align-self: flex-end; transition: background .15s;
 }
-.btn-filter:hover { background: #6d28d9; }
+.btn-filter:hover { background: #003366; }
 
 /* ── Table ─── */
 .table-wrapper {
@@ -54,8 +36,8 @@
     flex-wrap: wrap; gap: .5rem;
 }
 .table-header-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: .95rem; font-weight: 700; color: #1e1b4b;
+    font-family:'Archivo',var(--font-display),sans-serif;
+    font-size: .95rem; font-weight: 700; color: #1E293B;
     display: flex; align-items: center; gap: .5rem;
 }
 .table-kt { width: 100%; border-collapse: collapse; }
@@ -69,20 +51,21 @@
     padding: .85rem 1rem; font-size: .875rem; color: #334155;
     border-bottom: 1px solid #f8fafc; vertical-align: middle;
 }
-.table-kt tbody tr:hover { background: #faf5ff; }
+.table-kt tbody tr:hover { background: #EEF3FA; }
 .table-kt tbody tr:last-child td { border-bottom: none; }
 
 /* ── Badges ─── */
 .badge-type {
     display: inline-flex; align-items: center; gap: .3rem;
-    padding: .22rem .65rem; border-radius: 20px; font-size: .72rem; font-weight: 700;
+    padding: .22rem .65rem; border-radius: 20px; font-size: .72rem; font-weight: 700; white-space: nowrap;
 }
-.badge-type--session     { background: #ede9fe; color: #5b21b6; }
+.badge-type--session     { background: #EEF3FA; color: #0E2350; }
 .badge-type--sprint      { background: #dbeafe; color: #1d4ed8; }
 .badge-type--bug         { background: #fee2e2; color: #b91c1c; }
 .badge-type--deploiement { background: #d1fae5; color: #065f46; }
 .badge-type--audit       { background: #fef3c7; color: #92400e; }
 .badge-type--quotidien   { background: #f1f5f9; color: #475569; }
+.badge-type--synthese    { background: #FFF1E6; color: #9A3F00; }
 
 .badge-statut-ia {
     display: inline-flex; align-items: center; gap: .25rem;
@@ -94,12 +77,12 @@
 
 .agent-pill {
     display: inline-flex; align-items: center; gap: .4rem;
-    background: #f5f3ff; border-radius: 20px;
+    background: #EEF3FA; border-radius: 20px;
     padding: .2rem .7rem .2rem .3rem; font-size: .8rem;
 }
 .agent-dot {
     width: 22px; height: 22px; border-radius: 50%;
-    background: #7c3aed; color: #fff; font-size: .65rem; font-weight: 800;
+    background: #003366; color: #fff; font-size: .65rem; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
 }
 
@@ -112,11 +95,11 @@
 .btn-voir {
     display: inline-flex; align-items: center; gap: .3rem;
     padding: .3rem .7rem; border-radius: 7px;
-    background: #f5f3ff; color: #7c3aed;
-    border: 1px solid #ede9fe; font-size: .8rem; font-weight: 600;
+    background: #EEF3FA; color: #003366;
+    border: 1px solid #EEF3FA; font-size: .8rem; font-weight: 600;
     text-decoration: none; transition: all .15s; cursor: pointer;
 }
-.btn-voir:hover { background: #ede9fe; color: #5b21b6; }
+.btn-voir:hover { background: #EEF3FA; color: #0E2350; }
 
 /* ── Modal ─── */
 .modal-overlay {
@@ -134,7 +117,7 @@
     display: flex; align-items: flex-start; justify-content: space-between;
     padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9;
 }
-.modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: #1e1b4b; }
+.modal-title { font-family:'Archivo',var(--font-display),sans-serif; font-size: 1rem; font-weight: 700; color: #1E293B; }
 .modal-close {
     background: none; border: none; font-size: 1.3rem; cursor: pointer;
     color: #94a3b8; line-height: 1; transition: color .15s;
@@ -159,23 +142,30 @@
     color: #94a3b8; font-size: .9rem;
 }
 .empty-state .empty-icon { font-size: 2.5rem; display: block; margin-bottom: .75rem; }
+
+.rapport-titre { font-weight:600; color:#1E293B; font-size:.86rem; line-height:1.4; max-width:420px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.rapport-projet { font-weight:600; font-size:.84rem; color:#1E293B; }
+.niveau { display:inline-flex; margin-right:.3rem; }
+.niveau-attention { color:#B45309; }
+.niveau-erreur { color:#8B0000; }
+.rp-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:640px) {
+    .rapport-titre { max-width:none; -webkit-line-clamp:3; }
+    .btn-voir { width:100%; justify-content:center; min-height:40px; }
+    td[data-label=""] { justify-content:stretch !important; }
+}
 </style>
 @endpush
 
 @section('content')
 
-{{-- Hero ─────────────────────────────────────────────── --}}
-<div class="agents-hero">
-    <div style="position:relative;z-index:1">
-        <div class="agents-hero-title">🤖 Rapports Agents IA</div>
-        <div class="agents-hero-sub">Historique des rapports publiés par les agents IA dans le SGT</div>
-    </div>
-    <div style="position:relative;z-index:1">
-        <a href="{{ route('agents.sessions') }}" style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.12);color:#fff;padding:.5rem 1rem;border-radius:9px;text-decoration:none;font-size:.85rem;font-weight:600;border:1px solid rgba(255,255,255,.2)">
-            <i class="bi bi-play-circle"></i> Sessions agents
-        </a>
-    </div>
-</div>
+<x-page-header titre="Rapports des agents" icone="bi-file-earmark-text" :ia="true"
+    sous-titre="Rapports publiés par les agents IA dans le SGT : sessions, sprints, audits, déploiements et rapports d'évolution.">
+    <x-slot:actions>
+        <a href="{{ route('agents.sessions') }}" class="sgt-btn-ph secondaire"><i class="bi bi-play-circle" aria-hidden="true"></i> Sessions des agents</a>
+    </x-slot:actions>
+</x-page-header>
 
 {{-- Filtres ─────────────────────────────────────────────── --}}
 <form method="GET" action="{{ route('agents.rapports') }}" class="filters-bar">
@@ -193,7 +183,7 @@
         <select name="projet" class="filter-select">
             <option value="">Tous les projets</option>
             @foreach($projets as $p)
-            <option value="{{ $p }}" {{ request('projet') == $p ? 'selected' : '' }}>{{ $p }}</option>
+            <option value="{{ $p }}" {{ request('projet') == $p ? 'selected' : '' }}>{{ $libellesProjets[\App\Models\Projet::cle($p)] ?? $p }}</option>
             @endforeach
         </select>
     </div>
@@ -201,17 +191,17 @@
         <label class="filter-label">Type</label>
         <select name="type" class="filter-select">
             <option value="">Tous</option>
-            @foreach(['session','sprint','bug','deploiement','audit','quotidien'] as $t)
-            <option value="{{ $t }}" {{ request('type') == $t ? 'selected' : '' }}>{{ ucfirst($t) }}</option>
+            @foreach(\App\Models\RapportAgent::LIBELLES_TYPE as $t => $libelleType)
+            <option value="{{ $t }}" {{ request('type') == $t ? 'selected' : '' }}>{{ $libelleType }}</option>
             @endforeach
         </select>
     </div>
     <div class="filter-group">
-        <label class="filter-label">Statut</label>
+        <label class="filter-label">Niveau</label>
         <select name="statut" class="filter-select">
             <option value="">Tous</option>
-            <option value="info"    {{ request('statut') == 'info'    ? 'selected' : '' }}>Info</option>
-            <option value="warning" {{ request('statut') == 'warning' ? 'selected' : '' }}>Warning</option>
+            <option value="info"    {{ request('statut') == 'info'    ? 'selected' : '' }}>Information</option>
+            <option value="warning" {{ request('statut') == 'warning' ? 'selected' : '' }}>Attention</option>
             <option value="erreur"  {{ request('statut') == 'erreur'  ? 'selected' : '' }}>Erreur</option>
         </select>
     </div>
@@ -225,72 +215,62 @@
 <div class="table-wrapper">
     <div class="table-header">
         <div class="table-header-title">
-            <span style="background:#f5f3ff;color:#7c3aed;border-radius:8px;padding:.25rem .55rem;font-size:.85rem">📄</span>
+            <span style="background:#EEF3FA;color:#003366;border-radius:8px;padding:.25rem .55rem;font-size:.85rem"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
             {{ $rapports->total() }} rapport(s)
         </div>
-        <div style="font-size:.78rem;color:#94a3b8">{{ now()->isoFormat('D MMMM YYYY') }}</div>
+        <div style="font-size:.78rem;color:#64748B">{{ now()->isoFormat('D MMMM YYYY') }}</div>
     </div>
 
     @if($rapports->isEmpty())
-    <div class="empty-state">
-        <span class="empty-icon">📭</span>
-        Aucun rapport trouvé. Les agents IA publient leurs rapports via l'API SGT.
+    <div style="padding:1.25rem">
+        <x-etat-vide titre="Aucun rapport" icone="bi-file-earmark-text"
+            texte="Aucun rapport ne correspond à ces filtres. Les agents IA publient leurs rapports depuis leurs sessions de travail (outil publier_rapport)." />
     </div>
     @else
-    <div class="table-responsive">
-        <table class="table-kt">
+    <div class="table-responsive sgt-defile-x sgt-table-enveloppe">
+        <table class="table-kt sgt-table-cartes">
             <thead>
                 <tr>
+                    <th>Titre</th>
                     <th>Agent</th>
                     <th>Projet</th>
                     <th>Type</th>
-                    <th>Titre</th>
-                    <th>Statut</th>
                     <th>Date</th>
-                    <th></th>
+                    <th><span class="rp-sr">Action</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($rapports as $rapport)
                 <tr>
-                    <td>
-                        @if($rapport->user)
-                        <span class="agent-pill">
-                            <span class="agent-dot" style="background:{{ $rapport->user->agent_couleur ?? '#7c3aed' }}">
-                                {{ strtoupper(substr($rapport->user->agent_code ?? 'A', 0, 1)) }}
-                            </span>
-                            <span>{{ $rapport->user->agent_code ?? $rapport->user->nom_complet }}</span>
-                        </span>
-                        @else
-                        <span style="color:#94a3b8;font-size:.8rem">—</span>
-                        @endif
-                    </td>
-                    <td>
-                        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;color:#1e1b4b">{{ $rapport->projet }}</span>
-                    </td>
-                    <td>
-                        <span class="badge-type badge-type--{{ $rapport->type }}">{{ ucfirst($rapport->type) }}</span>
-                    </td>
-                    <td>
-                        <div style="max-width:260px;font-weight:600;color:#1e1b4b;font-size:.85rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">
+                    <td class="sgt-td-titre">
+                        <div class="rapport-titre">
+                            @if($rapport->statut === 'warning')<span class="niveau niveau-attention" title="Attention"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span class="rp-sr">Attention :</span></span>
+                            @elseif($rapport->statut === 'erreur')<span class="niveau niveau-erreur" title="Erreur"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><span class="rp-sr">Erreur :</span></span>@endif
                             {{ $rapport->titre }}
                         </div>
                     </td>
-                    <td>
-                        <span class="badge-statut-ia badge-statut-ia--{{ $rapport->statut }}">
-                            @if($rapport->statut === 'info') ℹ️
-                            @elseif($rapport->statut === 'warning') ⚠️
-                            @else 🔴
-                            @endif
-                            {{ ucfirst($rapport->statut) }}
+                    <td data-label="Agent">
+                        @if($rapport->user)
+                        <span class="agent-pill">
+                            <span class="agent-dot" style="background:{{ $rapport->user->couleur_avatar }}">
+                                {{ strtoupper(mb_substr($rapport->user->prenom ?: ($rapport->user->nom ?: ($rapport->user->agent_code ?? 'A')), 0, 1)) }}
+                            </span>
+                            <span>{{ $rapport->user->nom_complet ?: $rapport->user->agent_code }}</span>
                         </span>
+                        @else
+                        <span style="color:#64748B;font-size:.8rem">—</span>
+                        @endif
                     </td>
-                    <td style="color:#94a3b8;font-size:.8rem;white-space:nowrap">
-                        {{ $rapport->created_at->format('d/m/Y H:i') }}
+                    <td data-label="Projet"><span class="rapport-projet">{{ $libellesProjets[\App\Models\Projet::cle($rapport->projet)] ?? $rapport->projet }}</span></td>
+                    <td data-label="Type">
+                        <span class="badge-type badge-type--{{ $rapport->type }}">{{ $rapport->libelleType() }}</span>
                     </td>
-                    <td>
-                        <button class="btn-voir" onclick="ouvrirRapport({{ $rapport->id }})">
-                            <i class="bi bi-eye"></i> Voir
+                    <td data-label="Date" style="color:#64748B;font-size:.8rem;white-space:nowrap">
+                        {{ $rapport->created_at->timezone('Africa/Libreville')->format('d/m/Y H:i') }}
+                    </td>
+                    <td data-label="">
+                        <button type="button" class="btn-voir" onclick="ouvrirRapport({{ $rapport->id }})">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Voir
                         </button>
                     </td>
                 </tr>
@@ -302,7 +282,7 @@
 
     @if($rapports->hasPages())
     <div style="padding:1rem 1.25rem;border-top:1px solid #f1f5f9">
-        {{ $rapports->links('pagination::bootstrap-4') }}
+        {{ $rapports->links() }}
     </div>
     @endif
 </div>
@@ -318,7 +298,7 @@
             <button class="modal-close" onclick="fermerModalDirect()">✕</button>
         </div>
         <div class="modal-body">
-            <pre id="modalContenu" style="margin:0"></pre>
+            <div id="modalContenu" class="sgt-md"></div>
         </div>
     </div>
 </div>
@@ -329,12 +309,12 @@
     // crochets [...] imbriqués dans une closure (erreur « Unclosed '[' »).
     $rapportsJson = $rapports->keyBy('id')->map(fn($r) => [
         'titre'   => $r->titre,
-        'contenu' => $r->contenu,
-        'type'    => $r->type,
+        'contenu' => \App\Support\Markdown::html($r->contenu),
+        'type'    => $r->libelleType(),
         'statut'  => $r->statut,
-        'projet'  => $r->projet,
-        'agent'   => $r->user?->agent_code ?? $r->user?->nom_complet ?? '—',
-        'date'    => optional($r->created_at)->format('d/m/Y H:i'),
+        'projet'  => $libellesProjets[\App\Models\Projet::cle($r->projet)] ?? $r->projet,
+        'agent'   => $r->user?->nom_complet ?: ($r->user?->agent_code ?? '—'),
+        'date'    => optional($r->created_at)->timezone('Africa/Libreville')->format('d/m/Y H:i'),
         'meta'    => $r->meta,
     ]);
 @endphp
@@ -345,9 +325,17 @@ function ouvrirRapport(id) {
     const r = rapportsData[id];
     if (!r) return;
     document.getElementById('modalTitre').textContent = r.titre;
-    document.getElementById('modalContenu').textContent = r.contenu;
-    document.getElementById('modalMeta').innerHTML =
-        `<span>🤖 ${r.agent}</span><span>📁 ${r.projet}</span><span>${r.type}</span><span>${r.date}</span>`;
+    // contenu déjà rendu côté serveur sans HTML saisi (App\Support\Markdown) ; méta construite en texte.
+    document.getElementById('modalContenu').innerHTML = r.contenu;
+    const meta = document.getElementById('modalMeta');
+    meta.replaceChildren();
+    [['bi-cpu', r.agent], ['bi-folder2', r.projet], ['bi-tag', r.type], ['bi-clock', r.date]].forEach(([icone, texte]) => {
+        const span = document.createElement('span');
+        const i = document.createElement('i');
+        i.className = 'bi ' + icone; i.setAttribute('aria-hidden', 'true');
+        span.append(i, ' ' + (texte ?? '—'));
+        meta.append(span);
+    });
     document.getElementById('modalRapport').classList.add('open');
     document.body.style.overflow = 'hidden';
 }

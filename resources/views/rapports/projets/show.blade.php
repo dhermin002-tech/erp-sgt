@@ -12,6 +12,10 @@
 @endphp
 
 @section('content')
+<div class="rp-impression-entete" aria-hidden="true">
+    <img src="{{ asset('images/logo-kaytech-480.png') }}" alt="" style="height:60px;width:auto">
+    <div><strong>KAY TECHNOLOGIE GABON — SGT</strong><br>Rapport du projet {{ $fiche['libelle'] }} · imprimé le {{ now()->timezone('Africa/Libreville')->format('d/m/Y à H:i') }}</div>
+</div>
 @include('projets._entete')
 @php $fmt = fn ($n) => number_format((int) $n, 0, ',', ' '); @endphp
 
@@ -76,7 +80,10 @@
     <h2><i class="bi bi-journal-text"></i> Dernier rapport d'évolution</h2>
     @if($derniereSynthese)
         <div class="rp-meta" style="margin-bottom:.4rem">{{ $derniereSynthese->titre }}</div>
-        <pre class="rp-md">{{ $derniereSynthese->contenu }}</pre>
+        <div class="rp-repli" data-repli>
+            <div class="sgt-md rp-repli-contenu">{!! \App\Support\Markdown::html($derniereSynthese->contenu) !!}</div>
+            <button type="button" class="rp-btn discret rp-repli-bouton" hidden data-repli-bouton>Lire la suite</button>
+        </div>
     @else
         <p class="rp-vide">Le prochain rapport d'évolution est produit chaque soir à 21 h 00 (heure de Libreville), dès qu'il y a eu de l'activité sur le projet.</p>
     @endif
@@ -117,7 +124,7 @@
                 <div>
                     <p class="rp-sous">Revues des doyens sur ce titre</p>
                     @foreach($revuesTache as $r)
-                        <div><span class="rp-badge {{ $r->tonVerdict() }}">{{ $r->libelleVerdict() }}@if($r->score !== null) · {{ $r->score }}/100 @endif</span> {{ $r->doyen_code }} — {{ $r->revue_le->timezone($fuseau)->format('d/m/Y') }}</div>
+                        <div><span class="rp-badge {{ $r->tonVerdict() }}">{{ $r->libelleVerdict() }}@if($r->score !== null) · {{ $r->score }}/100 @endif</span> {{ $r->libelleDoyen() }} — {{ $r->revue_le->timezone($fuseau)->format('d/m/Y') }}</div>
                     @endforeach
                 </div>
                 @endif
@@ -141,15 +148,15 @@
             <summary>
                 <span class="rp-badge {{ $r->tonVerdict() }}">{{ $r->libelleVerdict() }}</span>
                 @if($r->score !== null)<b>{{ $r->score }}/100</b>@endif
-                <span><b>{{ $r->doyen_code }}</b> · {{ $r->domaine }}</span>
+                <span><b>{{ $r->libelleDoyen() }}</b> · {{ $r->libelleDomaine() }}</span>
                 <span class="rp-meta">{{ $r->revue_le->timezone($fuseau)->format('d/m/Y H:i') }}@if($r->tache) · #{{ $r->tache->id }} {{ \Illuminate\Support\Str::limit($r->tache->titre, 50) }}@endif</span>
                 @if($r->decision_manager)<span class="rp-badge neutre">Manager : {{ \App\Models\RevueDoyen::LIBELLES_DECISION[$r->decision_manager] ?? $r->decision_manager }}</span>@endif
             </summary>
             <div class="rp-revue-corps">
-                @if($r->points_valides)<h3>Points validés</h3><pre class="rp-md">{{ $r->points_valides }}</pre>@endif
-                @if($r->risques)<h3>Risques identifiés</h3><pre class="rp-md">{{ $r->risques }}</pre>@endif
-                @if($r->corrections)<h3>Corrections demandées</h3><pre class="rp-md">{{ $r->corrections }}</pre>@endif
-                @if($r->contenu)<h3>Rapport détaillé</h3><pre class="rp-md">{{ $r->contenu }}</pre>@endif
+                @if($r->points_valides)<h3>Points validés</h3><div class="sgt-md">{!! \App\Support\Markdown::html($r->points_valides) !!}</div>@endif
+                @if($r->risques)<h3>Risques identifiés</h3><div class="sgt-md">{!! \App\Support\Markdown::html($r->risques) !!}</div>@endif
+                @if($r->corrections)<h3>Corrections demandées</h3><div class="sgt-md">{!! \App\Support\Markdown::html($r->corrections) !!}</div>@endif
+                @if($r->contenu)<h3>Rapport détaillé</h3><div class="sgt-md">{!! \App\Support\Markdown::html($r->contenu) !!}</div>@endif
                 @if($r->source)<p class="rp-meta">Source : {{ $r->source }}</p>@endif
                 <form method="POST" action="{{ route('rapports.revues.decider', $r) }}" class="rp-form">
                     @csrf @method('PATCH')
@@ -213,7 +220,7 @@
         <div class="rp-ligne">
             @if($n->epinglee)<i class="bi bi-pin-angle-fill" style="color:#CC5500" aria-label="Épinglée"></i>@endif
             <div class="rp-ligne-texte">
-                <pre class="rp-md">{{ $n->contenu }}</pre>
+                <div class="sgt-md">{!! \App\Support\Markdown::html($n->contenu) !!}</div>
                 <div class="rp-meta">{{ $n->auteur?->nom_complet }} · {{ $n->created_at->timezone($fuseau)->format('d/m/Y H:i') }}@if($n->tache) · #{{ $n->tache->id }}@endif</div>
             </div>
             @if($estManager || $n->auteur_id === auth()->id())
@@ -251,6 +258,10 @@
             <span>{{ $fiche['evolution']->first()->jour->format('d/m/Y') }} : {{ $fiche['evolution']->first()->avancement }} %</span>
             <span>{{ $fiche['evolution']->last()->jour->format('d/m/Y') }} : {{ $fiche['evolution']->last()->avancement }} %</span>
         </div>
+        @if($fiche['evolution']->last()->avancement != $s['avancement'])
+            <p class="rp-meta" style="margin-top:.35rem"><i class="bi bi-info-circle" aria-hidden="true"></i>
+                Chaque relevé et chaque rapport d'évolution donnent l'avancement au moment du rapport du soir ; le chiffre en tête de page ({{ $s['avancement'] }} %) est calculé en direct.</p>
+        @endif
     @endif
 
     @if($fiche['syntheses']->count() > 1)
@@ -258,7 +269,7 @@
         @foreach($fiche['syntheses']->skip(1) as $syn)
             <details class="rp-revue">
                 <summary>{{ $syn->titre }}</summary>
-                <div class="rp-revue-corps"><pre class="rp-md">{{ $syn->contenu }}</pre></div>
+                <div class="rp-revue-corps sgt-md">{!! \App\Support\Markdown::html($syn->contenu) !!}</div>
             </details>
         @endforeach
     @endif
@@ -268,7 +279,7 @@
         @foreach($fiche['rapports'] as $ra)
             <details class="rp-revue">
                 <summary><span class="rp-badge neutre">{{ $ra->type }}</span> {{ $ra->titre }} <span class="rp-meta">{{ $ra->created_at->timezone($fuseau)->format('d/m/Y H:i') }}</span></summary>
-                <div class="rp-revue-corps"><pre class="rp-md">{{ $ra->contenu }}</pre></div>
+                <div class="rp-revue-corps sgt-md">{!! \App\Support\Markdown::html($ra->contenu) !!}</div>
             </details>
         @endforeach
     @endif
@@ -285,6 +296,21 @@
         document.querySelectorAll('details').forEach(function (d) { if (!d.open) { ouvertes.push(d); d.open = true; } });
     });
     window.addEventListener('afterprint', function () { ouvertes.forEach(function (d) { d.open = false; }); });
+    // Rapport d'évolution replié au-delà d'une douzaine de lignes, avec « Lire la suite ».
+    document.querySelectorAll('[data-repli]').forEach(function (bloc) {
+        var contenu = bloc.querySelector('.rp-repli-contenu');
+        var bouton = bloc.querySelector('[data-repli-bouton]');
+        bloc.classList.add('repliable');
+        if (!contenu || contenu.scrollHeight <= contenu.clientHeight + 8) { bloc.classList.remove('repliable'); return; }
+        bouton.hidden = false;
+        bouton.addEventListener('click', function () {
+            var ouvert = bloc.classList.toggle('ouvert');
+            bouton.textContent = ouvert ? 'Réduire' : 'Lire la suite';
+        });
+    });
+    window.addEventListener('beforeprint', function () {
+        document.querySelectorAll('[data-repli]').forEach(function (b) { b.classList.add('ouvert'); });
+    });
 })();
 </script>
 @endpush

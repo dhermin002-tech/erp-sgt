@@ -38,7 +38,7 @@ class AgentAccountsSeeder extends Seeder
                 'prenom'        => '',
                 'role'          => 'agent',
                 'agent_code'    => 'project-agent',
-                'agent_couleur' => '#7C3FBF',
+                'agent_couleur' => '#0E7490',
             ],
             [
                 'username'      => 'agent.design',

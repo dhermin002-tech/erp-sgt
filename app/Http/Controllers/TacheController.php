@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TacheRequest;
+use App\Models\Projet;
 use App\Models\Site;
 use App\Models\Tache;
 use App\Models\User;

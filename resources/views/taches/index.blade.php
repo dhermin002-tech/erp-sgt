@@ -9,7 +9,6 @@ $railVar = [
     'basse'   => 'var(--st-todo)',
 ];
 $initiales = fn($r) => strtoupper(mb_substr($r->prenom, 0, 1) . mb_substr($r->nom, 0, 1));
-$avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt-maroon)', 'var(--st-progress)'];
 @endphp
 
 @push('styles')
@@ -56,7 +55,7 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
     pointer-events: none;
 }
 .page-header h1 {
-    font-family: 'Space Grotesk', sans-serif !important;
+    font-family:'Archivo',var(--font-display),sans-serif !important;
     font-size: 1.3rem !important; font-weight: 700 !important;
     color: #fff !important; letter-spacing: -.025em;
     position: relative; z-index: 1;
@@ -108,7 +107,7 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
 .section-sep-line { flex: 1; height: 1.5px; }
 .section-sep-label {
     display: flex; align-items: center; gap: .5rem;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .72rem; font-weight: 700;
     letter-spacing: .08em; text-transform: uppercase;
     white-space: nowrap;
@@ -155,12 +154,12 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
 .collab-avatar {
     width: 34px; height: 34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .78rem; font-weight: 700;
     color: #fff; flex-shrink: 0;
 }
 .collab-name {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .88rem; font-weight: 700;
     color: var(--kt-navy);
     flex: 1;
@@ -180,13 +179,13 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
     display: inline-flex; align-items: center; gap: .3rem;
     font-size: .65rem; font-weight: 700; letter-spacing: .03em;
     padding: .2rem .55rem; border-radius: 999px;
-    background: #1E1B4B; color: #C4B5FD;
-    border: 1px solid #4C1D95;
+    background: #1E293B; color: #D6E0EE;
+    border: 1px solid #0E2350;
     white-space: nowrap;
 }
 .badge-agent-ia .dot-pulse {
     width: 6px; height: 6px; border-radius: 50%;
-    background: #A78BFA;
+    background: #94A3B8;
     animation: pulse-ia 2s infinite;
 }
 @keyframes pulse-ia {
@@ -197,7 +196,7 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
 .collab-group.is-agent .collab-group-header {
     background: var(--white);
     border-color: var(--slate-200);
-    border-left: 3px solid #7C3AED;
+    border-left: 3px solid #003366;
 }
 .collab-group.is-agent .collab-name { color: var(--kt-navy); }
 .collab-group.is-agent .collab-count { background: var(--slate-100); color: var(--slate-600); }
@@ -219,7 +218,7 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
     display:inline-flex; align-items:center; gap:.45rem;
     padding:.5rem .95rem; border-radius:999px;
     border:1.5px solid var(--slate-200); background:var(--white);
-    font-family:'Space Grotesk', sans-serif; font-size:.82rem; font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif; font-size:.82rem; font-weight:700;
     color:var(--slate-600); cursor:pointer; transition:all .15s; white-space:nowrap;
 }
 .task-chip:hover { border-color:var(--kt-navy); color:var(--kt-navy); }
@@ -230,13 +229,11 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
     font-size:.7rem; font-weight:800; background:var(--slate-100); color:var(--slate-600);
 }
 .task-chip.active .chip-count { background:rgba(255,255,255,.25); color:#fff; }
-.task-chip[data-target="agents"] { border-color:#DDD6FE; color:#6D28D9; }
-.task-chip[data-target="agents"]:hover { border-color:#6D28D9; }
-.task-chip[data-target="agents"].active { background:#6D28D9; border-color:#6D28D9; color:#fff; box-shadow:0 4px 12px rgba(109,40,217,.25); }
+.task-chips-legende { align-self:center; font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--slate-500); }
 .task-section.is-hidden { display:none; }
 
 .task-top { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
-.task-titre { font-family:'Space Grotesk', var(--font-display), sans-serif; font-weight:700; font-size:.95rem; color:var(--kt-navy); line-height:1.3; }
+.task-titre { font-family:'Archivo', var(--font-display), sans-serif; font-weight:700; font-size:.95rem; color:var(--kt-navy); line-height:1.3; }
 .task-sub { font-size:.74rem; color:var(--slate-400); margin-top:.15rem; }
 .task-badges { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
 .badge-retard { background:var(--st-stop); color:#fff; font-size:.65rem; font-weight:700; padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
@@ -259,13 +256,17 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
 @endpush
 
 @section('content')
-<div class="page-header">
-    <div>
-        <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--kt-navy)">Tâches actives</h1>
-        <p style="color:var(--slate-500);font-size:.85rem;margin-top:.15rem">{{ $taches ? $taches->total() : $tachesGroupees?->flatten()->count() ?? 0 }} tâche(s) en cours — <a href="{{ route('taches.archives') }}" style="color:var(--slate-400);font-size:.8rem">📁 Historique</a></p>
-    </div>
-    <a href="{{ route('taches.create') }}" class="btn btn-primary">+ Nouvelle tâche</a>
-</div>
+@php
+    $nbActives = $taches ? $taches->total() : ($tachesGroupees?->flatten()->count() ?? 0);
+    $nbPage = $taches ? $taches->count() : $nbActives;
+@endphp
+<x-page-header titre="Tâches actives" icone="bi-check2-square">
+    <x-slot:sous>{{ $nbActives }} tâche{{ $nbActives > 1 ? 's' : '' }} non terminée{{ $nbActives > 1 ? 's' : '' }}@if($taches && $taches->lastPage() > 1) · {{ $nbPage }} affichée{{ $nbPage > 1 ? 's' : '' }} sur cette page (page {{ $taches->currentPage() }}/{{ $taches->lastPage() }})@endif</x-slot:sous>
+    <x-slot:actions>
+        <a href="{{ route('taches.archives') }}" class="sgt-btn-ph secondaire"><i class="bi bi-clock-history" aria-hidden="true"></i> Historique</a>
+        <a href="{{ route('taches.create') }}" class="sgt-btn-ph"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle tâche</a>
+    </x-slot:actions>
+</x-page-header>
 
 {{-- Filtres --}}
 <form method="GET" action="{{ route('taches.index') }}" class="filters-bar">
@@ -307,7 +308,7 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
         <label class="filter-label">Créé par</label>
         <select name="createur" class="filter-input">
             <option value="">Tous</option>
-            <option value="agent_ia" {{ request('createur') === 'agent_ia' ? 'selected' : '' }}>🤖 Agents IA</option>
+            <option value="agent_ia" {{ request('createur') === 'agent_ia' ? 'selected' : '' }}>Agents IA</option>
             <option value="humain" {{ request('createur') === 'humain' ? 'selected' : '' }}>Collaborateurs</option>
         </select>
     </div>
@@ -333,13 +334,9 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
 
 {{-- Liste des tâches --}}
 @if(($taches && $taches->isEmpty()) || ($tachesGroupees && $tachesGroupees->isEmpty()))
-<div class="empty-state">
-    <div style="font-size:2.5rem;margin-bottom:.5rem">📋</div>
-    <div style="font-weight:600">Aucune tâche trouvée</div>
-    <div style="font-size:.875rem;margin-top:.25rem">
-        <a href="{{ route('taches.create') }}" style="color:var(--kt-navy)">Créer la première tâche</a>
-    </div>
-</div>
+<x-etat-vide titre="Aucune tâche trouvée" icone="bi-check2-square"
+    texte="Aucune tâche active ne correspond à ces filtres. Modifiez les filtres ou créez une tâche."
+    :action="route('taches.create')" action-libelle="Nouvelle tâche" />
 @else
 
 @php
@@ -362,10 +359,11 @@ if ($isManager) {
 
 {{-- Onglets-chips de filtre par rubrique --}}
 <div class="task-chips" id="taskChips">
-    <button type="button" class="task-chip active" data-target="all">📋 Tout <span class="chip-count">{{ $collection->count() }}</span></button>
-    <button type="button" class="task-chip" data-target="mine">👤 Mes tâches <span class="chip-count">{{ $mesTaches->count() }}</span></button>
-    <button type="button" class="task-chip" data-target="equipe">👥 Équipe <span class="chip-count">{{ $tachesEquipe->count() }}</span></button>
-    <button type="button" class="task-chip" data-target="agents">🤖 Agents IA <span class="chip-count">{{ $tachesAgentsIA->count() }}</span></button>
+    <span class="task-chips-legende">Sur cette page :</span>
+    <button type="button" class="task-chip active" data-target="all"><i class="bi bi-list-ul" aria-hidden="true"></i> Tout <span class="chip-count">{{ $collection->count() }}</span></button>
+    <button type="button" class="task-chip" data-target="mine"><i class="bi bi-person" aria-hidden="true"></i> Mes tâches <span class="chip-count">{{ $mesTaches->count() }}</span></button>
+    <button type="button" class="task-chip" data-target="equipe"><i class="bi bi-people" aria-hidden="true"></i> Équipe <span class="chip-count">{{ $tachesEquipe->count() }}</span></button>
+    <button type="button" class="task-chip" data-target="agents"><i class="bi bi-cpu" aria-hidden="true"></i> Agents IA <span class="chip-count">{{ $tachesAgentsIA->count() }}</span></button>
 </div>
 
 {{-- ══ Rubrique : Mes tâches ══ --}}
@@ -373,7 +371,7 @@ if ($isManager) {
     <div class="section-sep mine">
         <div class="section-sep-line"></div>
         <div class="section-sep-label">
-            <span>👤 Mes tâches</span>
+            <span><i class="bi bi-person" aria-hidden="true"></i> Mes tâches</span>
             <span class="section-sep-count">{{ $mesTaches->count() }}</span>
         </div>
         <div class="section-sep-line"></div>
@@ -386,7 +384,7 @@ if ($isManager) {
     @else
     <div class="task-list">
     @foreach($mesTaches as $tache)
-        @include('taches._card', ['tache' => $tache, 'isMine' => true, 'railVar' => $railVar, 'avatarBg' => $avatarBg, 'initiales' => $initiales])
+        @include('taches._card', ['tache' => $tache, 'isMine' => true, 'railVar' => $railVar, 'initiales' => $initiales])
     @endforeach
     </div>
     @endif
@@ -397,7 +395,7 @@ if ($isManager) {
     <div class="section-sep equipe" style="margin-top:1.5rem">
         <div class="section-sep-line"></div>
         <div class="section-sep-label">
-            <span>👥 Tâches équipe</span>
+            <span><i class="bi bi-people" aria-hidden="true"></i> Tâches équipe</span>
             <span class="section-sep-count">{{ $tachesEquipe->count() }}</span>
         </div>
         <div class="section-sep-line"></div>
@@ -409,7 +407,7 @@ if ($isManager) {
     </div>
     @else
     @php
-    $collabColors = ['#003366','#CC5500','#8B0000','#1D4ED8','#16A34A','#7E22CE','#B45309','#0E7490'];
+    $collabColors = ['#003366','#CC5500','#8B0000','#1D4ED8','#16A34A','#003366','#B45309','#0E7490'];
     $parCollaborateur = $tachesEquipe->groupBy(fn($t) => optional($t->responsables->first())->id ?? 0);
     $collabColorMap = []; $colorIdx = 0;
     foreach ($parCollaborateur->keys() as $uid) {
@@ -434,7 +432,7 @@ if ($isManager) {
         </div>
         <div class="task-list" style="--collab-color:{{ $collabColor }}">
             @foreach($groupTaches->take(5) as $tache)
-                @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'avatarBg' => $avatarBg, 'initiales' => $initiales])
+                @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'initiales' => $initiales])
             @endforeach
             @if($groupTaches->count() > 5)
             <div style="text-align:center;padding:.5rem">
@@ -455,7 +453,7 @@ if ($isManager) {
     <div class="section-sep agents-ia" style="margin-top:1.5rem">
         <div class="section-sep-line"></div>
         <div class="section-sep-label">
-            <span>🤖 Tâches Agents IA</span>
+            <span><i class="bi bi-cpu" aria-hidden="true"></i> Tâches Agents IA</span>
             <span class="section-sep-count">{{ $tachesAgentsIA->count() }}</span>
         </div>
         <div class="section-sep-line"></div>
@@ -476,26 +474,26 @@ if ($isManager) {
     @foreach($parAgentCreateur as $createurId => $groupTaches)
     @php
         $agent        = $groupTaches->first()->createur;
-        $agentCouleur = $agent?->agent_couleur ?? '#6D28D9';
+        $agentCouleur = $agent?->couleur_avatar ?? '#003366';
         $agentCode    = $agent?->agent_code ?? 'agent';
         $agentNom     = $agent?->nom_complet ?? 'Agent IA';
     @endphp
     <div class="collab-group is-agent" style="--collab-color:{{ $agentCouleur }}">
         <div class="collab-group-header" onclick="toggleGroupeAgent(this)" style="cursor:pointer;user-select:none">
-            <div class="collab-avatar" style="background:{{ $agentCouleur }}">🤖</div>
+            <div class="collab-avatar" style="background:{{ $agentCouleur }}"><i class="bi bi-cpu" aria-hidden="true"></i></div>
             <span class="collab-name">{{ $agentNom }}</span>
             <span class="badge-agent-ia"><span class="dot-pulse"></span>{{ $agentCode }}</span>
             <span class="collab-count" style="margin-left:auto">{{ $groupTaches->count() }} tâche{{ $groupTaches->count() > 1 ? 's' : '' }}</span>
-            <span class="toggle-icon" style="color:#6D28D9;font-size:.75rem;margin-left:.5rem">▼</span>
+            <span class="toggle-icon" style="color:#003366;font-size:.75rem;margin-left:.5rem">▼</span>
         </div>
         <div class="task-list agent-group-body" style="--collab-color:{{ $agentCouleur }}">
             @foreach($groupTaches->take(5) as $tache)
-                @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'avatarBg' => $avatarBg, 'initiales' => $initiales])
+                @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'initiales' => $initiales])
             @endforeach
             @if($groupTaches->count() > 5)
             <div style="text-align:center;padding:.5rem">
                 <a href="{{ route('agents.taches', ['agent_id' => $createurId]) }}"
-                   style="font-size:.8rem;color:#6D28D9;font-weight:600;text-decoration:none">
+                   style="font-size:.8rem;color:#003366;font-weight:600;text-decoration:none">
                     ↓ Voir toutes les tâches de {{ $agentNom }}
                 </a>
             </div>
@@ -510,7 +508,7 @@ if ($isManager) {
 {{-- ═══════════════ VUE COLLABORATEUR : liste simple ═══════════════ --}}
 <div class="task-list">
 @forelse($pageCollection as $tache)
-    @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'avatarBg' => $avatarBg, 'initiales' => $initiales])
+    @include('taches._card', ['tache' => $tache, 'isMine' => false, 'railVar' => $railVar, 'initiales' => $initiales])
 @empty
     <div class="empty-state" style="padding:1.5rem"><span style="font-size:.875rem">Aucune tâche active.</span></div>
 @endforelse
@@ -520,14 +518,14 @@ if ($isManager) {
 {{-- Lien vers l'historique --}}
 <div style="margin-top:1.5rem;text-align:center">
     <a href="{{ route('taches.archives') }}" style="display:inline-flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--slate-500);text-decoration:none;font-weight:600;padding:.4rem .85rem;border:1.5px solid var(--slate-200);border-radius:8px;background:#fff;transition:all .15s" onmouseover="this.style.color='var(--kt-navy)';this.style.borderColor='var(--kt-navy)'" onmouseout="this.style.color='var(--slate-500)';this.style.borderColor='var(--slate-200)'">
-        📁 Historique &amp; Archives
+        <i class="bi bi-folder2" aria-hidden="true"></i> Historique &amp; Archives
     </a>
 </div>
 
 @endif
 
 @if($taches && $taches->hasPages())
-<div style="margin-top:1.25rem">{{ $taches->links('pagination::bootstrap-4') }}</div>
+<div style="margin-top:1.25rem">{{ $taches->links() }}</div>
 @endif
 
 @push('scripts')

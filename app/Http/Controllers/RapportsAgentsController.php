@@ -29,6 +29,8 @@ class RapportsAgentsController extends Controller
         $agents   = User::where('type_compte', 'agent_ia')->orderBy('nom')->get();
         $projets  = RapportAgent::distinct()->orderBy('projet')->pluck('projet');
 
-        return view('agents.rapports', compact('rapports', 'agents', 'projets'));
+        $libellesProjets = \App\Models\Projet::pluck('libelle', 'code');
+
+        return view('agents.rapports', compact('rapports', 'agents', 'projets', 'libellesProjets'));
     }
 }

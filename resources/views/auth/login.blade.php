@@ -4,20 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion — SGT KayTechnologie</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <meta property="og:title" content="SGT — KayTechnologie">
     <meta property="og:description" content="Système de Gestion des Tâches — KayTechnologie Gabon">
-    <meta property="og:image" content="{{ asset('images/logo-kt.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/logo-kaytech-960.png') }}">
     <meta name="theme-color" content="#003366">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'IBM Plex Sans', system-ui, sans-serif;
             min-height: 100vh;
             background: #060D1A;
             display: flex;
@@ -103,7 +105,7 @@
         .deco-bg-text {
             position: absolute;
             top: -1.5rem; right: 0.5rem;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Archivo', system-ui, sans-serif;
             font-size: 9rem; font-weight: 800;
             color: rgba(255,255,255,.025);
             letter-spacing: -0.06em;
@@ -116,16 +118,16 @@
         /* Logo badge — compact, discret */
         .logo-badge {
             background: #fff;
-            border-radius: 8px;
-            padding: .35rem .65rem;
+            border-radius: 12px;
+            padding: .5rem .8rem;
             display: inline-flex; align-items: center;
             box-shadow: 0 2px 10px rgba(0,0,0,.25);
             margin-bottom: 1.5rem;
         }
-        .logo-badge img { width: 100px; height: auto; display: block; }
+        .logo-badge img { width: 190px; height: auto; display: block; }
 
         .id-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Archivo', system-ui, sans-serif;
             font-size: 1.9rem; font-weight: 800;
             color: #fff;
             line-height: 1.18;
@@ -164,12 +166,12 @@
             text-align: left;
         }
         .id-stat-val {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Archivo', system-ui, sans-serif;
             font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1;
         }
         .id-stat-lbl {
             font-size: .68rem; font-weight: 600;
-            color: rgba(255,255,255,.3);
+            color: rgba(255,255,255,.62);
             letter-spacing: .06em; text-transform: uppercase;
             margin-top: .2rem;
         }
@@ -217,7 +219,7 @@
         }
 
         .form-heading {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Archivo', system-ui, sans-serif;
             font-size: 2.1rem; font-weight: 700;
             color: #0D1B2A;
             letter-spacing: -0.045em;
@@ -226,7 +228,7 @@
         }
         .form-sub {
             font-size: .84rem;
-            color: #9AA3AF;
+            color: #64748B;
             margin-bottom: 1.75rem;
             line-height: 1.55;
         }
@@ -257,7 +259,7 @@
             background: #fff;
             border: 1.5px solid #E2E0DA;
             border-radius: 10px;
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'IBM Plex Sans', system-ui, sans-serif;
             font-size: .9rem; color: #1A202C;
             outline: none;
             transition: border-color .2s, box-shadow .2s;
@@ -284,7 +286,7 @@
             color: #fff;
             border: none;
             border-radius: 10px;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Archivo', system-ui, sans-serif;
             font-size: .95rem; font-weight: 600;
             letter-spacing: .01em;
             cursor: pointer;
@@ -323,11 +325,11 @@
         .form-divider::before, .form-divider::after {
             content: ''; flex: 1; height: 1px; background: #E5E2DC;
         }
-        .form-divider span { font-size: .7rem; color: #C4C0B8; font-weight: 600; white-space: nowrap; }
+        .form-divider span { font-size: .7rem; color: #64748B; font-weight: 600; white-space: nowrap; }
 
         .form-footer {
             text-align: center;
-            font-size: .7rem; color: #C4C0B8; line-height: 1.6;
+            font-size: .7rem; color: #64748B; line-height: 1.6;
         }
         .form-footer strong { color: #8B0000; }
 
@@ -359,11 +361,14 @@
 
             <div class="id-top">
                 <div class="logo-badge">
-                    <img src="{{ asset('images/logo-kt.jpg') }}" alt="KayTechnologie Gabon"
-                         onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'">
+                    <picture>
+                        <source srcset="{{ asset('images/logo-kaytech-960.webp') }} 2x, {{ asset('images/logo-kaytech-480.webp') }} 1x" type="image/webp">
+                        <img src="{{ asset('images/logo-kaytech-480.png') }}" srcset="{{ asset('images/logo-kaytech-960.png') }} 2x" alt="KayTechnologie Gabon — LAN, Software, Hardware"
+                             onerror="this.closest('picture').style.display='none';document.getElementById('logoFallback').style.display='flex'">
+                    </picture>
                     <span id="logoFallback" style="display:none;align-items:center;gap:.4rem">
-                        <span style="background:#8B0000;color:#fff;border-radius:6px;padding:.25rem .5rem;font-family:'Space Grotesk',sans-serif;font-weight:800">KT</span>
-                        <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:#1a1a1a">Kay<span style="color:#CC5500">Tech</span></span>
+                        <span style="background:#8B0000;color:#fff;border-radius:6px;padding:.25rem .5rem;font-family:'Archivo',system-ui,sans-serif;font-weight:800">KT</span>
+                        <span style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;color:#1a1a1a">Kay<span style="color:#CC5500">Tech</span></span>
                     </span>
                 </div>
 
@@ -434,7 +439,7 @@
                                    autocomplete="current-password"
                                    placeholder="••••••••" style="padding-right:2.6rem">
                             <button type="button" onclick="togglePwd()" aria-label="Afficher le mot de passe"
-                                    style="position:absolute;right:.55rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9AA3AF;padding:.3rem;display:flex;align-items:center">
+                                    style="position:absolute;right:.55rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748B;padding:.3rem;display:flex;align-items:center">
                                 <i class="bi bi-eye" id="pwdIcon"></i>
                             </button>
                         </div>

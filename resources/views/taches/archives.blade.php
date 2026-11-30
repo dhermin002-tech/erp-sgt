@@ -25,7 +25,7 @@
     pointer-events:none;
 }
 .page-header h1 {
-    font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:1.3rem;font-weight:700;
     color:#fff;letter-spacing:-.025em;position:relative;z-index:1;
 }
 .page-header p { color:rgba(255,255,255,.5);font-size:.82rem;position:relative;z-index:1;margin-top:.15rem; }
@@ -39,19 +39,19 @@
 
 /* ── Stats cards ── */
 .stats-row {
-    display:flex;gap:.75rem;flex-wrap:wrap;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;
     margin-top:1rem;position:relative;z-index:1;
 }
 .stat-card {
     background:rgba(255,255,255,.10);
     border:1px solid rgba(255,255,255,.15);
-    border-radius:10px;padding:.75rem 1rem;flex:1;min-width:110px;
+    border-radius:10px;padding:.75rem 1rem;min-width:0;
 }
 .stat-card.stat-mois   { border-top:2px solid #22C55E; }
 .stat-card.stat-projet { border-top:2px solid #CC5500; }
 .stat-card.stat-duree  { border-top:2px solid rgba(255,255,255,.3); }
 .stat-value {
-    font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:800;
+    font-family:'Archivo',var(--font-display),sans-serif;font-size:1.55rem;font-weight:800;
     color:#fff;line-height:1;
 }
 .stat-label { font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.07em;margin-top:.2rem; }
@@ -78,7 +78,7 @@
 /* ── Onglets ── */
 .hist-tabs { display:flex;gap:0;border-bottom:2px solid var(--slate-200);margin-bottom:1.5rem;overflow-x:auto; }
 .hist-tab {
-    padding:.7rem 1.25rem;font-family:'Space Grotesk',sans-serif;font-size:.84rem;font-weight:700;
+    padding:.7rem 1.25rem;font-family:'Archivo',var(--font-display),sans-serif;font-size:.84rem;font-weight:700;
     color:var(--slate-500);border-bottom:2px solid transparent;margin-bottom:-2px;
     cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:.4rem;white-space:nowrap;
     background:none;border-top:none;border-left:none;border-right:none;
@@ -110,7 +110,7 @@
 .hist-row:hover { box-shadow:0 4px 16px rgba(0,0,0,.08);background:#fff; }
 .hist-row-body { flex:1;min-width:0; }
 .hist-row-title {
-    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.9rem;
+    font-family:'Archivo',var(--font-display),sans-serif;font-weight:600;font-size:.9rem;
     color:var(--kt-navy);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
@@ -133,12 +133,16 @@
 .proj-group-header:hover { box-shadow:0 4px 16px rgba(0,0,0,.09); }
 .proj-icon {
     width:36px;height:36px;border-radius:9px;
-    background:linear-gradient(135deg,#001f3f,#003366);
+    background:linear-gradient(135deg,#001f3f,#003366);color:#fff;
     display:flex;align-items:center;justify-content:center;
     font-size:.95rem;flex-shrink:0;
 }
-.proj-name { font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--kt-navy);font-size:.93rem;flex:1;min-width:0; }
-.proj-repartition { display:flex;gap:.35rem;align-items:center;flex-shrink:0; }
+.proj-name { font-family:'Archivo',var(--font-display),sans-serif;font-weight:700;color:var(--kt-navy);font-size:.93rem;flex:1;min-width:0;overflow-wrap:anywhere; }
+.proj-repartition { display:flex;gap:.35rem;align-items:center;flex-shrink:0;flex-wrap:wrap; }
+@media (max-width:640px) {
+    .proj-group-header { flex-wrap:wrap; row-gap:.45rem; }
+    .proj-repartition { order:3; width:100%; padding-left:2.6rem; }
+}
 .proj-repartition .r-termine { background:#DCFCE7;color:#15803D;border-radius:999px;font-size:.68rem;font-weight:700;padding:.15rem .55rem;white-space:nowrap; }
 .proj-repartition .r-archive { background:#F1F5F9;color:#475569;border-radius:999px;font-size:.68rem;font-weight:700;padding:.15rem .55rem;white-space:nowrap; }
 .proj-toggle { color:var(--slate-400);font-size:.72rem;flex-shrink:0; }
@@ -163,7 +167,7 @@
     margin-bottom:.75rem;cursor:pointer;user-select:none;
 }
 .timeline-month-label {
-    font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--kt-navy);font-size:.9rem;
+    font-family:'Archivo',var(--font-display),sans-serif;font-weight:700;color:var(--kt-navy);font-size:.9rem;
 }
 .timeline-month-count {
     background:var(--slate-100);color:var(--slate-600);
@@ -176,7 +180,7 @@
 /* ── Fil d'activité ── */
 .activity-week { margin-bottom:1.5rem; }
 .activity-week-header {
-    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.78rem;
+    font-family:'Archivo',var(--font-display),sans-serif;font-weight:700;font-size:.78rem;
     text-transform:uppercase;letter-spacing:.07em;color:var(--slate-500);
     margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1.5px solid var(--slate-100);
 }
@@ -189,9 +193,9 @@
     display:flex;align-items:center;justify-content:center;
     font-size:.8rem;font-weight:700;color:#fff;background:var(--kt-navy);
 }
-.activity-avatar.is-agent { background:#5B21B6; }
+.activity-avatar.is-agent { background:#0E2350; }
 .activity-body { flex:1;min-width:0; }
-.activity-who { font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.82rem;color:var(--kt-navy); }
+.activity-who { font-family:'Archivo',var(--font-display),sans-serif;font-weight:700;font-size:.82rem;color:var(--kt-navy); }
 .activity-when { font-size:.72rem;color:var(--slate-400);margin-left:.5rem; }
 .activity-text { font-size:.82rem;color:var(--slate-600);margin-top:.15rem; }
 .activity-link { font-size:.75rem;color:var(--slate-400);margin-top:.1rem; }
@@ -202,12 +206,14 @@
     border-radius:12px;border:1px solid var(--slate-200);
 }
 .empty-hist .ei { font-size:2.5rem;margin-bottom:.6rem; }
-.empty-hist h3 { font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--slate-600);font-size:.95rem;margin-bottom:.35rem; }
+.empty-hist h3 { font-family:'Archivo',var(--font-display),sans-serif;font-weight:700;color:var(--slate-600);font-size:.95rem;margin-bottom:.35rem; }
 .empty-hist p  { font-size:.82rem;color:var(--slate-400); }
 
 @media (max-width:640px) {
+    .page-header { flex-direction:column; align-items:stretch; }
     .stats-row { gap:.5rem; }
-    .stat-card { min-width:calc(50% - .25rem);flex:none; }
+    .stat-card { min-width:0; padding:.6rem .7rem; }
+    .hist-tabs { -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent); }
     .stat-value { font-size:1.25rem; }
     .timeline-wrapper { padding-left:20px; }
     .timeline-dot { width:10px;height:10px;left:-17px; }
@@ -296,7 +302,7 @@
 {{-- ── Onglets ── --}}
 @if($taches->isEmpty())
 <div class="empty-hist">
-    <div class="ei">📁</div>
+    <div class="ei"><i class="bi bi-folder2" aria-hidden="true"></i></div>
     <h3>Aucune tâche dans l'historique</h3>
     <p>Les tâches terminées et archivées apparaîtront ici.</p>
 </div>
@@ -309,46 +315,47 @@
         $nbArchivees  = $taches->filter(fn($t) => $t->archived_at)->count();
     @endphp
     <button type="button" class="hist-tab {{ $vue === 'projet'  ? 'active' : '' }}" data-panel="panel-projet">
-        📂 Par Projet <span class="tab-count">{{ $taches->groupBy('projet')->count() }}</span>
+        <i class="bi bi-folder2-open" aria-hidden="true"></i> Par Projet <span class="tab-count">{{ $taches->groupBy(fn($t) => \App\Models\Projet::cleTache($t))->count() }}</span>
     </button>
     <button type="button" class="hist-tab {{ $vue === 'periode' ? 'active' : '' }}" data-panel="panel-periode">
-        📅 Par Période <span class="tab-count">{{ $taches->count() }}</span>
+        <i class="bi bi-calendar3" aria-hidden="true"></i> Par Période <span class="tab-count">{{ $taches->count() }}</span>
     </button>
     <button type="button" class="hist-tab {{ $vue === 'actions' ? 'active' : '' }}" data-panel="panel-actions">
-        ⚡ Par Actions <span class="tab-count">{{ $taches->sum(fn($t) => $t->actionsSuivi->count()) }}</span>
+        <i class="bi bi-lightning-charge" aria-hidden="true"></i> Par Actions <span class="tab-count">{{ $taches->sum(fn($t) => $t->actionsSuivi->count()) }}</span>
     </button>
 </div>
 
 {{-- ════════ PANNEAU : Par Projet ════════ --}}
 <div class="hist-panel {{ $vue === 'projet' ? 'active' : '' }}" id="panel-projet">
 @php
-    $parProjet = $taches->groupBy(fn($t) => $t->projetRattache && ! $t->projetRattache->technique ? $t->projetRattache->libelle : '(Sans projet)')->sortKeys();
+    $parProjet = $taches->groupBy(fn($t) => $t->projetRattache && ! $t->projetRattache->technique ? $t->projetRattache->libelle : 'Sans projet')
+        ->sortKeysUsing(fn ($a, $b) => strnatcasecmp(\Illuminate\Support\Str::ascii($a), \Illuminate\Support\Str::ascii($b)))
+        ->sortBy(fn($g, $nom) => $nom === 'Sans projet' ? 1 : 0);
 @endphp
 
 @forelse($parProjet as $nomProjet => $groupTaches)
 @php
-    $couleurProjet = \App\Models\Tache::couleurProjet($nomProjet === '(Sans projet)' ? null : $nomProjet);
     $nbT = $groupTaches->filter(fn($t) => $t->statut === 'termine' && ! $t->archived_at)->count();
     $nbA = $groupTaches->filter(fn($t) => $t->archived_at)->count();
 @endphp
 <div class="proj-group">
-    <div class="proj-group-header" onclick="toggleProj(this)" style="--proj-color:{{ $couleurProjet }};border-left:4px solid {{ $couleurProjet }}">
-        <div class="proj-icon">📂</div>
+    <div class="proj-group-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleProj(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleProj(this)}" style="--proj-color:#003366;border-left:4px solid #003366">
+        <div class="proj-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></div>
         <span class="proj-name">{{ $nomProjet }}</span>
         <div class="proj-repartition">
-            @if($nbT) <span class="r-termine">✅ {{ $nbT }} terminée{{ $nbT > 1 ? 's' : '' }}</span> @endif
-            @if($nbA) <span class="r-archive">📦 {{ $nbA }} archivée{{ $nbA > 1 ? 's' : '' }}</span> @endif
+            @if($nbT) <span class="r-termine"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ $nbT }} terminée{{ $nbT > 1 ? 's' : '' }}</span> @endif
+            @if($nbA) <span class="r-archive"><i class="bi bi-archive" aria-hidden="true"></i> {{ $nbA }} archivée{{ $nbA > 1 ? 's' : '' }}</span> @endif
         </div>
         <span class="proj-toggle">▶</span>
     </div>
     <div class="proj-body">
         @foreach($groupTaches->sortByDesc('updated_at') as $tache)
-        @include('taches._hist_row', ['tache' => $tache, 'couleurProjet' => $couleurProjet])
+        @include('taches._hist_row', ['tache' => $tache, 'couleurProjet' => '#003366'])
         @endforeach
     </div>
 </div>
 @empty
-<div class="empty-hist"><div class="ei">📂</div><h3>Aucune tâche</h3><p>Essayez de modifier les filtres.</p></div>
+<div class="empty-hist"><div class="ei"><i class="bi bi-folder2-open" aria-hidden="true"></i></div><h3>Aucune tâche</h3><p>Essayez de modifier les filtres.</p></div>
 @endforelse
 </div>
 
@@ -360,7 +367,7 @@
 @endphp
 
 @if($parMois->isEmpty())
-<div class="empty-hist"><div class="ei">📅</div><h3>Aucune tâche</h3><p>Essayez de modifier les filtres.</p></div>
+<div class="empty-hist"><div class="ei"><i class="bi bi-calendar3" aria-hidden="true"></i></div><h3>Aucune tâche</h3><p>Essayez de modifier les filtres.</p></div>
 @else
 <div class="timeline-wrapper">
 @foreach($parMois as $moisKey => $groupTaches)
@@ -368,7 +375,6 @@
     $moisLabel = $moisKey !== '0000-00'
         ? \Carbon\Carbon::createFromFormat('Y-m', $moisKey)->locale('fr')->isoFormat('MMMM YYYY')
         : 'Date inconnue';
-    $couleurMois = \App\Models\Tache::couleurProjet($moisKey);
 @endphp
 <div class="timeline-month">
     <div class="timeline-dot"></div>
@@ -379,7 +385,7 @@
     </div>
     <div class="timeline-month-body">
         @foreach($groupTaches->sortByDesc('updated_at') as $tache)
-        @include('taches._hist_row', ['tache' => $tache, 'couleurProjet' => \App\Models\Tache::couleurProjet($tache->projet)])
+        @include('taches._hist_row', ['tache' => $tache, 'couleurProjet' => '#003366'])
         @endforeach
     </div>
 </div>
@@ -398,7 +404,7 @@
 
 @if($touteActions->isEmpty())
 <div class="empty-hist">
-    <div class="ei">⚡</div>
+    <div class="ei"><i class="bi bi-lightning-charge" aria-hidden="true"></i></div>
     <h3>Aucune action de suivi enregistrée</h3>
     <p>Les actions apparaissent dès qu'un collaborateur ou agent IA ajoute<br>un commentaire ou une mise à jour sur une tâche.</p>
 </div>
@@ -421,7 +427,7 @@
     @endphp
     <div class="activity-item">
         <div class="activity-avatar {{ $isAgent ? 'is-agent' : '' }}">
-            {{ $isAgent ? '🤖' : $initiales }}
+            @if($isAgent)<i class="bi bi-cpu" aria-hidden="true"></i>@else{{ $initiales }}@endif
         </div>
         <div class="activity-body">
             <div>
@@ -465,6 +471,7 @@ function toggleProj(header) {
     const isOpen = body.classList.contains('open');
     body.classList.toggle('open', !isOpen);
     toggle.textContent = isOpen ? '▶' : '▼';
+    header.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
 }
 
 // ── Timeline mois

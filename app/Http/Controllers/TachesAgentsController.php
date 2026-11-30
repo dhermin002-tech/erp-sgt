@@ -44,9 +44,12 @@ class TachesAgentsController extends Controller
             'total'      => $taches->count(),
             'agents'     => $agentsAvecTaches->count(),
             'en_cours'   => $taches->where('statut', 'en_cours')->count(),
-            'terminees'  => $taches->where('statut', 'termine')->count(),
+            'terminees'  => Tache::whereHas('responsables', fn($q) => $q->where('type_compte', 'agent_ia'))
+                ->where('statut', 'termine')->where('terminee_at', '>=', now()->subDays(30))->count(),
         ];
 
-        return view('agents.taches', compact('taches', 'agentsAvecTaches', 'kpis'));
+        $libellesProjets = \App\Models\Projet::pluck('libelle', 'code');
+
+        return view('agents.taches', compact('taches', 'agentsAvecTaches', 'kpis', 'libellesProjets'));
     }
 }

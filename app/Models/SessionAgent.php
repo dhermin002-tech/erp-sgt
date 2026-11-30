@@ -29,10 +29,15 @@ class SessionAgent extends Model
         if (! $this->terminee_a) {
             return 'En cours';
         }
-        $minutes = $this->demarree_a->diffInMinutes($this->terminee_a);
-        return $minutes < 60
-            ? "{$minutes} min"
-            : round($minutes / 60, 1) . ' h';
+        // Carbon 3 renvoie un nombre décimal : arrondi à la minute, affiché « 2 min » ou « 16 h 42 ».
+        $minutes = (int) round(abs($this->demarree_a->diffInMinutes($this->terminee_a)));
+        if ($minutes < 60) {
+            return max(1, $minutes) . ' min';
+        }
+        $heures = intdiv($minutes, 60);
+        $reste = $minutes % 60;
+
+        return $reste ? sprintf('%d h %02d', $heures, $reste) : "{$heures} h";
     }
 
     public function scopeEnCours($query)

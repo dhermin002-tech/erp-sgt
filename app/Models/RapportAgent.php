@@ -22,6 +22,16 @@ class RapportAgent extends Model
         return ['meta' => 'array'];
     }
 
+    public const LIBELLES_TYPE = [
+        'session' => 'Session', 'sprint' => 'Sprint', 'bug' => 'Bug', 'deploiement' => 'Déploiement',
+        'audit' => 'Audit', 'quotidien' => 'Quotidien', 'synthese' => "Rapport d'évolution",
+    ];
+
+    public function libelleType(): string
+    {
+        return self::LIBELLES_TYPE[$this->type] ?? ucfirst((string) $this->type);
+    }
+
     public function user() { return $this->belongsTo(User::class); }
 
     public function scopeAujourdhui($query)

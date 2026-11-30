@@ -37,7 +37,7 @@
   --kt-orange:      #F47A1F;   /* Software — accent / action */
   --kt-orange-soft: #FCEBDB;
   --kt-maroon:      #8C1622;   /* Hardware — alerte / danger */
-  --kt-purple:      #7C3FBF;   /* Accent secondaire */
+  --kt-purple:      #0E7490;   /* Ancien violet retiré (DESIGN-3011) : sarcelle système */
 
   /* Échelle ardoise (neutres) */
   --slate-50:  #F6F8FB;  --slate-100: #EEF2F7;  --slate-150: #E7EDF4;

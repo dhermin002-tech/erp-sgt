@@ -122,14 +122,15 @@ class PreferenceTest extends TestCase
              ->assertStatus(200);
     }
 
-    public function test_locale_permanente_prime_sur_session_avec_repli_pour_ancien_compte(): void
+    public function test_interface_web_toujours_en_francais_et_preference_conservee_pour_le_mobile(): void
     {
+        // DESIGN-3011 : l'interface web est rédigée en français, dates comprises.
         $this->actingAs($this->user)->withSession(['locale' => 'en'])->get('/dashboard')->assertOk();
-        $this->assertSame('en', app()->getLocale());
+        $this->assertSame('fr', app()->getLocale());
 
-        $this->post(route('preferences.locale'), ['locale' => 'fr'])->assertRedirect();
-        $this->assertSame('fr', $this->user->fresh()->locale);
-        $this->actingAs($this->user->fresh())->withSession(['locale' => 'en'])->get('/dashboard')->assertOk();
+        $this->post(route('preferences.locale'), ['locale' => 'en'])->assertRedirect();
+        $this->assertSame('en', $this->user->fresh()->locale);
+        $this->actingAs($this->user->fresh())->get('/dashboard')->assertOk();
         $this->assertSame('fr', app()->getLocale());
     }
 

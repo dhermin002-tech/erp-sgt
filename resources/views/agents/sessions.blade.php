@@ -4,24 +4,6 @@
 @push('styles')
 <style>
 /* ── Hero ─── */
-.agents-hero {
-    background: linear-gradient(135deg, #1a0533 0%, #3b0764 60%, #1a0533 100%);
-    border-radius: 16px; padding: 1.4rem 1.75rem; margin-bottom: 1.35rem;
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: .75rem; position: relative; overflow: hidden;
-    box-shadow: 0 4px 24px rgba(76,29,149,.25);
-}
-.agents-hero::before {
-    content: ''; position: absolute; inset: 0;
-    background-image: radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 22px 22px; pointer-events: none;
-}
-.agents-hero-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.35rem; font-weight: 700; color: #fff;
-    letter-spacing: -.03em; display: flex; align-items: center; gap: .6rem;
-}
-.agents-hero-sub { font-size: .82rem; color: rgba(255,255,255,.5); margin-top: .2rem; }
 
 /* ── Sessions actives ─── */
 .actives-grid {
@@ -30,30 +12,30 @@
 }
 .session-active-card {
     background: #fff; border-radius: 14px;
-    border: 2px solid #8b5cf6; padding: 1.1rem 1.2rem;
-    box-shadow: 0 2px 12px rgba(139,92,246,.15);
+    border: 2px solid #003366; padding: 1.1rem 1.2rem;
+    box-shadow: 0 2px 12px rgba(0,51,102,.15);
     position: relative; overflow: hidden;
 }
 .session-active-card::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    background: linear-gradient(90deg, #003366, #94A3B8);
 }
 .session-active-pulse {
     display: inline-flex; align-items: center; gap: .4rem;
-    font-size: .72rem; font-weight: 700; color: #7c3aed;
-    background: #f5f3ff; padding: .2rem .6rem; border-radius: 20px; margin-bottom: .6rem;
+    font-size: .72rem; font-weight: 700; color: #003366;
+    background: #EEF3FA; padding: .2rem .6rem; border-radius: 20px; margin-bottom: .6rem;
 }
 .session-active-pulse::before {
     content: ''; width: 6px; height: 6px; border-radius: 50%;
-    background: #7c3aed; animation: pulse-agent 1.5s ease infinite;
+    background: #003366; animation: pulse-agent 1.5s ease infinite;
     display: inline-block;
 }
 @keyframes pulse-agent {
     0%, 100% { opacity: 1; transform: scale(1); }
     50%       { opacity: .4; transform: scale(1.3); }
 }
-.session-active-agent { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #1e1b4b; font-size: .95rem; }
-.session-active-projet { font-size: .82rem; color: #7c3aed; font-weight: 600; margin-top: .2rem; }
+.session-active-agent { font-family:'Archivo',var(--font-display),sans-serif; font-weight: 700; color: #1E293B; font-size: .95rem; }
+.session-active-projet { font-size: .82rem; color: #003366; font-weight: 600; margin-top: .2rem; }
 .session-active-contexte { font-size: .79rem; color: #64748b; margin-top: .3rem; line-height: 1.4; }
 .session-active-time { font-size: .75rem; color: #94a3b8; margin-top: .5rem; }
 
@@ -69,13 +51,13 @@
     padding: .4rem .75rem; border: 1.5px solid #e2e8f0; border-radius: 7px;
     font-size: .82rem; color: #334155; background: #f8fafc; outline: none; min-width: 140px;
 }
-.filter-select:focus, .filter-input:focus { border-color: #7c3aed; }
+.filter-select:focus, .filter-input:focus { border-color: #003366; }
 .btn-filter {
-    padding: .42rem 1rem; background: #7c3aed; color: #fff; border: none;
+    padding: .42rem 1rem; background: #003366; color: #fff; border: none;
     border-radius: 7px; font-size: .82rem; font-weight: 600; cursor: pointer;
     align-self: flex-end; transition: background .15s;
 }
-.btn-filter:hover { background: #6d28d9; }
+.btn-filter:hover { background: #003366; }
 
 /* ── Table ─── */
 .table-wrapper {
@@ -88,8 +70,8 @@
     flex-wrap: wrap; gap: .5rem;
 }
 .table-header-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: .95rem; font-weight: 700; color: #1e1b4b;
+    font-family:'Archivo',var(--font-display),sans-serif;
+    font-size: .95rem; font-weight: 700; color: #1E293B;
     display: flex; align-items: center; gap: .5rem;
 }
 .table-kt { width: 100%; border-collapse: collapse; }
@@ -103,30 +85,30 @@
     padding: .85rem 1rem; font-size: .875rem; color: #334155;
     border-bottom: 1px solid #f8fafc; vertical-align: middle;
 }
-.table-kt tbody tr:hover { background: #faf5ff; }
+.table-kt tbody tr:hover { background: #EEF3FA; }
 .table-kt tbody tr:last-child td { border-bottom: none; }
 
 .badge-session-statut {
     display: inline-flex; align-items: center; gap: .3rem;
     padding: .2rem .6rem; border-radius: 20px; font-size: .72rem; font-weight: 600;
 }
-.badge-session-statut--en_cours    { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-.badge-session-statut--terminee    { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+.badge-session-statut--en_cours    { background: var(--st-progress-bg); color: var(--st-progress); border: 1px solid transparent; }
+.badge-session-statut--terminee    { background: #EEF3FA; color: #0E2350; border: 1px solid #D6E0EE; }
 .badge-session-statut--interrompue { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 
 .agent-pill {
     display: inline-flex; align-items: center; gap: .4rem;
-    background: #f5f3ff; border-radius: 20px;
+    background: #EEF3FA; border-radius: 20px;
     padding: .2rem .7rem .2rem .3rem; font-size: .8rem;
 }
 .agent-dot {
     width: 22px; height: 22px; border-radius: 50%;
-    background: #7c3aed; color: #fff; font-size: .65rem; font-weight: 800;
+    background: #003366; color: #fff; font-size: .65rem; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
 }
 .duree-chip {
     background: #f1f5f9; color: #475569; font-size: .78rem; font-weight: 600;
-    padding: .18rem .55rem; border-radius: 20px; font-family: 'IBM Plex Mono', monospace;
+    padding: .18rem .55rem; border-radius: 20px; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .empty-state {
     text-align: center; padding: 3rem 1rem;
@@ -137,34 +119,29 @@
 /* ── Section titre ─── */
 .section-title-bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; }
 .section-title-bar-label {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: .78rem; font-weight: 700; color: #7c3aed;
+    font-family:'Archivo',var(--font-display),sans-serif;
+    font-size: .78rem; font-weight: 700; color: #003366;
     text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
 }
-.section-title-bar-line { flex: 1; height: 1px; background: #ede9fe; }
+.section-title-bar-line { flex: 1; height: 1px; background: #EEF3FA; }
 </style>
 @endpush
 
 @section('content')
 
 {{-- Hero ─────────────────────────────────────────────── --}}
-<div class="agents-hero">
-    <div style="position:relative;z-index:1">
-        <div class="agents-hero-title">⚡ Sessions Agents IA</div>
-        <div class="agents-hero-sub">Suivi des sessions de travail des agents dans le SGT</div>
-    </div>
-    <div style="position:relative;z-index:1">
-        <a href="{{ route('agents.rapports') }}" style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.12);color:#fff;padding:.5rem 1rem;border-radius:9px;text-decoration:none;font-size:.85rem;font-weight:600;border:1px solid rgba(255,255,255,.2)">
-            <i class="bi bi-file-earmark-text"></i> Rapports
-        </a>
-    </div>
-</div>
+<x-page-header titre="Sessions des agents" icone="bi-play-circle" :ia="true"
+    sous-titre="Sessions de travail ouvertes et fermées par les agents IA : projet, durée et résultat.">
+    <x-slot:actions>
+        <a href="{{ route('agents.rapports') }}" class="sgt-btn-ph secondaire"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Rapports des agents</a>
+    </x-slot:actions>
+</x-page-header>
 
 {{-- Sessions actives en temps réel ─────────────────────── --}}
 @if($actives->isNotEmpty())
 <div class="section-title-bar">
     <div class="section-title-bar-line"></div>
-    <span class="section-title-bar-label">🟢 {{ $actives->count() }} session(s) active(s) en ce moment</span>
+    <span class="section-title-bar-label"><i class="bi bi-broadcast" aria-hidden="true"></i> {{ $actives->count() }} session(s) active(s) en ce moment</span>
     <div class="section-title-bar-line"></div>
 </div>
 <div class="actives-grid" style="margin-bottom:1.5rem">
@@ -172,9 +149,9 @@
     <div class="session-active-card">
         <div class="session-active-pulse">En cours</div>
         <div class="session-active-agent">
-            🤖 {{ $session->user?->agent_code ?? $session->user?->nom_complet ?? '—' }}
+            <i class="bi bi-cpu" aria-hidden="true"></i> {{ $session->user?->agent_code ?? $session->user?->nom_complet ?? '—' }}
         </div>
-        <div class="session-active-projet">📁 {{ $session->projet }}</div>
+        <div class="session-active-projet"><i class="bi bi-folder2" aria-hidden="true"></i> {{ $session->projet }}</div>
         @if($session->contexte)
         <div class="session-active-contexte">{{ $session->contexte }}</div>
         @endif
@@ -220,19 +197,19 @@
 <div class="table-wrapper">
     <div class="table-header">
         <div class="table-header-title">
-            <span style="background:#f5f3ff;color:#7c3aed;border-radius:8px;padding:.25rem .55rem;font-size:.85rem">⚡</span>
+            <span style="background:#EEF3FA;color:#003366;border-radius:8px;padding:.25rem .55rem;font-size:.85rem"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
             {{ $sessions->total() }} session(s)
         </div>
     </div>
 
     @if($sessions->isEmpty())
-    <div class="empty-state">
-        <span class="empty-icon">🔌</span>
-        Aucune session enregistrée. Les agents démarrent leurs sessions via l'API SGT.
+    <div style="padding:1.25rem">
+        <x-etat-vide titre="Aucune session" icone="bi-plug"
+            texte="Les agents ouvrent une session au début de leur travail (outil session_start) ; elle apparaît ici avec sa durée et son résultat." />
     </div>
     @else
-    <div class="table-responsive">
-        <table class="table-kt">
+    <div class="table-responsive sgt-defile-x sgt-table-enveloppe">
+        <table class="table-kt sgt-table-cartes">
             <thead>
                 <tr>
                     <th>Agent</th>
@@ -246,40 +223,40 @@
             <tbody>
                 @foreach($sessions as $session)
                 <tr>
-                    <td>
+                    <td data-label="Agent">
                         @if($session->user)
                         <span class="agent-pill">
-                            <span class="agent-dot" style="background:{{ $session->user->agent_couleur ?? '#7c3aed' }}">
-                                {{ strtoupper(substr($session->user->agent_code ?? 'A', 0, 1)) }}
+                            <span class="agent-dot" style="background:{{ $session->user->couleur_avatar }}">
+                                {{ strtoupper(mb_substr($session->user->prenom ?: ($session->user->nom ?: ($session->user->agent_code ?? 'A')), 0, 1)) }}
                             </span>
-                            <span>{{ $session->user->agent_code ?? $session->user->nom_complet }}</span>
+                            <span>{{ $session->user->nom_complet ?: $session->user->agent_code }}</span>
                         </span>
                         @else <span style="color:#94a3b8">—</span>
                         @endif
                     </td>
-                    <td>
-                        <span style="font-weight:600;color:#1e1b4b;font-size:.85rem">{{ $session->projet }}</span>
+                    <td data-label="Projet">
+                        <span style="font-weight:600;color:#1E293B;font-size:.85rem">{{ $session->projet }}</span>
                     </td>
-                    <td>
+                    <td data-label="Contexte">
                         <span style="color:#64748b;font-size:.82rem;max-width:220px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">
                             {{ $session->contexte ?? '—' }}
                         </span>
                     </td>
-                    <td style="font-size:.8rem;color:#94a3b8;white-space:nowrap">
-                        {{ $session->demarree_a?->format('d/m/Y H:i') }}
+                    <td data-label="Démarrée" style="font-size:.8rem;color:#64748B;white-space:nowrap">
+                        {{ $session->demarree_a?->timezone('Africa/Libreville')->format('d/m/Y H:i') }}
                     </td>
-                    <td>
+                    <td data-label="Durée">
                         @if($session->statut === 'en_cours')
-                        <span class="duree-chip">⏱ en cours</span>
+                        <span class="duree-chip"><i class="bi bi-hourglass-split" aria-hidden="true"></i> en cours</span>
                         @else
                         <span class="duree-chip">{{ $session->duree ?? '—' }}</span>
                         @endif
                     </td>
-                    <td>
+                    <td data-label="Statut">
                         <span class="badge-session-statut badge-session-statut--{{ $session->statut }}">
-                            @if($session->statut === 'en_cours') 🟢
-                            @elseif($session->statut === 'terminee') ✅
-                            @else ⚠️
+                            @if($session->statut === 'en_cours') <i class="bi bi-circle-fill" style="color:#15885A" aria-hidden="true"></i>
+                            @elseif($session->statut === 'terminee') <i class="bi bi-check-circle-fill" style="color:#15885A" aria-hidden="true"></i>
+                            @else <i class="bi bi-exclamation-triangle-fill" style="color:#B45309" aria-hidden="true"></i>
                             @endif
                             {{ match($session->statut) {
                                 'en_cours'    => 'En cours',
@@ -298,7 +275,7 @@
 
     @if($sessions->hasPages())
     <div style="padding:1rem 1.25rem;border-top:1px solid #f1f5f9">
-        {{ $sessions->links('pagination::bootstrap-4') }}
+        {{ $sessions->links() }}
     </div>
     @endif
 </div>

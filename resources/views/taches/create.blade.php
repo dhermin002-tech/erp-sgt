@@ -25,10 +25,7 @@
 @endpush
 
 @section('content')
-<div style="margin-bottom:1rem">
-    <a href="{{ route('taches.index') }}" style="color:var(--slate-500);font-size:.875rem;text-decoration:none">← Retour aux tâches</a>
-    <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--kt-navy);margin-top:.5rem">Nouvelle tâche</h1>
-</div>
+<x-page-header :titre="'Nouvelle tâche'" icone="bi-plus-square" :retour="route('taches.index')" retour-libelle="Retour aux tâches" />
 
 <div class="form-card">
     <form method="POST" action="{{ route('taches.store') }}">
@@ -123,7 +120,7 @@
                     <input type="checkbox" name="responsables[]" value="{{ $m->id }}"
                            {{ in_array($m->id, old('responsables', [])) ? 'checked' : '' }}>
                     {{ $m->prenom }} {{ $m->nom }}
-                    <span style="font-size:.68rem;opacity:.7">({{ $m->role }})</span>
+                    <span style="font-size:.68rem;opacity:.7">({{ $m->libelleRole() }})</span>
                 </label>
                 @endforeach
             </div>

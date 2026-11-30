@@ -20,16 +20,17 @@
     width: 72px; height: 72px; border-radius: 50%;
     background: linear-gradient(135deg, #CC5500, #FF8C42);
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 800;
+    font-family:'Archivo',var(--font-display),sans-serif; font-size: 1.6rem; font-weight: 800;
     color: #fff; flex-shrink: 0; border: 3px solid rgba(255,255,255,.2);
     box-shadow: 0 4px 16px rgba(204,85,0,.4); position: relative; z-index: 1;
 }
 .profil-hero-info { position: relative; z-index: 1; }
 .profil-hero-name {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: -.02em;
 }
-.profil-hero-meta { font-size: .84rem; color: rgba(255,255,255,.55); margin-top: .3rem; }
+.profil-hero-meta { font-size: .84rem; color: rgba(255,255,255,.7); margin-top: .3rem; }
+.profil-hero-meta i { margin-right: .3rem; }
 .profil-hero-role {
     display: inline-flex; align-items: center; gap: .3rem;
     background: rgba(204,85,0,.25); color: #FFA96A;
@@ -72,7 +73,7 @@
     display: flex; align-items: center; justify-content: center; font-size: 1rem;
 }
 .form-card-header-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:'Archivo',var(--font-display),sans-serif;
     font-size: .95rem; font-weight: 700; color: #1e293b;
 }
 .form-card-body { padding: 1.5rem; }
@@ -141,6 +142,16 @@
     border-color: #003366; background: #eff6ff; color: #003366;
 }
 .pref-option-label:hover { border-color: #94a3b8; }
+.app-sous-titre { font-size:.8rem; color:#64748B; margin-top:.15rem; line-height:1.45; }
+.app-ligne { display:flex; align-items:center; gap:.85rem; padding:.8rem 0; border-bottom:1px solid #F1F5F9; flex-wrap:wrap; }
+.app-ligne:last-child { border-bottom:none; }
+.app-icone { width:40px; height:40px; border-radius:10px; background:#EEF3FA; color:#003366; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.app-texte { flex:1; min-width:180px; }
+.app-nom { font-weight:700; color:#1E293B; font-size:.92rem; }
+.app-meta { font-size:.8rem; color:#64748B; margin-top:.15rem; line-height:1.45; }
+.app-revoquer { display:inline-flex; align-items:center; gap:.35rem; min-height:40px; padding:.45rem .9rem; border-radius:9px;
+    border:1.5px solid #F5C2C2; background:#FFF5F5; color:#8B0000; font-weight:600; font-size:.84rem; cursor:pointer; }
+.app-revoquer:hover { background:#8B0000; border-color:#8B0000; color:#fff; }
 </style>
 @endpush
 
@@ -148,18 +159,18 @@
 
 {{-- Hero ── --}}
 <div class="profil-hero">
-    <div class="profil-avatar-hero">
+    <div class="profil-avatar-hero" style="background:{{ $user->couleur_avatar }}">
         {{ strtoupper(substr($user->prenom ?? '', 0, 1) . substr($user->nom ?? '', 0, 1)) }}
     </div>
     <div class="profil-hero-info">
         <div class="profil-hero-name">{{ $user->nom_complet }}</div>
         <div class="profil-hero-meta">
-            <i class="bi bi-person me-1"></i>{{ $user->username }}
+            <i class="bi bi-person" aria-hidden="true"></i>{{ $user->username }}
             &nbsp;·&nbsp;
-            <i class="bi bi-clock me-1"></i>Membre depuis {{ $user->created_at->isoFormat('MMMM YYYY') }}
+            <i class="bi bi-clock" aria-hidden="true"></i>Membre depuis {{ $user->created_at->isoFormat('MMMM YYYY') }}
         </div>
         <div class="profil-hero-role">
-            <i class="bi bi-shield-check"></i> {{ ucfirst($user->role) }}
+            <i class="bi bi-shield-check"></i> {{ $user->libelleRole() }}
         </div>
     </div>
 </div>
@@ -228,7 +239,7 @@
                 <div class="form-row single">
                     <div class="form-group">
                         <label class="form-label">Rôle</label>
-                        <input type="text" class="form-input" value="{{ ucfirst($user->role) }}" disabled>
+                        <input type="text" class="form-input" value="{{ $user->libelleRole() }}" disabled>
                         <span style="font-size:.75rem;color:#94a3b8;margin-top:.2rem">Le rôle est géré par le manager.</span>
                     </div>
                 </div>
@@ -307,7 +318,7 @@
 
     <div class="form-card">
         <div class="form-card-header">
-            <div class="form-card-header-icon" style="background:#f5f3ff;color:#7c3aed"><i class="bi bi-sliders"></i></div>
+            <div class="form-card-header-icon" style="background:#EEF3FA;color:#003366"><i class="bi bi-sliders"></i></div>
             <div class="form-card-header-title">Préférences d'affichage</div>
         </div>
         <div class="form-card-body">
@@ -335,15 +346,16 @@
 
                 {{-- Langue ── --}}
                 <div class="pref-group">
-                    <div class="pref-group-label"><i class="bi bi-translate"></i> Langue de l'interface</div>
+                    <div class="pref-group-label"><i class="bi bi-translate"></i> Langue de l'application mobile</div>
+                    <div class="app-sous-titre" style="margin:-.2rem 0 .5rem">Le site web du SGT est en français ; ce choix s'applique à l'application SGT-Connect.</div>
                     <div class="pref-options">
                         <label class="pref-option">
                             <input type="radio" name="locale" value="fr" {{ (session('locale', 'fr') === 'fr') ? 'checked' : '' }}>
-                            <span class="pref-option-label">🇫🇷 Français</span>
+                            <span class="pref-option-label">Français</span>
                         </label>
                         <label class="pref-option">
                             <input type="radio" name="locale" value="en" {{ (session('locale', 'fr') === 'en') ? 'checked' : '' }}>
-                            <span class="pref-option-label">🇬🇧 English</span>
+                            <span class="pref-option-label">English</span>
                         </label>
                     </div>
                 </div>
@@ -356,22 +368,38 @@
     </div>
 </div>
 
-<section class="card mt-4 mb-4">
-    <div class="card-body">
-        <h2 class="h5">Applications connectées</h2>
+<div class="form-card" style="margin-top:1.25rem">
+    <div class="form-card-header">
+        <div class="form-card-header-icon" style="background:#FFF1E6;color:#9A3F00"><i class="bi bi-plug" aria-hidden="true"></i></div>
+        <div>
+            <div class="form-card-header-title">Applications connectées</div>
+            <div class="app-sous-titre">Applications autorisées à agir dans le SGT en votre nom (par exemple Claude). Révoquez celles que vous n'utilisez plus.</div>
+        </div>
+    </div>
+    <div class="form-card-body">
         @forelse($applicationsConnectees as $autorisation)
-            <form class="d-flex flex-wrap gap-2 align-items-center mb-2" method="post"
-                  action="{{ route('profil.applications.revoquer', $autorisation) }}">
-                @csrf
-                @method('DELETE')
-                <span>{{ $autorisation->client->nom }} · expire le {{ $autorisation->expire_le->format('d/m/Y') }}</span>
-                <button class="btn btn-sm btn-outline-danger" type="submit">Révoquer</button>
-            </form>
+            <div class="app-ligne">
+                <span class="app-icone" aria-hidden="true"><i class="bi bi-app-indicator"></i></span>
+                <div class="app-texte">
+                    <div class="app-nom">{{ $autorisation->client->nom }}</div>
+                    <div class="app-meta">
+                        Autorisée le {{ $autorisation->created_at?->timezone('Africa/Libreville')->format('d/m/Y à H:i') ?? '—' }}
+                        · expire le {{ $autorisation->expire_le->timezone('Africa/Libreville')->format('d/m/Y') }}
+                        · {{ in_array('mcp:write', (array) $autorisation->abilities, true) ? 'lecture et écriture' : 'lecture seule' }}
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('profil.applications.revoquer', $autorisation) }}"
+                      onsubmit="return confirm('Révoquer l’accès de cette application ? Elle devra être autorisée de nouveau pour se reconnecter.')">
+                    @csrf @method('DELETE')
+                    <button class="app-revoquer" type="submit"><i class="bi bi-x-circle" aria-hidden="true"></i> Révoquer</button>
+                </form>
+            </div>
         @empty
-            <p class="mb-0">Aucune application connectée.</p>
+            <x-etat-vide titre="Aucune application connectée" icone="bi-plug"
+                texte="Quand vous autorisez une application (par exemple le connecteur Claude), elle apparaît ici et vous pouvez retirer son accès à tout moment." />
         @endforelse
     </div>
-</section>
+</div>
 
 @push('scripts')
 <script>

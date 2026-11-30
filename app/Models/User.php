@@ -64,18 +64,40 @@ class User extends Authenticatable
         return trim("{$this->prenom} {$this->nom}");
     }
 
+    public const LIBELLES_ROLE = [
+        'manager' => 'Manager', 'technicien' => 'Technicien', 'agent' => 'Agent',
+        'developpeur' => 'Développeur', 'stagiaire' => 'Stagiaire',
+    ];
+
+    /** Libellé affiché du rôle (accents compris). */
+    public function libelleRole(): string
+    {
+        return self::LIBELLES_ROLE[$this->role] ?? ucfirst((string) $this->role);
+    }
+
     public function isManager(): bool    { return $this->role === 'manager'; }
     public function isTechnicien(): bool  { return $this->role === 'technicien'; }
     public function isDeveloppeur(): bool { return $this->role === 'developpeur'; }
     public function isAgentIa(): bool     { return $this->type_compte === 'agent_ia'; }
     public function isHumain(): bool      { return $this->type_compte === 'humain'; }
 
+    /** Couleur d'avatar unique par personne, identique sur toutes les pages (DESIGN-3011 N2). */
+    public const PALETTE_AVATAR = ['#003366', '#CC5500', '#0E7490', '#8B0000', '#15885A'];
+
+    public function getCouleurAvatarAttribute(): string
+    {
+        if ($this->agent_couleur) {
+            return $this->agent_couleur;
+        }
+        return self::PALETTE_AVATAR[((int) $this->id) % count(self::PALETTE_AVATAR)];
+    }
+
     public function getBadgeAvatarHtmlAttribute(): string
     {
         if ($this->isAgentIa()) {
             $couleur = $this->agent_couleur ?? '#64748B';
             $initiale = strtoupper(substr($this->agent_code ?? 'A', 0, 2));
-            return "<span class=\"agent-badge\" style=\"background:{$couleur}\" title=\"{$this->nom_complet}\">🤖 {$initiale}</span>";
+            return "<span class=\"agent-badge\" style=\"background:{$couleur}\" title=\"{$this->nom_complet}\">{$initiale}</span>";
         }
         $initiales = strtoupper(substr($this->prenom ?? '', 0, 1) . substr($this->nom ?? '', 0, 1));
         return "<span class=\"avatar-initiales\" title=\"{$this->nom_complet}\">{$initiales}</span>";
