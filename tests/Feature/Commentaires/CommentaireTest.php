@@ -135,6 +135,7 @@ class CommentaireTest extends TestCase
 
         $this->actingAs($this->manager)
              ->post('/taches', [
+                 'projet_id'     => $this->projetDeTest()->id,
                  'titre'        => 'Tâche notifiée',
                  'responsables' => [$nouveauAgent->id],
                  'statut'       => 'nouveau',

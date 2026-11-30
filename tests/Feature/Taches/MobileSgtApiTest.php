@@ -43,6 +43,8 @@ class MobileSgtApiTest extends TestCase
     public function test_mobile_filtre_le_projet_et_retrouve_les_taches_terminees(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'manager']), ['mobile']);
+        \App\Models\Projet::synchroniser('SGT');
+        \App\Models\Projet::synchroniser('Autre');
         $terminee = Tache::factory()->create(['projet' => 'SGT', 'statut' => 'termine']);
         Tache::factory()->create(['projet' => 'SGT', 'statut' => 'en_cours']);
         Tache::factory()->create(['projet' => 'Autre', 'statut' => 'termine']);

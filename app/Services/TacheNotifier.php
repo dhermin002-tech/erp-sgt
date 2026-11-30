@@ -15,6 +15,13 @@ use App\Notifications\TacheCreeeNotification;
  */
 class TacheNotifier
 {
+    /** PROJETS-001 : une tâche arrivée sans projet (ancienne application mobile) est signalée au manager. */
+    public static function notifierAReclasser(Tache $tache, User $createur): void
+    {
+        User::where('role', 'manager')->where('type_compte', 'humain')->get()
+            ->each(fn (User $m) => $m->notify(new \App\Notifications\TacheAReclasserNotification($tache, $createur)));
+    }
+
     public static function notifierCreation(Tache $tache, User $createur): void
     {
         $tache->loadMissing('responsables');

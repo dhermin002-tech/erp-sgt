@@ -12,7 +12,7 @@ class RevueDoyen extends Model
     protected $table = 'revues_doyens';
 
     protected $fillable = [
-        'projet_id', 'tache_id', 'auteur_id', 'doyen_code', 'domaine', 'verdict', 'score',
+        'projet_id', 'tache_id', 'sprint_id', 'auteur_id', 'doyen_code', 'domaine', 'verdict', 'score',
         'points_valides', 'risques', 'corrections', 'contenu',
         'decision_manager', 'decision_le', 'source', 'empreinte', 'revue_le',
     ];
@@ -49,5 +49,6 @@ class RevueDoyen extends Model
 
     public function projet() { return $this->belongsTo(Projet::class); }
     public function tache()  { return $this->belongsTo(Tache::class); }
+    public function sprint() { return $this->belongsTo(Sprint::class); }
     public function auteur() { return $this->belongsTo(User::class, 'auteur_id'); }
 }

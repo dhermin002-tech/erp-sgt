@@ -30,7 +30,8 @@ class TacheApiController extends Controller
                 fn ($q) => $q->actives());
 
         if (isset($pagination['projet'])) {
-            $query->where('projet', $pagination['projet']);
+            // PROJETS-001 : le filtre se résout vers projet_id (code, libellé ou alias).
+            $query->where('projet_id', \App\Models\Projet::trouver($pagination['projet'])?->id ?? 0);
         }
 
         if (isset($pagination['mes_taches_du'])) {
@@ -60,7 +61,7 @@ class TacheApiController extends Controller
             ->select('statut')->selectRaw('COUNT(*) AS nombre')->groupBy('statut')
             ->pluck('nombre', 'statut')->map(fn ($nombre) => (int) $nombre);
         $total = $parStatut->sum();
-        $taches = $query->with(['site:id,nom', 'createur:id,prenom,nom', 'responsables:id,prenom,nom,role'])
+        $taches = $query->with(['site:id,nom', 'createur:id,prenom,nom', 'responsables:id,prenom,nom,role', 'projetRattache:id,code,libelle,technique', 'sprint:id,numero,titre'])
             ->withCount(['sousTaches', 'sousTaches as sous_taches_terminees_count' => fn ($query) => $query->where('termine', true)])
             ->when($echeances, fn ($taches) => $taches->orderBy('date_echeance'))
             ->orderByDesc('created_at')->orderByDesc('id')->forPage($page, $parPage)->get();
@@ -87,7 +88,7 @@ class TacheApiController extends Controller
     {
         $this->authorizeAccess($request->user(), $tache);
 
-        $tache->load(['site', 'createur', 'responsables', 'sousTaches', 'commentaires.user']);
+        $tache->load(['site', 'createur', 'responsables', 'sousTaches', 'commentaires.user', 'projetRattache', 'sprint']);
 
         return response()->json(['data' => new TacheApiResource($tache)]);
     }
@@ -96,7 +97,10 @@ class TacheApiController extends Controller
     {
         $data = $request->validate([
             'titre'          => 'required|string|max:255',
-            'projet'         => 'nullable|string|max:40',
+            'projet'         => 'nullable|string|max:120',
+            'projet_id'      => 'nullable|integer',
+            'sprint_id'      => 'nullable|integer',
+            'reajustement_id'=> 'nullable|integer',
             'description'    => 'nullable|string|max:5000',
             'responsables'   => 'required|array|min:1',
             'responsables.*' => 'exists:users,id',
@@ -109,9 +113,18 @@ class TacheApiController extends Controller
 
         abort_if(($data['statut'] ?? null) === 'termine' && ! $request->user()->isManager(), 403, 'Seul le manager peut clôturer une tâche.');
 
+        // PROJETS-001 (R1) : projet obligatoire. Seule exception : application mobile déjà installée
+        // (jeton « mobile », aucun projet envoyé) → préfixe du titre, sinon « Sans projet » à reclasser.
+        $jeton = $request->user()->currentAccessToken();
+        $mobileAncien = $jeton && method_exists($jeton, 'can') && $jeton->can('mobile')
+            && empty($data['projet_id']) && trim((string) ($data['projet'] ?? '')) === '';
+        $rattachement = app(\App\Services\RattachementTache::class)->pourCreation($request->user(), $data, $mobileAncien);
+
         $tache = Tache::create([
             'titre'         => $data['titre'],
-            'projet'        => $data['projet'] ?? null,
+            'projet_id'     => $rattachement['projet_id'],
+            'sprint_id'     => $rattachement['sprint_id'],
+            'reajustement_id' => $rattachement['reajustement_id'],
             'description'   => $data['description'] ?? null,
             'createur_id'   => $request->user()->id,
             'site_id'       => $data['site_id'] ?? null,
@@ -122,7 +135,10 @@ class TacheApiController extends Controller
             'progression'   => 0,
         ]);
 
-        $tache->responsables()->sync($data['responsables']);
+        $tache->affecter($data['responsables']);
+        if ($rattachement['a_reclasser']) {
+            \App\Services\TacheNotifier::notifierAReclasser($tache, $request->user());
+        }
 
         // Notifie responsables + managers — même service que la création web,
         // pour que la cloche se déclenche aussi quand un agent IA crée une tâche.
@@ -142,7 +158,10 @@ class TacheApiController extends Controller
 
         $data = $request->validate([
             'titre'               => 'sometimes|string|max:255',
-            'projet'              => 'sometimes|nullable|string|max:40',
+            'projet'              => 'sometimes|nullable|string|max:120',
+            'projet_id'           => 'sometimes|nullable|integer',
+            'sprint_id'           => 'sometimes|nullable|integer',
+            'reajustement_id'     => 'sometimes|nullable|integer',
             'description'        => 'sometimes|nullable|string|max:5000',
             'priorite'           => ['sometimes', Rule::in(['basse','normale','haute','urgente'])],
             'statut'             => ['sometimes', Rule::in(['nouveau','en_cours','en_attente','en_arret','termine'])],
@@ -185,16 +204,28 @@ class TacheApiController extends Controller
             unset($data['responsables_codes']);
         }
 
+        // PROJETS-001 : projet / sprint / réajustement via les règles R3, R4, R8 (le texte « projet » est une saisie résolue).
+        $entreeProjet = array_intersect_key($data, array_flip(['projet', 'projet_id', 'sprint_id', 'reajustement_id']));
+        if (array_key_exists('projet', $entreeProjet) && trim((string) $entreeProjet['projet']) === '') {
+            unset($entreeProjet['projet']); // effacer le projet n'est plus possible : on l'ignore
+        }
+        $ancienProjet = $tache->projet;
+        $changement = app(\App\Services\RattachementTache::class)->pourModification($request->user(), $tache, $entreeProjet);
+
         // Mise à jour des champs scalaires
-        $champs = ['titre','projet','description','priorite','statut','date_debut','date_echeance','site_id'];
-        $tache->update(array_intersect_key($data, array_flip($champs)));
+        $champs = ['titre','description','priorite','statut','date_debut','date_echeance','site_id'];
+        $tache->update(array_merge(array_intersect_key($data, array_flip($champs)), $changement));
+        if (isset($changement['projet_id'])) {
+            app(\App\Services\GestionProjets::class)->journal($tache->projetRattache, 'tache', $tache->id, 'tache_deplacee',
+                $request->user(), null, ['projet' => $ancienProjet], ['projet' => $tache->projet]);
+        }
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web) :
         // la tâche validée reste visible, l'archivage est une action distincte.
 
         // Sync responsables : clé présente = remplacement, absente = ne pas toucher
         if (array_key_exists('responsables', $data)) {
-            $affectations = $tache->responsables()->sync($data['responsables'] ?? []);
+            $affectations = $tache->affecter($data['responsables'] ?? []);
             app(\App\Services\NotificationPush::class)->assignation($tache, $affectations['attached']);
         }
 

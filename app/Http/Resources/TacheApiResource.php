@@ -14,6 +14,13 @@ class TacheApiResource extends JsonResource
             'titre'         => $this->titre,
             'description'   => $this->description,
             'projet'        => $this->projet,
+            // PROJETS-001 : rattachement réel (le texte « projet » ci-dessus est le code, miroir).
+            'projet_id'     => $this->projet_id,
+            'projet_libelle'=> $this->projetRattache && ! $this->projetRattache->technique ? $this->projetRattache->libelle : null,
+            'a_reclasser'   => (bool) $this->projetRattache?->technique,
+            'sprint_id'     => $this->sprint_id,
+            'sprint'        => $this->whenLoaded('sprint', fn () => $this->sprint ? 'S' . $this->sprint->numero . ' · ' . $this->sprint->titre : null),
+            'reajustement_id' => $this->reajustement_id,
             'statut'        => $this->statut,
             'statut_libelle'=> \App\Models\Tache::libelleStatut($this->statut),
             'priorite'      => $this->priorite,

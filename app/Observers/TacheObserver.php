@@ -4,7 +4,9 @@ namespace App\Observers;
 
 use App\Models\Projet;
 use App\Models\RapportAgent;
+use App\Models\Sprint;
 use App\Models\Tache;
+use App\Services\SynchroMobile;
 
 class TacheObserver
 {
@@ -13,14 +15,35 @@ class TacheObserver
         if ($tache->isDirty('statut')) {
             $tache->terminee_at = $tache->statut === 'termine' ? now() : null;
         }
+
+        // PROJETS-001 : projet_id est la seule source. Filet pour les chemins internes qui n'en
+        // donnent pas (contrôleurs déjà validés en amont) : projet existant déduit, sinon
+        // « Sans projet » à reclasser. Jamais de création implicite (R1, revue BDD B2).
+        if (! $tache->projet_id) {
+            $tache->projet_id = (Projet::trouver(Projet::libelleDe($tache->projet, $tache->titre)) ?? Projet::sansProjet())->id;
+        }
+        if ($tache->isDirty('projet_id')) {
+            // Miroir texte = code du projet, jamais le libellé (B1) ; un sprint d'un autre projet est retiré.
+            $tache->projet = Projet::withTrashed()->whereKey($tache->projet_id)->value('code');
+            if ($tache->sprint_id && (int) Sprint::whereKey($tache->sprint_id)->value('projet_id') !== (int) $tache->projet_id) {
+                $tache->sprint_id = null;
+            }
+        }
     }
 
-    /** RAPPORT-PROJETS-001 : le référentiel des projets suit les libellés saisis dès la création. */
     public function saved(Tache $tache): void
     {
-        if ($tache->wasRecentlyCreated || $tache->wasChanged(["projet", "titre"])) {
-            Projet::synchroniser(Projet::libelleDe($tache->projet, $tache->titre));
-        }
+        app(SynchroMobile::class)->toucherTache($tache);
+    }
+
+    public function deleted(Tache $tache): void
+    {
+        app(SynchroMobile::class)->toucherTache($tache);
+    }
+
+    public function restored(Tache $tache): void
+    {
+        app(SynchroMobile::class)->toucherTache($tache);
     }
 
     /**
@@ -31,6 +54,10 @@ class TacheObserver
     {
         if (! $tache->wasChanged('statut')) {
             return;
+        }
+
+        if ($tache->statut === 'en_cours' && $tache->sprint_id) {
+            app(\App\Services\GestionProjets::class)->demarrerSiPlanifie($tache, auth()->user()); // R5
         }
 
         $tache->historiqueStatuts()->create([
@@ -60,11 +87,11 @@ class TacheObserver
 
             RapportAgent::create([
                 'user_id' => $agent->id,
-                'projet'  => $tache->projet ?: 'SGT',
+                'projet'  => $tache->projet && $tache->projet !== config('projets.sans_projet') ? $tache->projet : 'SGT',
                 'type'    => 'quotidien',
                 'titre'   => $titre,
                 'contenu' => "L'agent {$agent->agent_code} a terminé la tâche « {$tache->titre} »."
-                    . ($tache->projet ? "\nProjet : {$tache->projet}." : '')
+                    . ($tache->projetRattache && ! $tache->projetRattache->technique ? "\nProjet : {$tache->projetRattache->libelle}." : '')
                     . "\nProgression : 100%.",
                 'statut'  => 'info',
                 'meta'    => ['tache_id' => $tache->id, 'agent_code' => $agent->agent_code],

@@ -76,13 +76,40 @@ Route::middleware(['auth', 'not-agent-account'])->group(function () {
     Route::get('/rapports', [PageRapportController::class, 'index'])->name('rapports.index');
 
     // ── Rapport par projet (RAPPORT-PROJETS-001) ──────────────────────────────
-    Route::get('/rapports/projets', [ProjetRapportController::class, 'index'])->name('rapports.projets.index');
-    Route::get('/rapports/projets/{code}', [ProjetRapportController::class, 'show'])->name('rapports.projets.show');
+    // PROJETS-001 : le rapport par projet devient l'onglet « Vue d'ensemble » du menu Projets (301).
+    Route::get('/rapports/projets', fn () => redirect()->route('projets.index', [], 301))->name('rapports.projets.index');
+    Route::get('/rapports/projets/{code}', fn (string $code) => redirect()->route('projets.show', \App\Models\Projet::cle($code), 301))->name('rapports.projets.show');
     Route::post('/rapports/projets/{code}/notes', [ProjetRapportController::class, 'storeNote'])->name('rapports.notes.store');
     Route::delete('/rapports/notes/{note}', [ProjetRapportController::class, 'destroyNote'])->name('rapports.notes.destroy');
     Route::post('/rapports/projets/{code}/points', [ProjetRapportController::class, 'storePoint'])->name('rapports.points.store');
     Route::patch('/rapports/points/{point}/lever', [ProjetRapportController::class, 'leverPoint'])->name('rapports.points.lever');
     Route::patch('/rapports/revues/{revue}/decision', [ProjetRapportController::class, 'deciderRevue'])->name('rapports.revues.decider');
+
+    // ── Projets (PROJETS-001, SGT #394) ──────────────────────────────────────
+    Route::prefix('projets')->name('projets.')->controller(\App\Http\Controllers\ProjetController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/creer', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/reclasser', 'reclasser')->name('reclasser');
+        Route::post('/reclasser', 'rattacher')->name('rattacher');
+        Route::get('/{projet}', 'show')->name('show');
+        Route::get('/{projet}/sprints', 'sprints')->name('sprints');
+        Route::get('/{projet}/taches', 'taches')->name('taches');
+        Route::get('/{projet}/reajustements', 'reajustements')->name('reajustements');
+        Route::get('/{projet}/evaluations', 'evaluations')->name('evaluations');
+        Route::get('/{projet}/modifier', 'edit')->name('edit');
+        Route::put('/{projet}', 'update')->name('update');
+        Route::post('/{projet}/fusionner', 'fusionner')->name('fusionner');
+        Route::post('/{projet}/sprints', 'storeSprint')->name('sprints.store');
+        Route::post('/{projet}/reajustements', 'storeReajustement')->name('reajustements.store');
+        Route::scopeBindings()->group(function () {
+            Route::put('/{projet}/sprints/{sprint}', 'updateSprint')->name('sprints.update');
+            Route::post('/{projet}/sprints/{sprint}/statut', 'statutSprint')->name('sprints.statut');
+            Route::post('/{projet}/sprints/{sprint}/evaluer', 'evaluerSprint')->name('sprints.evaluer');
+            Route::post('/{projet}/reajustements/{reajustement}/decider', 'deciderReajustement')->name('reajustements.decider');
+            Route::post('/{projet}/reajustements/{reajustement}/integrer', 'integrerReajustement')->name('reajustements.integrer');
+        });
+    });
 
     // ── Rapports & Actions ────────────────────────────────────────────────────
     Route::post('/taches/{tache}/rapports', [RapportController::class, 'store'])->name('rapports.store');

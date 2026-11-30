@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-11-30 — PROJETS-001 (SGT #394) — refonte du suivi par projet (mode A)
+- Demande du manager : fin du « foutoir » — tâches regroupées par projet, menu Projets (sprints de conception + évaluations), rubrique Réajustements, exécution qui en tient compte, mobile mis à jour automatiquement.
+- Revues de conception : Le-Doyen-BD-KT 72, Le-Doyen-KT 71, Le-Doyen-Design 7,5/10, Expert-Cybersécurité G1 74 → V2 consolidée (`PROJETS_001_SCHEMA_DIRECTEUR.md` §8).
+- Livré sur `feature/projets-001` (non déployé) :
+  - Base : projets enrichis (client, objectif, dates, budget FCFA, chef de projet, statut), `sprints`, `reajustements` (RAJ-<CODE>-NNN), `taches.projet_id/sprint_id/reajustement_id`, `revues_doyens.sprint_id`, journal `projets_evenements` (ajout seul), `synchro_versions`, reprise idempotente sans `updated_at` + table de preuve `reprise_projets_001`.
+  - Règles R1-R11 (web, API, MCP, mobile) : projet obligatoire, aucune création implicite, sprint/réajustement du même projet, décisions manager sur le web seulement, clôture et fusion contrôlées.
+  - Web : menu Projets (2e entrée), fiche à 5 onglets (Vue d'ensemble, Sprints, Tâches, Réajustements, Évaluations), reclassement en masse, fusion des doublons ; « Rapport par projet » absorbé (301).
+  - MCP : `lister_projets`, `lister_sprints`, `lister_reajustements`, `proposer_reajustement` ; refus 422 explicites avec codes valides.
+  - Mobile : curseur de synchronisation (20 s au premier plan, retour dans l'application, notification reçue), choix du projet à la création.
+- Tests : PHPUnit ciblé 97/97 (27 nouveaux), Jest 41/41, MCP 29/29.
+
+---
+
 ## 2026-11-30 — NOTIF-ORDRES-001 (cadrage, en attente du manager)
 - Demande : notifications Telegram/WhatsApp à la fin des tâches des agents + exécution d'ordres à distance.
 - SGT #389 (sous-tâches #2072-#2078), statut « En attente » : choix du mode A/B et validation des 3 lots.

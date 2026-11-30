@@ -259,8 +259,8 @@
         <label class="filter-label">Projet</label>
         <select name="projet" class="filter-input">
             <option value="">Tous</option>
-            @foreach($projets as $p)
-            <option value="{{ $p }}" {{ request('projet') === $p ? 'selected' : '' }}>{{ $p }}</option>
+            @foreach($projets as $code => $libelle)
+            <option value="{{ $code }}" {{ request('projet') === $code ? 'selected' : '' }}>{{ $libelle }}</option>
             @endforeach
         </select>
     </div>
@@ -322,7 +322,7 @@
 {{-- ════════ PANNEAU : Par Projet ════════ --}}
 <div class="hist-panel {{ $vue === 'projet' ? 'active' : '' }}" id="panel-projet">
 @php
-    $parProjet = $taches->groupBy(fn($t) => $t->projet ?: '(Sans projet)')->sortKeys();
+    $parProjet = $taches->groupBy(fn($t) => $t->projetRattache && ! $t->projetRattache->technique ? $t->projetRattache->libelle : '(Sans projet)')->sortKeys();
 @endphp
 
 @forelse($parProjet as $nomProjet => $groupTaches)

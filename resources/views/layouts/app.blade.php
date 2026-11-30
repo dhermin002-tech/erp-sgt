@@ -312,6 +312,10 @@
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2"></i> Tableau de bord
             </a>
+            <a href="{{ route('projets.index') }}" class="{{ request()->routeIs('projets.*') ? 'active' : '' }}">
+                <i class="bi bi-kanban"></i> Projets
+                @if(! empty($rajADecider))<span class="nav-ordre-compteur" title="Réajustements à décider">{{ $rajADecider }}</span>@endif
+            </a>
             <a href="{{ route('taches.index') }}" class="{{ request()->routeIs('taches.index') || request()->routeIs('taches.show') || request()->routeIs('taches.create') || request()->routeIs('taches.edit') ? 'active' : '' }}">
                 <i class="bi bi-check2-square"></i> Tâches
             </a>
@@ -320,9 +324,6 @@
             </a>
             <a href="{{ route('rapports.index') }}" class="{{ request()->routeIs('rapports.index') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-bar-graph"></i> Rapport
-            </a>
-            <a href="{{ route('rapports.projets.index') }}" class="{{ request()->routeIs('rapports.projets.*') ? 'active' : '' }}">
-                <i class="bi bi-kanban"></i> Rapport par projet
             </a>
             @if(auth()->user()->isManager())
             <div class="nav-label">Administration</div>
@@ -378,13 +379,11 @@
                 {{-- Direction B nav --}}
                 <nav class="top-nav">
                     <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
+                    <a href="{{ route('projets.index') }}" class="{{ request()->routeIs('projets.*') ? 'active' : '' }}">Projets @if(! empty($rajADecider))<span class="nav-ordre-compteur">{{ $rajADecider }}</span>@endif</a>
                     <a href="{{ route('taches.index') }}" class="{{ request()->routeIs('taches.index','taches.show','taches.create','taches.edit') ? 'active' : '' }}">Tâches</a>
                     <a href="{{ route('taches.archives') }}" class="{{ request()->routeIs('taches.archives') ? 'active' : '' }}">Historique</a>
                     <a href="{{ route('rapports.index') }}" class="{{ request()->routeIs('rapports.index') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-bar-graph"></i> Rapport
-                    </a>
-                    <a href="{{ route('rapports.projets.index') }}" class="{{ request()->routeIs('rapports.projets.*') ? 'active' : '' }}">
-                        <i class="bi bi-kanban"></i> Par projet
                     </a>
                     @if(auth()->user()->isManager())
                     <a href="{{ route('ordres-ia.index') }}" class="{{ request()->routeIs('ordres-ia.*') ? 'active' : '' }}">

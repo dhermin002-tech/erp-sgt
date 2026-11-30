@@ -132,7 +132,9 @@ class ProjetRapportApiController extends Controller
     {
         $projet = $this->projet($request, $code);
         $visibles = $this->service->taches($request->user())->filter(fn ($t) => Projet::cleTache($t) === $projet->code)->pluck('id')->all();
-        abort_if(! $this->estRedacteur($request) && $visibles === [], 404, 'Projet inconnu ou non visible.');
+        // G2 C4 : appartenance au projet, pas simple création d'une tâche.
+        abort_if(! $this->estRedacteur($request)
+            && ! Projet::reels()->visiblesPar($request->user())->whereKey($projet->id)->exists(), 404, 'Projet inconnu ou non visible.');
         $data = $request->validate([
             'contenu'  => 'required|string|max:5000',
             'tache_id' => ['nullable', 'integer', Rule::exists('taches', 'id')],

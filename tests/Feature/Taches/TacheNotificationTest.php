@@ -27,6 +27,7 @@ class TacheNotificationTest extends TestCase
         $createur     = User::factory()->technicien()->create();
 
         $this->actingAs($createur)->post('/taches', [
+            'projet_id'     => $this->projetDeTest($createur)->id,
             'titre'         => 'Tâche de supervision',
             'responsables'  => [$createur->id],
             'statut'        => 'nouveau',
@@ -44,6 +45,7 @@ class TacheNotificationTest extends TestCase
         $responsable = User::factory()->technicien()->create();
 
         $this->actingAs($this->manager)->post('/taches', [
+            'projet_id'    => $this->projetDeTest()->id,
             'titre'        => 'Câblage immeuble',
             'responsables' => [$responsable->id],
             'statut'       => 'nouveau',
@@ -60,6 +62,7 @@ class TacheNotificationTest extends TestCase
     {
         // Le manager crée et s'assigne : il ne doit recevoir aucune notification
         $this->actingAs($this->manager)->post('/taches', [
+            'projet_id'    => $this->projetDeTest()->id,
             'titre'        => 'Tâche perso',
             'responsables' => [$this->manager->id],
             'statut'       => 'nouveau',

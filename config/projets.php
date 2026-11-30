@@ -90,4 +90,37 @@ return [
     'gravites'  => ['P0', 'P1', 'P2', 'P3'],
     'origines'  => ['doyen', 'agent', 'manager', 'membre'],
     'decisions' => ['go', 'no_go', 'go_reserves', 'en_attente'],
+
+    // PROJETS-001 (SGT #394) — valeurs contrôlées en VARCHAR (Rule::in), jamais en ENUM (revue BDD B4).
+    'statuts' => [
+        'cadrage'  => 'En cadrage',
+        'en_cours' => 'En cours',
+        'suspendu' => 'Suspendu',
+        'livre'    => 'Livré',
+        'clos'     => 'Clos',
+    ],
+    // Statuts d'un projet qui n'acceptent plus de nouvelle tâche, sauf par le manager (R2).
+    'statuts_fermes' => ['suspendu', 'clos'],
+
+    'statuts_sprint' => [
+        'planifie' => 'Planifié',
+        'en_cours' => 'En cours',
+        'en_revue' => 'En revue',
+        'valide'   => 'Validé',
+        'bloque'   => 'Bloqué',
+    ],
+    'origines_sprint' => ['conception' => 'Plan de conception', 'reajustement' => 'Réajustement'],
+
+    'types_reajustement' => [
+        'ajout'        => 'Ajout',
+        'modification' => 'Modification',
+        'report'       => 'Report',
+        'retrait'      => 'Retrait',
+    ],
+    'statuts_reajustement' => [
+        'propose' => 'Proposé',
+        'accepte' => 'Accepté',
+        'refuse'  => 'Refusé',
+        'integre' => 'Intégré',
+    ],
 ];

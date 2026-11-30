@@ -39,7 +39,7 @@ class PerformanceApiTest extends TestCase
         DB::enableQueryLog();
         $this->getJson('/api/v1/taches')->assertOk()->assertJsonCount(31, 'data');
         $this->assertSame($initial, count(DB::getQueryLog()));
-        $this->assertLessThanOrEqual(5, $initial);
+        $this->assertLessThanOrEqual(6, $initial); // PROJETS-001 : +1 requête constante (projet rattaché)
         DB::disableQueryLog();
         DB::flushQueryLog();
 

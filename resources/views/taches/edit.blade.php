@@ -39,6 +39,8 @@
             @error('titre') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
+        @include('taches._rattachement')
+
         <div class="form-group">
             <label class="form-label" for="description">Description</label>
             <textarea id="description" name="description" rows="3" class="form-control">{{ old('description', $tache->description) }}</textarea>

@@ -1,5 +1,22 @@
 # REVIEW.md — SGT KayTech
 
+## Revue du 30/11/2026 — PROJETS-001 (SGT #394), Security Gate G2 (fin de sprint)
+**Demandé par** : Project-Agent · **Réviseur** : Expert-Cybersécurité-KT
+**Contexte** : code des lots L1-L4 (branche feature/projets-001), MCP et mobile
+**Verdict** : Favorable avec réserves ⚠️ — 81/100 (avis consultatif, décision au manager)
+**Points validés** : S2 levée (aucune décision par API/MCP) ; E1, E3, E4, E5, E7 conformes ; aucun `{!! !!}`, CSRF sur les 15 formulaires ; `composer audit` 0.
+**Risques identifiés** : C1 fuite d'existence des projets par projet_id / préfixe du titre ; C2 limiteurs à clé partagée ; C3 évaluations de sprint visibles du membre ; C4 note écrite par un créateur seul ; `npm audit` MCP : 1 critique + 9 hautes (antérieures au lot, lot DEPS dédié à prévoir).
+**Corrections appliquées** : C1-C4 corrigées + recommandations (proposition API alignée sur le web, motif_statut validé, noreferrer, verrou sur « intégré », synchro sans indicateur bloquant) ; 6 tests ajoutés ; suite complète 269/269.
+
+## Revue du 30/11/2026 — PROJETS-001 (SGT #394), revues de conception (mode A)
+**Demandé par** : Project-Agent (demande du manager : refonte du suivi par projet)
+**Réviseurs** : Le-Doyen-BD-KT · Le-Doyen-KT · Le-Doyen-Design · Expert-Cybersécurité-KT (G1)
+**Contexte** : schéma directeur V0 (`PROJETS_001_SCHEMA_DIRECTEUR.md`)
+**Verdicts** : BDD favorable avec réserves 72/100 · Architecture sous réserve 71/100 · Design solide 7,5/10 · Sécurité G1 favorable avec réserves 74/100
+**Points validés** : découpage projets/sprints/réajustements 3FN ; constat C1-C6 ; reprise du « Rapport par projet » comme vue d'ensemble.
+**Risques identifiés** : projets fantômes par miroir texte (8 libellés sur 20 non réversibles) ; APK installées cassées par un projet obligatoire strict ; push silencieux inopérant ; auto-inscription à un projet (S1) ; décision par assistant IA (S2) ; limiteur partagé (S3).
+**Corrections appliquées** : toutes intégrées dans la V2 (§8) — miroir = code, résolution sans création, VARCHAR + Rule::in, numérotation sous verrou, compteur de version par utilisateur, décisions web uniquement, visibilité par appartenance, limiteur `synchro` par utilisateur, fusion R11, R8-R10. Rapports : `controle/doyens/PROJETS-001/`.
+
 ## Revue du 18/06/2026 — Expert-KT + qa-agent (mode allégé)
 **Demandé par** : Project-Agent (bug prod : impossible de valider sous-tâches/tâches)
 **Contexte** : Le manager ne pouvait valider ni sous-tâches ni tâches ; clic sans effet, aucune alerte.

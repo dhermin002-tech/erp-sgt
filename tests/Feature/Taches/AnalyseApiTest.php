@@ -17,6 +17,7 @@ class AnalyseApiTest extends TestCase
         $this->travelTo(now()->setDate(2026, 11, 19)->setTime(12, 0));
         $manager = User::factory()->create(['role' => 'manager']);
         $responsable = User::factory()->create();
+        \App\Models\Projet::synchroniser('SGT');
         $tache = Tache::factory()->create([
             'projet' => 'SGT', 'statut' => 'en_cours', 'priorite' => 'haute',
             'date_echeance' => '2026-11-18', 'created_at' => now()->subDays(2),

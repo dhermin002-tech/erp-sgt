@@ -55,13 +55,13 @@ class RapportProjetService
     /** Tâches visibles (toutes si $user null) avec compteurs de sous-tâches, en une requête. */
     public function taches(?User $user): Collection
     {
-        $q = Tache::query()
+        $q = Tache::query()->with('projetRattache:id,code,libelle,technique')
             ->withCount(['sousTaches', 'sousTaches as sous_taches_terminees_count' => fn ($s) => $s->where('termine', true)]);
         if ($user) {
             $q->visiblePar($user);
         }
 
-        return $q->get(['id', 'titre', 'projet', 'statut', 'progression', 'priorite',
+        return $q->get(['id', 'titre', 'projet', 'projet_id', 'sprint_id', 'reajustement_id', 'statut', 'progression', 'priorite',
             'date_debut', 'date_echeance', 'archived_at', 'terminee_at', 'updated_at', 'createur_id']);
     }
 
@@ -97,6 +97,10 @@ class RapportProjetService
     public function portefeuille(User $user): Collection
     {
         $groupes = $this->taches($user)->groupBy(fn ($t) => Projet::cleTache($t));
+        if (! $user->isManager()) {
+            // PROJETS-001 (sécurité S1) : projet visible du chef de projet et des responsables de ses tâches seulement.
+            $groupes = $groupes->toBase()->only(Projet::reels()->visiblesPar($user)->pluck('code')->all());
+        }
         $projets = Projet::whereIn('code', $groupes->keys())->get()->keyBy('code');
         $ids = $projets->pluck('id');
 
@@ -136,6 +140,9 @@ class RapportProjetService
     public function fiche(User $user, string $code): ?array
     {
         $code = Projet::cle($code);
+        if (! $user->isManager() && ! Projet::reels()->visiblesPar($user)->where('code', $code)->exists()) {
+            return null; // même 404 qu'un projet inconnu (E2)
+        }
         $taches = $this->taches($user)->filter(fn ($t) => Projet::cleTache($t) === $code)->values();
         $projet = Projet::where('code', $code)->first();
 
@@ -216,7 +223,7 @@ class RapportProjetService
         $debut = $jour->utc();
         $fin = $jour->endOfDay()->utc();
 
-        $this->synchroniserProjets();
+        // PROJETS-001 : plus de création implicite de projet (R1) ; les tâches portent projet_id.
         $groupes = $this->taches(null)->groupBy(fn ($t) => Projet::cleTache($t));
         $projets = Projet::whereIn('code', $groupes->keys())->get()->keyBy('code');
         $auteur = User::where('agent_code', 'project-agent')->first() ?? User::where('role', 'manager')->orderBy('id')->first();

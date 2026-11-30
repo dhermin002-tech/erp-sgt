@@ -38,6 +38,8 @@ class RapportProjetsTest extends TestCase
 
     private function tache(string $projet, array $attrs = [], ?User $responsable = null): Tache
     {
+        // PROJETS-001 : le projet existe dans le référentiel avant la tâche (plus de création implicite).
+        Projet::synchroniser($projet);
         $t = Tache::factory()->create(['projet' => $projet, 'createur_id' => $this->manager->id, ...$attrs]);
         if ($responsable) {
             $t->responsables()->attach($responsable);
@@ -75,8 +77,8 @@ class RapportProjetsTest extends TestCase
         $this->assertSame('SGT KAYTECH', Projet::libelleDe(null, 'SGT KAYTECH'));
         $this->assertSame('SGT', Projet::cle('SGT KAYTECH'));
 
-        $this->tache('', ['titre' => "[PORTAIL + ERP SUP'MGT] Bascule"]);
         $this->tache('ERP-SUPISTEM');
+        $this->tache('', ['titre' => "[PORTAIL + ERP SUP'MGT] Bascule"]);
         $p = app(RapportProjetService::class)->portefeuille($this->manager);
         $this->assertSame(2, $p->firstWhere('code', 'ERPSUPISTEM')['stats']['nb_taches']);
         $this->assertSame("ERP Sup'ISTEM", $p->firstWhere('code', 'ERPSUPISTEM')['libelle']);
@@ -135,8 +137,8 @@ class RapportProjetsTest extends TestCase
         RevueDoyen::create(['projet_id' => $projet->id, 'doyen_code' => 'le-doyen-kt', 'domaine' => 'technique',
             'verdict' => 'corrections', 'score' => 66, 'contenu' => 'Rapport complet du doyen', 'revue_le' => now()]);
 
-        $this->actingAs($this->manager)->get('/rapports/projets')->assertOk()->assertSee('SGT');
-        $this->actingAs($this->manager)->get('/rapports/projets/SGT')->assertOk()
+        $this->actingAs($this->manager)->get('/projets')->assertOk()->assertSee('SGT');
+        $this->actingAs($this->manager)->get('/projets/SGT')->assertOk()
             ->assertSee('Grand titre SGT')->assertSee('Rapport complet du doyen')->assertSee('66/100');
     }
 
@@ -149,10 +151,10 @@ class RapportProjetsTest extends TestCase
         RevueDoyen::create(['projet_id' => $projet->id, 'doyen_code' => 'le-doyen-kt', 'domaine' => 'technique',
             'verdict' => 'refuse', 'contenu' => 'Contenu confidentiel', 'revue_le' => now()]);
 
-        $this->actingAs($this->membre)->get('/rapports/projets')->assertOk()->assertSee('SGT')->assertDontSee('CCPE');
-        $this->actingAs($this->membre)->get('/rapports/projets/SGT')->assertOk()
+        $this->actingAs($this->membre)->get('/projets')->assertOk()->assertSee('SGT')->assertDontSee('CCPE');
+        $this->actingAs($this->membre)->get('/projets/SGT')->assertOk()
             ->assertSee('Ma tâche')->assertDontSee('Contenu confidentiel')->assertDontSee('Revues des doyens');
-        $this->actingAs($this->membre)->get('/rapports/projets/CCPE')->assertNotFound();
+        $this->actingAs($this->membre)->get('/projets/CCPE')->assertNotFound();
     }
 
     public function test_invite_redirige_vers_login(): void
@@ -308,8 +310,8 @@ class RapportProjetsTest extends TestCase
         Tache::whereKey($t->id)->update(['terminee_at' => now()]);
         $this->artisan('sgt:rapport-projets-soir')->assertSuccessful();
 
-        $this->actingAs($this->manager)->get('/rapports/projets/SGT')->assertOk()->assertSee('Tâche réservée');
-        $this->actingAs($this->membre)->get('/rapports/projets/SGT')->assertOk()->assertDontSee('Tâche réservée');
+        $this->actingAs($this->manager)->get('/projets/SGT')->assertOk()->assertSee('Tâche réservée');
+        $this->actingAs($this->membre)->get('/projets/SGT')->assertOk()->assertDontSee('Tâche réservée');
         Sanctum::actingAs($this->membre, ['mcp:read']);
         $this->getJson('/api/v1/projets/SGT')->assertOk()->assertJsonPath('data.dernier_rapport_evolution', null);
     }
@@ -348,11 +350,15 @@ class RapportProjetsTest extends TestCase
         $this->assertSame(['URGENT', 'CALME'], $codes);
     }
 
-    public function test_projet_cree_des_la_saisie_d_une_tache(): void
+    public function test_saisie_libre_ne_cree_jamais_de_projet(): void
     {
-        $t = $this->tache('Nouveau Client');
-        $this->assertNotNull(Projet::where('code', 'NOUVEAUCLIENT')->first());
-        $t->update(['projet' => 'nouveau-client']);
+        // PROJETS-001 (R1, revue BDD B2) : une tâche n'invente plus de projet, elle va « à reclasser ».
+        $t = Tache::factory()->create(['projet' => 'Nouveau Client', 'createur_id' => $this->manager->id]);
+        $this->assertNull(Projet::where('code', 'NOUVEAUCLIENT')->first());
+        $this->assertSame('SANSPROJET', $t->fresh()->projet);
+
+        Projet::synchroniser('Nouveau Client');
+        Projet::synchroniser('nouveau-client');
         $this->assertSame(['Nouveau Client', 'nouveau-client'], Projet::where('code', 'NOUVEAUCLIENT')->first()->alias);
 
         Sanctum::actingAs($this->manager, ['mcp:write']);

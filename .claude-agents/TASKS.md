@@ -484,3 +484,16 @@
 
 ### [P3] NOTIF-ORDRES-001-L3 — Ordres entrants par WhatsApp (API officielle Meta Cloud)
 **SGT** : #2078 · **Statut** : ⬜ Backlog
+
+## PROJETS-001 — Menu Projets, sprints, réajustements, mobile synchronisé (SGT #394)
+**Mode** : A · **Branche** : feature/projets-001 · **Schéma** : PROJETS_001_SCHEMA_DIRECTEUR.md (V2 §8)
+- [x] É1 Schéma directeur V0 · [x] É2-3 Revues des 4 doyens · [x] É4 V2 consolidée
+- [x] L1 Base de données + reprise (#2121)
+- [x] L2 Web : menu Projets, fiche 5 onglets, reclassement, fusion (#2122)
+- [x] L3 Règles R1-R11 web/API/MCP (#2123)
+- [x] L4 Mobile : mise à jour automatique + projet à la création (#2124)
+- [ ] É8 QA suite complète + Security Gate G2 (#2125)
+- [ ] É9 Audit le-doyen-audit-controle-kt + G3 + décision du manager (#2126)
+- [ ] Mise en production sur GO du manager + reclassement des tâches « Sans projet » (#2127)
+- [ ] Lot E (après adoption de la nouvelle APK) : rubrique Projets mobile native, suppression du miroir `taches.projet`, champs projet de rapports_agents / sessions_agents / ordres_ia
+

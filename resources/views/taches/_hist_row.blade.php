@@ -13,8 +13,8 @@
             @else
                 <span class="badge-termine">✅ Terminée</span>
             @endif
-            @if($tache->projet)
-            <span>📂 {{ $tache->projet }}</span>
+            @if($tache->projetRattache && ! $tache->projetRattache->technique)
+            <span>📂 {{ $tache->projetRattache->libelle }}</span>
             @endif
             <span>👤 {{ $resps }}</span>
             <span>📅 {{ $tache->updated_at?->format('d/m/Y') ?? '—' }}</span>

@@ -8,7 +8,9 @@ use App\Models\Tache;
 use App\Models\User;
 use App\Notifications\StatutTacheNotification;
 use App\Notifications\TacheAssigneeNotification;
+use App\Services\RattachementTache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 class TacheController extends Controller
@@ -19,7 +21,7 @@ class TacheController extends Controller
         // Liste = tâches non archivées (les tâches "terminé" restent visibles,
         // regroupées dans la section "Terminées" de la vue). L'archivage est
         // désormais une action manuelle distincte (voir archiver()).
-        $query = Tache::with(['responsables', 'site', 'createur'])
+        $query = Tache::with(['responsables', 'site', 'createur', 'projetRattache:id,code,libelle,technique'])
                       ->visiblePar($user)
                       ->whereNull('archived_at')
                       ->whereNotIn('statut', Tache::STATUTS_TERMINAUX);
@@ -38,7 +40,7 @@ class TacheController extends Controller
             $query->whereHas('createur', fn($q) => $q->where('type_compte', $request->createur));
         }
         if ($request->filled('projet')) {
-            $query->where('projet', $request->projet);
+            $query->where('projet_id', \App\Models\Projet::trouver($request->projet)?->id ?? 0);
         }
         if ($request->filled('q')) {
             $query->where(fn($q) => $q->where('titre', 'like', "%{$request->q}%")
@@ -55,7 +57,7 @@ class TacheController extends Controller
         $sites    = Site::where('actif', true)->orderBy('nom')->get();
         $membres  = User::where('type_compte', 'humain')->orderBy('nom')->get();
         $statuts  = ['nouveau', 'en_cours', 'en_attente', 'en_arret', 'termine'];
-        $projets  = Tache::whereNotNull('projet')->distinct()->orderBy('projet')->pluck('projet');
+        $projets  = \App\Models\Projet::reels()->visiblesPar($user)->orderBy('libelle')->pluck('libelle', 'code');
 
         // Mode groupé par responsable (avec collapsible)
         $grouperParUser = $request->boolean('grouper', false);
@@ -74,21 +76,32 @@ class TacheController extends Controller
         return view('taches.index', compact('taches', 'tachesGroupees', 'sites', 'membres', 'statuts', 'grouperParUser', 'projets'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $sites   = Site::where('actif', true)->orderBy('nom')->get();
         $membres = User::orderBy('nom')->get();
-        return view('taches.create', compact('sites', 'membres'));
+        $rattachement = $this->donneesRattachement(Auth::user());
+        // Préremplissage depuis la fiche projet : ?projet=CODE&sprint=ID&reajustement=ID
+        $projetChoisi = $rattachement['projets']->firstWhere('code', $request->query('projet'))?->id;
+        $sprintChoisi = (int) $request->query('sprint') ?: null;
+        $reajustementChoisi = $request->filled('reajustement') && $projetChoisi
+            ? \App\Models\Reajustement::where('projet_id', $projetChoisi)->whereIn('statut', ['accepte', 'integre'])->find((int) $request->query('reajustement'))
+            : null;
+
+        return view('taches.create', compact('sites', 'membres', 'projetChoisi', 'sprintChoisi', 'reajustementChoisi') + $rattachement);
     }
 
     public function store(TacheRequest $request)
     {
+        $rattachement = app(RattachementTache::class)->pourCreation(Auth::user(), $request->validated());
+
         $tache = Tache::create(array_merge(
-            $request->safe()->except('responsables'),
+            $request->safe()->except(['responsables', 'projet_id', 'sprint_id', 'reajustement_id']),
+            Arr::except($rattachement, 'a_reclasser'),
             ['createur_id' => Auth::id()]
         ));
 
-        $tache->responsables()->sync($request->responsables);
+        $tache->affecter($request->responsables);
 
         // Notifie responsables + managers (service centralisé, identique à l'API)
         \App\Services\TacheNotifier::notifierCreation($tache, Auth::user());
@@ -112,7 +125,12 @@ class TacheController extends Controller
 
         $sites   = Site::where('actif', true)->orderBy('nom')->get();
         $membres = User::orderBy('nom')->get();
-        return view('taches.edit', compact('tache', 'sites', 'membres'));
+        $rattachement = $this->donneesRattachement(Auth::user(), $tache);
+        $projetChoisi = $tache->projet_id;
+        $sprintChoisi = $tache->sprint_id;
+        $projetVerrouille = ! Auth::user()->isManager();
+
+        return view('taches.edit', compact('tache', 'sites', 'membres', 'projetChoisi', 'sprintChoisi', 'projetVerrouille') + $rattachement);
     }
 
     public function update(TacheRequest $request, Tache $tache)
@@ -120,11 +138,19 @@ class TacheController extends Controller
         $this->authorizeAccess($tache);
 
         $ancienStatut = $tache->statut;
-        $tache->update($request->safe()->except('responsables'));
+        $ancienProjet = $tache->projet;
+        $changement = app(RattachementTache::class)->pourModification(
+            Auth::user(), $tache, $request->safe()->only(['projet_id', 'sprint_id', 'reajustement_id'])
+        );
+        $tache->update(array_merge($request->safe()->except(['responsables', 'projet_id', 'sprint_id', 'reajustement_id']), $changement));
+        if (isset($changement['projet_id'])) {
+            app(\App\Services\GestionProjets::class)->journal($tache->projetRattache, 'tache', $tache->id, 'tache_deplacee',
+                Auth::user(), null, ['projet' => $ancienProjet], ['projet' => $tache->projet]);
+        }
 
         // Détecter les nouveaux responsables pour notifier
         $ancienIds = $tache->responsables->pluck('id')->toArray();
-        $affectations = $tache->responsables()->sync($request->responsables);
+        $affectations = $tache->affecter($request->responsables);
         app(\App\Services\NotificationPush::class)->assignation($tache, $affectations['attached']);
         $tache->load('responsables');
         $nouveauxIds = array_diff($request->responsables, $ancienIds);
@@ -162,15 +188,28 @@ class TacheController extends Controller
                          ->with('success', 'Tâche supprimée.');
     }
 
+    /** Projets ouverts à l'utilisateur et sprints non validés (formulaire de tâche, PROJETS-001). */
+    private function donneesRattachement(User $user, ?Tache $tache = null): array
+    {
+        $projets = app(RattachementTache::class)->projetsOuvertsPour($user);
+        if ($tache && $tache->projetRattache && ! $projets->contains('id', $tache->projet_id)) {
+            $projets->push($tache->projetRattache);
+        }
+        $sprints = \App\Models\Sprint::whereIn('projet_id', $projets->pluck('id'))->where('statut', '!=', 'valide')
+            ->orderBy('projet_id')->orderBy('numero')->get(['id', 'projet_id', 'numero', 'titre']);
+
+        return compact('projets', 'sprints');
+    }
+
     public function archives(Request $request)
     {
         $user  = Auth::user();
-        $query = Tache::with(['responsables', 'site', 'createur', 'actionsSuivi.user'])
+        $query = Tache::with(['responsables', 'site', 'createur', 'actionsSuivi.user', 'projetRattache:id,code,libelle,technique'])
                       ->visiblePar($user)
                       ->historique();
 
         if ($request->filled('projet')) {
-            $query->where('projet', $request->projet);
+            $query->where('projet_id', \App\Models\Projet::trouver($request->projet)?->id ?? 0);
         }
         if ($request->filled('periode')) {
             [$debut, $fin] = $this->plageDate($request->periode);
@@ -186,14 +225,16 @@ class TacheController extends Controller
 
         $taches   = $query->orderByDesc('updated_at')->get();
         $vue      = in_array($request->get('vue'), ['projet', 'periode', 'actions']) ? $request->get('vue') : 'projet';
-        $projets  = Tache::historique()->visiblePar($user)->whereNotNull('projet')->distinct()->orderBy('projet')->pluck('projet');
+        $projets  = \App\Models\Projet::reels()->visiblesPar($user)->orderBy('libelle')->pluck('libelle', 'code');
         $membres  = User::where('type_compte', 'humain')->orderBy('nom')->get();
 
         // Stats header
         $total        = $taches->count();
         $ceMois       = $taches->filter(fn($t) => $t->updated_at && $t->updated_at->isCurrentMonth())->count();
-        $topProjet    = $taches->whereNotNull('projet')->groupBy('projet')->sortByDesc(fn($g) => $g->count())->keys()->first();
-        $topProjetNb  = $topProjet ? $taches->where('projet', $topProjet)->count() : 0;
+        $reelles      = $taches->filter(fn ($t) => $t->projetRattache && ! $t->projetRattache->technique);
+        $topGroupe    = $reelles->groupBy('projet_id')->sortByDesc(fn ($g) => $g->count())->first();
+        $topProjet    = $topGroupe?->first()->projetRattache->libelle;
+        $topProjetNb  = $topGroupe?->count() ?? 0;
 
         return view('taches.archives', compact('taches', 'vue', 'projets', 'membres', 'total', 'ceMois', 'topProjet', 'topProjetNb'));
     }

@@ -103,7 +103,9 @@ class ProjetRapportController extends Controller
     {
         $projet = Projet::where('code', Projet::cle($code))->first();
         abort_if($projet === null, 404);
-        abort_if(! $request->user()->isManager() && $this->tachesVisibles($request, $projet->code) === [], 404);
+        // G2 C4 : même règle que la lecture (chef de projet ou responsable d'une tâche), jamais le créateur seul.
+        abort_if(! $request->user()->isManager()
+            && ! Projet::reels()->visiblesPar($request->user())->whereKey($projet->id)->exists(), 404);
 
         return $projet;
     }

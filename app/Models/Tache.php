@@ -14,7 +14,8 @@ class Tache extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'titre', 'projet', 'description', 'createur_id', 'site_id',
+        // PROJETS-001 : 'projet' (texte) n'est plus une entrée, c'est le miroir du code (R9, revue BDD B1).
+        'titre', 'projet_id', 'sprint_id', 'reajustement_id', 'description', 'createur_id', 'site_id',
         'date_debut', 'date_echeance', 'statut', 'progression',
         'priorite', 'archived_at',
     ];
@@ -74,6 +75,37 @@ class Tache extends Model
     }
 
     // ── Relations ─────────────────────────────────────────────────────────────
+
+    // « projet » est la colonne texte miroir : la relation porte un autre nom.
+    public function projetRattache()
+    {
+        return $this->belongsTo(Projet::class, 'projet_id')->withTrashed();
+    }
+
+    public function sprint()
+    {
+        return $this->belongsTo(Sprint::class);
+    }
+
+    public function reajustement()
+    {
+        return $this->belongsTo(Reajustement::class);
+    }
+
+    /** Affectation des responsables + version mobile des personnes ajoutées ET retirées. */
+    public function affecter(array $ids): array
+    {
+        $changements = $this->responsables()->sync($ids);
+        app(\App\Services\SynchroMobile::class)->toucherTache($this, $changements['detached']);
+
+        return $changements;
+    }
+
+    /** Ajoutée hors plan : ni sprint ni réajustement (à régulariser, R4 assoupli). */
+    public function estHorsPlan(): bool
+    {
+        return $this->sprint_id === null && $this->reajustement_id === null;
+    }
 
     public function createur()
     {

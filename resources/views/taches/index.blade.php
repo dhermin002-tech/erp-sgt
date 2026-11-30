@@ -317,8 +317,8 @@ $avatarBg = ['var(--kt-navy)', 'var(--kt-orange)', 'var(--kt-purple)', 'var(--kt
         <label class="filter-label">Projet</label>
         <select name="projet" class="filter-input">
             <option value="">Tous</option>
-            @foreach($projets as $p)
-            <option value="{{ $p }}" {{ request('projet') === $p ? 'selected' : '' }}>{{ $p }}</option>
+            @foreach($projets as $code => $libelle)
+            <option value="{{ $code }}" {{ request('projet') === $code ? 'selected' : '' }}>{{ $libelle }}</option>
             @endforeach
         </select>
     </div>

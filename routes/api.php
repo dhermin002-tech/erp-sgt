@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\SynchronisationMobileController;
 use App\Http\Controllers\Api\TacheApiController;
 use App\Http\Controllers\Api\SousTacheApiController;
 use App\Http\Controllers\Api\DashboardApiController;
+use App\Http\Controllers\Api\ProjetApiController;
 use App\Http\Controllers\Api\ProjetRapportApiController;
 use App\Http\Controllers\Api\RapportAgentApiController;
 use App\Http\Controllers\RapportController;
@@ -31,7 +32,7 @@ Route::middleware('throttle:emission-jeton')->group(function () {
 });
 
 // ── Routes protégées Sanctum (rate-limit : 60 req/minute) ────────────────────
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('v1')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(function () {
 
     // Utilisateur connecté
     Route::get('/me', fn(Request $r) => response()->json([
@@ -159,10 +160,16 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('v1')->group(functi
             ->map(fn($s) => ['id' => $s->id, 'nom' => $s->nom, 'ville' => $s->ville, 'localisation' => $s->ville]),
     ]));
 
+    // PROJETS-001 (SGT #394) — sprints, réajustements (lecture), proposition ; aucune décision par l'API.
+    Route::get('/projets/ouverts', [ProjetApiController::class, 'ouverts'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::get('/projets/{code}/sprints', [ProjetApiController::class, 'sprints'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::get('/projets/{code}/reajustements', [ProjetApiController::class, 'reajustements'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
+    Route::post('/projets/{code}/reajustements', [ProjetApiController::class, 'proposerReajustement'])->middleware(['ability:mcp:write,mobile', 'throttle:api-projets-ecriture']);
+
     // Rapport par projet (RAPPORT-PROJETS-001) — revues des doyens, points d'attention, notes
     Route::get('/projets', [ProjetRapportApiController::class, 'index'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
     Route::get('/projets/{code}', [ProjetRapportApiController::class, 'show'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
-    Route::middleware(['ability:mcp:write,mobile,rapports:create', 'throttle:30,1'])->group(function () {
+    Route::middleware(['ability:mcp:write,mobile,rapports:create', 'throttle:api-projets-ecriture'])->group(function () {
         Route::post('/projets/{code}/revues', [ProjetRapportApiController::class, 'storeRevue']);
         Route::post('/projets/{code}/points-attention', [ProjetRapportApiController::class, 'storePoint']);
         Route::patch('/points-attention/{point}/lever', [ProjetRapportApiController::class, 'leverPoint']);
@@ -178,4 +185,10 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('v1')->group(functi
     Route::post('/sessions/start',  [SessionAgentApiController::class, 'start'])->middleware('ability:mcp:write,mobile,sessions:manage');
     Route::post('/sessions/end',    [SessionAgentApiController::class, 'end'])->middleware('ability:mcp:write,mobile,sessions:manage');
     Route::get('/sessions/actives', [SessionAgentApiController::class, 'actives'])->middleware('ability:mcp:read,mcp:write,mobile,sessions:manage');
+});
+
+// PROJETS-001 (sécurité S3/E5) : curseur de synchronisation mobile, limiteur propre par utilisateur,
+// hors du compteur général throttle:60,1 pour ne jamais figer l'écran mobile.
+Route::middleware(['auth:sanctum', 'ability:mobile', 'throttle:synchro'])->prefix('v1')->group(function () {
+    Route::get('/synchro/curseur', [ProjetApiController::class, 'curseur']);
 });

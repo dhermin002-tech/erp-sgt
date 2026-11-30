@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Rapport — ' . $fiche['libelle'])
-@include('rapports.projets._styles')
+@include('projets._styles')
 
 @php
     $s = $fiche['stats'];
@@ -12,23 +12,33 @@
 @endphp
 
 @section('content')
-<div class="rp-header">
-    <div>
-        <a href="{{ route('rapports.projets.index') }}" class="rp-lien"><i class="bi bi-arrow-left"></i> Tous les projets</a>
-        <h1 style="margin-top:.3rem">{{ $fiche['libelle'] }}</h1>
-        <p>Code {{ $fiche['code'] }} · {{ $s['nb_taches'] }} grand(s) titre(s)</p>
-    </div>
-    <button type="button" class="rp-btn orange" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
-</div>
+@include('projets._entete')
+@php $fmt = fn ($n) => number_format((int) $n, 0, ',', ' '); @endphp
 
-<nav class="rp-onglets" aria-label="Sections du rapport">
-    <a href="#synthese">Synthèse</a>
-    <a href="#grands-titres">Grands titres</a>
-    @if($estManager)<a href="#revues">Revues des doyens ({{ $fiche['revues']->count() }})</a>@endif
-    <a href="#points">Points d'attention ({{ $ouverts->count() }})</a>
-    <a href="#notes">Notes ({{ $fiche['notes']->count() }})</a>
-    <a href="#evolution">Évolution</a>
-</nav>
+@if($sprintCourant)
+<div class="pj-carte" style="border-left:4px solid var(--st-progress)">
+    <div class="pj-ligne" style="justify-content:space-between">
+        <h3>Sprint en cours · S{{ $sprintCourant->numero }} · {{ $sprintCourant->titre }}</h3>
+        @include('partials.pastille_etat', ['domaine' => 'sprint', 'valeur' => $sprintCourant->statut])
+    </div>
+    @php $pctSprint = $sprintCourant->taches_count ? (int) round($sprintCourant->taches_terminees_count / $sprintCourant->taches_count * 100) : 0; @endphp
+    <div class="rp-barre fin {{ $pctSprint >= 100 ? 'ok' : '' }}" style="margin:.5rem 0 .35rem"><span style="width:{{ $pctSprint }}%"></span></div>
+    <div class="pj-ligne">
+        <span>{{ $sprintCourant->taches_terminees_count }}/{{ $sprintCourant->taches_count }} tâches</span>
+        @if($sprintCourant->date_fin_prevue)<span>Fin prévue le {{ $sprintCourant->date_fin_prevue->format('d/m/Y') }}</span>@endif
+        <a href="{{ route('projets.sprints', $projetModele) }}" class="rp-lien">Voir le sprint</a>
+    </div>
+</div>
+@elseif(! $projetModele->technique)
+<p class="rp-vide">Aucun sprint en cours. <a href="{{ route('projets.sprints', $projetModele) }}" class="rp-lien">Voir les sprints</a></p>
+@endif
+
+@if($compteurs['raj_a_decider'])
+<div class="pj-bandeau">
+    <span><i class="bi bi-hourglass-split"></i> {{ $compteurs['raj_a_decider'] }} réajustement{{ $compteurs['raj_a_decider'] > 1 ? 's' : '' }} à décider</span>
+    <a href="{{ route('projets.reajustements', [$projetModele, 'statut' => 'propose']) }}" class="pj-btn">Voir</a>
+</div>
+@endif
 
 <div class="rp-kpis" id="synthese">
     <div class="rp-kpi"><span>Avancement</span><b>{{ $s['avancement'] }} %</b>
@@ -38,6 +48,28 @@
     <div class="rp-kpi"><span>Sans activité &gt; {{ config('projets.jours_figee') }} j</span><b>{{ $s['nb_figees'] }}</b></div>
     <div class="rp-kpi"><span>Points ouverts</span><b class="{{ $ouverts->where('gravite','P0')->count() ? 'rp-rouge' : '' }}">{{ $ouverts->count() }}</b></div>
 </div>
+
+@if(! $projetModele->technique && ($projetModele->objectif || $projetModele->date_debut || $projetModele->depot_git || $estManager))
+<details class="rp-section" open>
+    <summary style="cursor:pointer"><h2 style="display:inline"><i class="bi bi-card-text"></i> Fiche d'identité</h2></summary>
+    <dl class="pj-ligne" style="display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:.35rem 1rem;margin-top:.6rem">
+        @if($projetModele->objectif)<dt>Objectif</dt><dd style="margin:0;white-space:pre-line">{{ $projetModele->objectif }}</dd>@endif
+        <dt>Dates</dt><dd style="margin:0">Début {{ $projetModele->date_debut?->format('d/m/Y') ?? '—' }} · Cible {{ $projetModele->date_cible?->format('d/m/Y') ?? '—' }}@if($projetModele->date_livraison) · Livré le {{ $projetModele->date_livraison->format('d/m/Y') }}@endif</dd>
+        @if($projetModele->mode_gouvernance)<dt>Gouvernance</dt><dd style="margin:0">Mode {{ $projetModele->mode_gouvernance === 'A' ? 'A (complet)' : 'B (allégé)' }}</dd>@endif
+        @if($impactDelai)<dt>Réajustements</dt><dd style="margin:0">Délai {{ $impactDelai > 0 ? '+' : '' }}{{ $impactDelai }} j (acceptés)</dd>@endif
+        @if($estManager)
+            <dt>Budget</dt><dd style="margin:0">
+                @if($projetModele->budget_fcfa !== null)
+                    Budget initial {{ $fmt($projetModele->budget_fcfa) }} FCFA
+                    @if($impactBudget) · révisé {{ $fmt($projetModele->budget_fcfa + $impactBudget) }} FCFA ({{ $impactBudget > 0 ? '+' : '' }}{{ $fmt($impactBudget) }} FCFA par réajustements acceptés) @endif
+                @else Non défini @endif
+            </dd>
+            @if($projetModele->depot_git)<dt>Dépôt</dt><dd style="margin:0"><a href="{{ $projetModele->depot_git }}" rel="noopener noreferrer" target="_blank">{{ $projetModele->depot_git }}</a></dd>@endif
+        @endif
+        @if($projetModele->url_production)<dt>Production</dt><dd style="margin:0"><a href="{{ $projetModele->url_production }}" rel="noopener noreferrer" target="_blank">{{ $projetModele->url_production }}</a></dd>@endif
+    </dl>
+</details>
+@endif
 
 @if($estManager)
 <section class="rp-section">

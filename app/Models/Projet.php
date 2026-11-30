@@ -2,19 +2,47 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
-// Référentiel des projets (RAPPORT-PROJETS-001). taches.projet reste un texte libre :
-// ses variantes sont rattachées à un projet par Projet::cle().
+// Référentiel des projets. Depuis PROJETS-001 (SGT #394), toute tâche est rattachée par
+// taches.projet_id ; le texte taches.projet n'est plus qu'un miroir du code (revue BDD B1).
 class Projet extends Model
 {
-    protected $fillable = ['code', 'libelle', 'alias', 'actif', 'ordre'];
+    use SoftDeletes;
+
+    // Les champs de décision (statut) passent par des méthodes dédiées journalisées.
+    protected $fillable = [
+        'code', 'libelle', 'alias', 'ordre', 'client', 'objectif', 'description',
+        'mode_gouvernance', 'chef_projet_id', 'date_debut', 'date_cible', 'date_livraison',
+        'budget_fcfa', 'depot_git', 'url_production',
+    ];
 
     protected function casts(): array
     {
-        return ['alias' => 'array', 'actif' => 'boolean'];
+        return [
+            'alias' => 'array', 'actif' => 'boolean', 'technique' => 'boolean',
+            'date_debut' => 'date', 'date_cible' => 'date', 'date_livraison' => 'date',
+            'budget_fcfa' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // B6 : le code est la clé de route et figure dans les références RAJ — figé dès qu'il sert.
+        static::updating(function (Projet $p) {
+            if ($p->isDirty('code') && ($p->taches()->withTrashed()->exists() || $p->reajustements()->withTrashed()->exists())) {
+                throw ValidationException::withMessages(['code' => 'Le code d’un projet qui porte des tâches ne peut plus être modifié.']);
+            }
+            // B12 : actif est dérivé du statut, une seule vérité.
+            if ($p->isDirty('statut')) {
+                $p->actif = $p->statut !== 'clos';
+            }
+        });
     }
 
     public function getRouteKeyName(): string
@@ -26,6 +54,72 @@ class Projet extends Model
     {
         return Attribute::make(set: fn (string $v) => self::cle($v));
     }
+
+    // ── Relations ─────────────────────────────────────────────────────────────
+
+    public function taches()        { return $this->hasMany(Tache::class); }
+    public function sprints()       { return $this->hasMany(Sprint::class)->orderBy('numero'); }
+    public function reajustements() { return $this->hasMany(Reajustement::class)->orderByDesc('numero'); }
+    public function evenements()    { return $this->hasMany(ProjetEvenement::class)->orderByDesc('id'); }
+    public function chefProjet()    { return $this->belongsTo(User::class, 'chef_projet_id'); }
+    public function revues()        { return $this->hasMany(RevueDoyen::class); }
+    public function points()        { return $this->hasMany(PointAttention::class); }
+    public function notes()         { return $this->hasMany(NoteProjet::class); }
+    public function instantanes()   { return $this->hasMany(ProjetInstantane::class); }
+
+    // ── Portées ───────────────────────────────────────────────────────────────
+
+    public function scopeReels(Builder $q): Builder
+    {
+        return $q->where('technique', false);
+    }
+
+    /**
+     * Projets visibles (revue sécurité S1/E1) : manager = tous ; sinon chef de projet ou
+     * responsable d'au moins une tâche du projet. Être seulement créateur ne suffit pas.
+     */
+    public function scopeVisiblesPar(Builder $q, User $user): Builder
+    {
+        if ($user->isManager()) {
+            return $q;
+        }
+
+        return $q->where(fn ($w) => $w->where('chef_projet_id', $user->id)
+            ->orWhereHas('taches', fn ($t) => $t->whereHas('responsables', fn ($r) => $r->where('users.id', $user->id))));
+    }
+
+    public function estMembre(User $user): bool
+    {
+        return $user->isManager() || $this->chef_projet_id === $user->id
+            || $this->taches()->whereHas('responsables', fn ($r) => $r->where('users.id', $user->id))->exists();
+    }
+
+    /** R2 : un projet suspendu ou clos n'accepte plus de tâche, sauf par le manager. Le projet technique jamais (R1). */
+    public function accepteNouvellesTaches(User $user): bool
+    {
+        if ($this->technique) {
+            return false;
+        }
+
+        return $user->isManager() || ! in_array($this->statut, config('projets.statuts_fermes'), true);
+    }
+
+    public function libelleStatut(): string
+    {
+        return config("projets.statuts.{$this->statut}", $this->statut);
+    }
+
+    public static function sansProjet(): self
+    {
+        $projet = self::firstOrCreate(['code' => config('projets.sans_projet')], ['libelle' => 'Sans projet', 'ordre' => 999]);
+        if (! $projet->technique) {
+            $projet->forceFill(['technique' => true])->save();
+        }
+
+        return $projet;
+    }
+
+    // ── Normalisation des libellés libres (compatibilité, reprise) ───────────
 
     /** Clé canonique d'un libellé libre : majuscules, sans accents ni ponctuation, fusions appliquées. */
     public static function cle(?string $libelle): string
@@ -77,18 +171,36 @@ class Projet extends Model
         return $candidat;
     }
 
+    /** Clé d'une tâche : son projet rattaché, sinon la déduction historique (reprise uniquement). */
     public static function cleTache(Tache $tache): string
     {
+        if ($tache->projet_id && $tache->projetRattache) {
+            return $tache->projetRattache->code;
+        }
+
         return self::cle(self::libelleDe($tache->projet, $tache->titre));
     }
 
-    /** Projet existant pour un libellé ou un code saisi, sinon null (jamais de création implicite). */
-    public static function trouver(?string $libelle): ?self
+    /**
+     * Projet existant pour une saisie libre (revue BDD B3) : code exact, clé normalisée,
+     * libellé exact, puis alias. Jamais de création implicite (R1). Le projet technique est exclu.
+     */
+    public static function trouver(?string $saisie): ?self
     {
-        return self::where('code', self::cle($libelle))->first();
+        $saisie = trim((string) $saisie);
+        if ($saisie === '') {
+            return null;
+        }
+        $reels = fn () => self::query()->where('technique', false);
+
+        return $reels()->where('code', $saisie)->first()
+            ?? $reels()->where('code', self::cle($saisie))->first()
+            ?? $reels()->where('libelle', $saisie)->first()
+            ?? $reels()->get()->first(fn (Projet $p) => in_array($saisie, $p->alias ?? [], true)
+                || in_array(self::cle($saisie), array_map(fn ($a) => self::cle($a), $p->alias ?? []), true));
     }
 
-    /** Création contrôlée, réservée à la synchronisation depuis les tâches. */
+    /** Création contrôlée (reprise, rapport historique). Hors reprise, la création passe par le menu Projets. */
     public static function synchroniser(?string $libelle): self
     {
         $code = self::cle($libelle);
@@ -112,8 +224,11 @@ class Projet extends Model
         }
     }
 
-    public function revues()      { return $this->hasMany(RevueDoyen::class); }
-    public function points()      { return $this->hasMany(PointAttention::class); }
-    public function notes()       { return $this->hasMany(NoteProjet::class); }
-    public function instantanes() { return $this->hasMany(ProjetInstantane::class); }
+    /** Prochain numéro de sprint ou de réajustement, sous verrou de la ligne projet (B5). À appeler dans une transaction. */
+    public function prochainNumero(string $modele): int
+    {
+        self::whereKey($this->id)->lockForUpdate()->first();
+
+        return (int) $modele::withTrashed()->where('projet_id', $this->id)->max('numero') + 1;
+    }
 }

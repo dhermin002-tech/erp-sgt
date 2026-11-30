@@ -47,6 +47,7 @@ class TacheTest extends TestCase
 
         $this->actingAs($this->manager)
              ->post('/taches', [
+                 'projet_id'     => $this->projetDeTest()->id,
                  'titre'         => 'Installation réseau Akanda',
                  'description'   => 'Câblage LAN immeuble 3 étages',
                  'responsables'  => [$this->agent->id],
