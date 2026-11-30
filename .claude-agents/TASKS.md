@@ -492,8 +492,12 @@
 - [x] L2 Web : menu Projets, fiche 5 onglets, reclassement, fusion (#2122)
 - [x] L3 Règles R1-R11 web/API/MCP (#2123)
 - [x] L4 Mobile : mise à jour automatique + projet à la création (#2124)
-- [ ] É8 QA suite complète + Security Gate G2 (#2125)
-- [ ] É9 Audit le-doyen-audit-controle-kt + G3 + décision du manager (#2126)
-- [ ] Mise en production sur GO du manager + reclassement des tâches « Sans projet » (#2127)
+- [x] É8 QA suite complète + Security Gate G2 81/100, C1-C4 corrigées (#2125)
+- [x] É9 Audit le-doyen-audit-controle-kt 66/100 (P1 corrigés) + décisions du manager AUD-005 et GO (#2126)
+- [x] Mise en production ERP be2c68e + PWA (30/11, 23 h 02)
+- [ ] Reclassement des 45 tâches « Sans projet » et fusion des doublons par le manager (#2127)
+- [ ] Passerelle MCP en production après lot de mise à jour des bibliothèques
+- [ ] Nouvelle APK (signature du manager)
+- [ ] AUD-012 : NOT NULL sur taches.projet_id après reclassement
 - [ ] Lot E (après adoption de la nouvelle APK) : rubrique Projets mobile native, suppression du miroir `taches.projet`, champs projet de rapports_agents / sessions_agents / ordres_ia
 

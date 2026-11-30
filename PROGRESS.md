@@ -15,6 +15,10 @@
   - MCP : `lister_projets`, `lister_sprints`, `lister_reajustements`, `proposer_reajustement` ; refus 422 explicites avec codes valides.
   - Mobile : curseur de synchronisation (20 s au premier plan, retour dans l'application, notification reçue), choix du projet à la création.
 - Tests : PHPUnit ciblé 97/97 (27 nouveaux), Jest 41/41, MCP 29/29.
+- Contrôles de fin de sprint : Security Gate G2 81/100 (C1-C4 corrigées) ; audit Le-Doyen-Audit-Contrôle 66/100, GO conditionnel (AUD-001 à 004, 006-008, 010, 011 corrigés). Décision AUD-005 du manager : plan de conception PROPOSÉ par le project-agent (`proposer_plan`), accepté ou écarté sur le web. Suite finale 276/276.
+- Répétition sur une copie de la base de production : 394 tâches rattachées, 0 projet fantôme, `updated_at` inchangés, retour arrière à l'identique.
+- **EN PRODUCTION le 30/11/2026 à 23 h 02 (Libreville)** — ERP `be2c68e` (étiquette de retour `avant-projets001`, sauvegarde `/var/backups/sgt/avant-mep-projets001-20261130T220204.sql`, script `controle/doyens/PROJETS-001/mep_projets001.sh`) ; PWA reconstruite avec la mise à jour automatique (ancienne : `/var/www/sgt-pwa/app-old-20261130T221923`).
+- Restent : passerelle MCP (outils projets) après son lot de mise à jour des bibliothèques (npm audit : 1 critique + 9 hautes) ; nouvelle APK à signer par le manager ; reclassement des 45 tâches « Sans projet » et fusion des doublons (Sup'ISTEM / ERP Sup'ISTEM, TEST, MESSAN) par le manager ; NOT NULL sur `taches.projet_id` après reclassement (AUD-012) ; lot E.
 
 ---
 
