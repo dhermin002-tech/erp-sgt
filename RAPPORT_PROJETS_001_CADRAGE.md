@@ -74,7 +74,8 @@ Lecture des `REVIEW.md` et `controle/` de chaque projet (SGT, ERP Sup'ISTEM, por
 
 | Doyen | Rôle dans RAPPORT-PROJETS-001 | Moment |
 |---|---|---|
-| Expert-KT puis Le-Doyen-KT | Revue du cadrage (modèle de données, règle de calcul) — verdict | S1, avant le code |
+| Expert-KT puis Le-Doyen-KT | Revue du cadrage (architecture, règle de calcul) — verdict | S1, avant le code |
+| Le-Doyen-BD-KT | Modèle de données : tables `revues_doyens`, `points_attention`, `notes_projet`, index, FK, normalisation du champ `projet`, performance du portefeuille — score /100 ; puis contrôle des migrations avant production | S1 (avant L1) et contrôle après L1 |
 | Le-Doyen-Design | Lisibilité du portefeuille et de la fiche projet | Contrôle après L2 |
 | Expert-Cybersécurité-KT | G2 : cloisonnement par rôle (un membre ne voit pas les revues d'un autre projet), jetons MCP | Contrôle après L3 |
 | Le-Doyen-Audit-Contrôle-KT | Recette et avis avant mise en production | Avant mise en production |
@@ -95,7 +96,11 @@ Avis consultatifs ; la décision de mise en production appartient au manager.
 
 L4 (reprise de l'existant) peut suivre le 01/12 sans bloquer la mise en ligne.
 
-## 6. Décisions attendues du manager (S0)
+## 6. Décisions du manager (S0)
+
+**30/11/2026** : mode **A COMPLET** retenu ; Le-Doyen-BD-KT ajouté aux doyens impliqués. Points 2 à 4 : propositions par défaut appliquées tant que le manager ne les modifie pas.
+
+Décisions initialement soumises :
 
 1. Mode de gouvernance : A complet (recommandé : nouveau module) ou B allégé.
 2. Règle « grand titre » = tâche SGT, avancement pondéré par la priorité : oui / autre.
