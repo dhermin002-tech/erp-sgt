@@ -18,8 +18,8 @@ class TacheObserver
     /** RAPPORT-PROJETS-001 : le référentiel des projets suit les libellés saisis dès la création. */
     public function saved(Tache $tache): void
     {
-        if ($tache->wasRecentlyCreated || $tache->wasChanged('projet')) {
-            Projet::synchroniser($tache->projet);
+        if ($tache->wasRecentlyCreated || $tache->wasChanged(["projet", "titre"])) {
+            Projet::synchroniser(Projet::libelleDe($tache->projet, $tache->titre));
         }
     }
 

@@ -111,6 +111,6 @@ class ProjetRapportController extends Controller
     private function tachesVisibles(Request $request, string $code): array
     {
         return $this->service->taches($request->user())
-            ->filter(fn ($t) => Projet::cle($t->projet) === $code)->pluck('id')->all();
+            ->filter(fn ($t) => Projet::cleTache($t) === $code)->pluck('id')->all();
     }
 }

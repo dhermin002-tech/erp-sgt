@@ -58,6 +58,30 @@ class RapportProjetsTest extends TestCase
         $this->assertSame('SANSPROJET', Projet::cle('  '));
     }
 
+    public function test_projet_deduit_du_titre_quand_le_champ_est_vide(): void
+    {
+        $this->assertSame("ERP SUP'MGT", Projet::libelleDe(null, "[ERP SUP'MGT] Corriger les notes"));
+        $this->assertSame('ERP-ASSG', Projet::libelleDe('', '[ERP-ASSG · Sprint 9] Paiements'));
+        $this->assertSame('CCPE', Projet::libelleDe(null, 'CCPE — S5 Mise en service'));
+        $this->assertSame('KayClone', Projet::libelleDe(null, 'KayClone S4 — Matériel et audit'));
+        $this->assertNull(Projet::libelleDe(null, '[PERF-001] Index manquants'));
+        $this->assertNull(Projet::libelleDe(null, 'AUDIT-ESP-001 — Audit complet'));
+        $this->assertNull(Projet::libelleDe(null, '[DONE] Ancienne tâche'));
+        $this->assertNull(Projet::libelleDe(null, 'Corriger le bug du menu'));
+        $this->assertSame('SGT', Projet::libelleDe('SGT', 'CCPE — titre trompeur'));
+        $this->assertSame('CUMC-CO', Projet::libelleDe(null, 'CUMC-CO: Formations des Agents'));
+        $this->assertNull(Projet::libelleDe(null, '[SYNC-P0] Synchronisation'));
+        $this->assertSame('CUMCCO', Projet::libelleDe(null, 'Achat matériel Informatique & Réseau — CUMCCO'));
+        $this->assertSame('SGT KAYTECH', Projet::libelleDe(null, 'SGT KAYTECH'));
+        $this->assertSame('SGT', Projet::cle('SGT KAYTECH'));
+
+        $this->tache('', ['titre' => "[PORTAIL + ERP SUP'MGT] Bascule"]);
+        $this->tache('ERP-SUPISTEM');
+        $p = app(RapportProjetService::class)->portefeuille($this->manager);
+        $this->assertSame(2, $p->firstWhere('code', 'ERPSUPISTEM')['stats']['nb_taches']);
+        $this->assertSame("ERP Sup'ISTEM", $p->firstWhere('code', 'ERPSUPISTEM')['libelle']);
+    }
+
     public function test_code_force_en_majuscules(): void
     {
         $p = Projet::create(['code' => 'ccpe', 'libelle' => 'CCPE']);

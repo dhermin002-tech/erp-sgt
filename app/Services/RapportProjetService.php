@@ -96,7 +96,7 @@ class RapportProjetService
     /** Portefeuille : une entrée par projet visible, triée par activité récente. */
     public function portefeuille(User $user): Collection
     {
-        $groupes = $this->taches($user)->groupBy(fn ($t) => Projet::cle($t->projet));
+        $groupes = $this->taches($user)->groupBy(fn ($t) => Projet::cleTache($t));
         $projets = Projet::whereIn('code', $groupes->keys())->get()->keyBy('code');
         $ids = $projets->pluck('id');
 
@@ -136,7 +136,7 @@ class RapportProjetService
     public function fiche(User $user, string $code): ?array
     {
         $code = Projet::cle($code);
-        $taches = $this->taches($user)->filter(fn ($t) => Projet::cle($t->projet) === $code)->values();
+        $taches = $this->taches($user)->filter(fn ($t) => Projet::cleTache($t) === $code)->values();
         $projet = Projet::where('code', $code)->first();
 
         if ($taches->isEmpty() && ! ($user->isManager() && $projet)) {
@@ -196,9 +196,11 @@ class RapportProjetService
     public function synchroniserProjets(): int
     {
         $n = 0;
-        Tache::withTrashed()->select('projet')->distinct()->pluck('projet')->each(function ($libelle) use (&$n) {
-            $n += Projet::synchroniser($libelle)->wasRecentlyCreated ? 1 : 0;
-        });
+        Tache::withTrashed()->get(['projet', 'titre'])
+            ->map(fn ($t) => Projet::libelleDe($t->projet, $t->titre))->unique()
+            ->each(function ($libelle) use (&$n) {
+                $n += Projet::synchroniser($libelle)->wasRecentlyCreated ? 1 : 0;
+            });
 
         return $n;
     }
@@ -215,7 +217,7 @@ class RapportProjetService
         $fin = $jour->endOfDay()->utc();
 
         $this->synchroniserProjets();
-        $groupes = $this->taches(null)->groupBy(fn ($t) => Projet::cle($t->projet));
+        $groupes = $this->taches(null)->groupBy(fn ($t) => Projet::cleTache($t));
         $projets = Projet::whereIn('code', $groupes->keys())->get()->keyBy('code');
         $auteur = User::where('agent_code', 'project-agent')->first() ?? User::where('role', 'manager')->orderBy('id')->first();
 

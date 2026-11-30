@@ -7,11 +7,71 @@
 return [
     'sans_projet' => 'SANSPROJET',
 
+    // Relevé de la production le 30/11/2026 (champ projet et préfixes des titres).
     'fusions' => [
-        'ERPSUP'           => 'ERPSUPISTEM',
-        'ERPSUPMGT'        => 'ERPSUPISTEM',
-        'ERPSUPMANAGEMENT' => 'ERPSUPISTEM',
-        'MONESPACE'        => 'MONESPACESUP',
+        'ERPSUP'              => 'ERPSUPISTEM',
+        'ERPSUPMGT'           => 'ERPSUPISTEM',
+        'ERPSUPMANAGEMENT'    => 'ERPSUPISTEM',
+        'ERPPORTAILSUPMGT'    => 'ERPSUPISTEM',
+        'PORTAILERPSUPMGT'    => 'ERPSUPISTEM',
+        'ERPPORTAILSUPISTEM'  => 'ERPSUPISTEM',
+        'PORTAILERPSUPISTEM'  => 'ERPSUPISTEM',
+        'PORTAILSUP'          => 'PORTAILSUPISTEM',
+        'PORTAILSUPMGT'       => 'PORTAILSUPISTEM',
+        'MONESPACE'           => 'MONESPACESUP',
+        'CHATXRAY'            => 'CHATXRAYPRO',
+        'MULUNDUGA'           => 'MULUNDU',
+        'ERPASSGSPRINT9'      => 'ERPASSG',
+        'SGGRAPPORTSDEGARDECUMCCO' => 'ERPSGG',
+        'UDBMULUNDU'          => 'MULUNDU',
+        'SGTKAYTECH'          => 'SGT',
+        'ERPKAYTECH'          => 'KAYTECH',
+        'ASSGSITEWEBERP'      => 'ASSG',
+        'CUMCCODPA'           => 'CUMCCO',
+        'CUMCCOPLATEFORMEWEB' => 'CUMCCO',
+        'KAYTECHNOLOGIE'      => 'KAYTECHCOM',
+        'SUPMANAGEMENT'       => 'SUPISTEM',
+        'PHARMACIELAMERIDIONALE' => 'PHARMACIE',
+        'CLINICUNIONMEDICAL'  => 'OPENCLINIC',
+        'AAUTOMARKETSITEWEB'  => 'AAUTOMARKET',
+    ],
+
+    // Libellés lisibles des projets (le code reste la clé).
+    'libelles' => [
+        'ERPSUPISTEM'     => "ERP Sup'ISTEM",
+        'PORTAILSUPISTEM' => "Portail Sup'ISTEM",
+        'SUPISTEM'        => "Sup'ISTEM",
+        'MONESPACESUP'    => 'Mon Espace Sup',
+        'CHATXRAYPRO'     => 'Chat X-RAY Pro',
+        'ASSGGA'          => 'ASSG.ga (site)',
+        'ERPASSG'         => 'ERP ASSG',
+        'ERPSGG'          => 'ERP SGG CUMCCO',
+        'SGT'             => 'SGT KayTech',
+        'SGTCONNECT'      => 'SGT-Connect (mobile)',
+        'KAYTECH'         => 'ERP KayTech',
+        'KAYTECHCOM'      => 'Site KayTechnologie',
+        'MULUNDU'         => 'Mulundu.ga',
+        'AAUTOMARKET'     => 'A Auto Market',
+        'OPENCLINIC'      => 'OpenClinic CUMCCO',
+        'INFRAVPS'        => 'Infrastructure VPS',
+        'KDB'             => 'Dashboard KDB',
+        'SKILLS'          => 'Skills et agents',
+        'PHARMACIE'       => 'Pharmacie La Méridionale',
+        'SANSPROJET'      => 'Sans projet',
+    ],
+
+    // Préfixes de titre qui ne désignent pas un projet.
+    'prefixes_ignores' => ['DONE', 'URGENT', 'BUG', 'FIX', 'TODO', 'WIP', 'QA-AUDIT', 'RAPPORTS', 'NOTE', 'IMPORTANT'],
+
+    // Noms cités dans un titre sans préfixe (clé normalisée => libellé), du plus précis au plus large.
+    'mots_cles' => [
+        'CUMCCO' => 'CUMCCO',
+        'CCPE'   => 'CCPE',
+        'REFESEG'=> 'REFESEG',
+        'YAMSSA' => 'YAMSSA',
+        'MURIMA' => 'MURIMA',
+        'SUPISTEM' => "SUP'ISTEM",
+        'SUPMANAGEMENT' => "SUP'ISTEM",
     ],
 
     // Poids de chaque priorité dans l'avancement d'un projet.

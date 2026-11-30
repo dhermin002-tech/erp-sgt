@@ -131,7 +131,7 @@ class ProjetRapportApiController extends Controller
     public function storeNote(Request $request, string $code): JsonResponse
     {
         $projet = $this->projet($request, $code);
-        $visibles = $this->service->taches($request->user())->filter(fn ($t) => Projet::cle($t->projet) === $projet->code)->pluck('id')->all();
+        $visibles = $this->service->taches($request->user())->filter(fn ($t) => Projet::cleTache($t) === $projet->code)->pluck('id')->all();
         abort_if(! $this->estRedacteur($request) && $visibles === [], 404, 'Projet inconnu ou non visible.');
         $data = $request->validate([
             'contenu'  => 'required|string|max:5000',
@@ -184,7 +184,7 @@ class ProjetRapportApiController extends Controller
             return;
         }
         $tache = Tache::find($tacheId);
-        abort_if(! $tache || Projet::cle($tache->projet) !== $projet->code, 422, 'Tâche hors de ce projet.');
+        abort_if(! $tache || Projet::cleTache($tache) !== $projet->code, 422, 'Tâche hors de ce projet.');
     }
 
     private function revue(RevueDoyen $r): array

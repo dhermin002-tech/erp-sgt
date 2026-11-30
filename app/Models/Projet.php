@@ -38,6 +38,50 @@ class Projet extends Model
         return config("projets.fusions.$cle", $cle);
     }
 
+    /**
+     * Libellé de projet d'une tâche : le champ projet, sinon le préfixe du titre
+     * (« [ERP SUP'MGT] … », « CCPE — … », « KayClone S2 — … »). Les numéros de ticket
+     * (« [PERF-001] », « [DONE] ») ne sont pas des projets.
+     */
+    public static function libelleDe(?string $projet, ?string $titre): ?string
+    {
+        if (trim((string) $projet) !== '') {
+            return $projet;
+        }
+        $titre = trim((string) $titre);
+        if (preg_match('/^\[([^\]]{2,60})\]/u', $titre, $m)) {
+            $candidat = trim(preg_split('/\s+[·|]\s+/u', $m[1])[0]);
+        } elseif (preg_match('/^([\p{L}\p{N}.\'’_-]{2,30})(?:\s+S\d+)?\s+[—–]\s/u', $titre, $m)
+            || preg_match('/^([\p{L}\p{N}][\p{L}\p{N} .\'’&_-]{1,39}?)\s*:\s/u', $titre, $m)) {
+            $candidat = trim($m[1]);
+        } else {
+            $candidat = null;
+        }
+        if ($candidat !== null && (preg_match('/^[A-Z]+(?:-[A-Z0-9]+)*-[A-Z]?\d+$/', $candidat)
+            || in_array(strtoupper($candidat), config('projets.prefixes_ignores'), true))) {
+            $candidat = null;
+        }
+        if ($candidat === null) {
+            // Dernier recours : un nom de client ou de projet cité dans le titre.
+            $cle = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', Str::ascii($titre))); // clé brute, sans fusion
+            if (array_key_exists($cle, config('projets.fusions'))) {
+                return $titre; // le titre entier est un nom de projet connu (« SGT KAYTECH »)
+            }
+            foreach (config('projets.mots_cles') as $mot => $libelle) {
+                if (str_contains($cle, $mot)) {
+                    return $libelle;
+                }
+            }
+        }
+
+        return $candidat;
+    }
+
+    public static function cleTache(Tache $tache): string
+    {
+        return self::cle(self::libelleDe($tache->projet, $tache->titre));
+    }
+
     /** Projet existant pour un libellé ou un code saisi, sinon null (jamais de création implicite). */
     public static function trouver(?string $libelle): ?self
     {
@@ -48,7 +92,11 @@ class Projet extends Model
     public static function synchroniser(?string $libelle): self
     {
         $code = self::cle($libelle);
-        $projet = self::firstOrCreate(['code' => $code], ['libelle' => trim((string) $libelle) ?: 'Sans projet']);
+        $joli = config("projets.libelles.$code");
+        $projet = self::firstOrCreate(['code' => $code], ['libelle' => $joli ?? (trim((string) $libelle) ?: 'Sans projet')]);
+        if ($joli && $projet->libelle !== $joli) {
+            $projet->update(['libelle' => $joli]);
+        }
         $projet->ajouterAlias($libelle);
 
         return $projet;
