@@ -49,3 +49,8 @@ Observation AUD-004 : les comptes agents ne lisent plus que leurs propres rappor
 Script : `controle/doyens/RAPPORT-PROJETS-001/rapport001.sh` (sauvegarde vérifiée, contrôle MySQL ≥ 8.0.16, migrations, contrôles de schéma, fumée, premier relevé, passerelle MCP, retour arrière automatique code + base).
 
 Ces avis sont consultatifs. Le manager a donné son GO.
+
+## Mise en production — 30/11/2026 (GO du manager)
+1. **02:18 UTC — `rapport001.sh 8b079ea`** (code 0) : sauvegarde de la base (908 Ko, 27 tables, SHA-256 `427b3321…adf2fe22`), étiquette `avant-rapport001`, MySQL 8.0.46, 2 migrations, schéma contrôlé (5 tables, SANSPROJET, 2 contraintes CHECK, `rapports_agents.type` varchar(20)) ; `/up`, `/login`, `/app/` 200 ; `/rapports/projets` sans session 302 ; `/api/v1/me` et `/api/v1/projets` sans jeton 401 ; planification 21:00 Africa/Libreville ; premier relevé ; passerelle `sgt-mcp-v2` redémarrée avec les 6 outils (`275b6c3`) ; services actifs.
+2. **02:39 UTC — `rapport001b.sh 6353a62`** (code 0) : projet déduit du titre quand le champ est vide (204 → 45 tâches sans projet), fusions et libellés ; 31 projets ; pages rendues 200 pour le manager, aucune erreur au journal.
+- Suite complète sur l'arbre déployé : 235/235. MCP : 24/24. Fichiers temporaires supprimés de `/tmp`.
