@@ -34,8 +34,12 @@ class ArchivesApiController extends Controller
     public function archiver(Request $request, Tache $tache)
     {
         abort_unless($request->user()->canAccessTache($tache), 403);
+        // AUD-001 : une tâche non terminée d'un sprint ne s'archive pas (contournement de R6), sauf par le manager.
+        abort_if($tache->sprint_id && $tache->statut !== 'termine' && ! $request->user()->isManager(), 422,
+            'Cette tâche appartient à un sprint et n’est pas terminée : terminez-la ou demandez un réajustement (report).');
         $tache->newQuery()->whereKey($tache->id)->whereNull('archived_at')
             ->update(['archived_at' => now()]);
+        app(\App\Services\SynchroMobile::class)->toucherTache($tache); // AUD-007
 
         return response()->noContent();
     }

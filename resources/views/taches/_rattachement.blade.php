@@ -26,6 +26,11 @@
     </div>
     <div class="form-group">
         <label class="form-label" for="sprint_id">Sprint <span style="font-weight:400;color:var(--slate-500)">(facultatif)</span></label>
+        @if(! empty($sprintVerrouille))
+            <input type="hidden" name="sprint_id" value="{{ $sprintVerrouille->id }}">
+            <div class="form-control" style="background:var(--slate-50, #f8fafc)">S{{ $sprintVerrouille->numero }} · {{ $sprintVerrouille->titre }}</div>
+            <small style="color:var(--slate-500)">Sprint validé : la tâche n’en sort plus.</small>
+        @else
         <select id="sprint_id" name="sprint_id" class="form-control @error('sprint_id') is-invalid @enderror">
             <option value="">— Hors sprint —</option>
             @foreach($sprints as $s)
@@ -35,7 +40,8 @@
                 </option>
             @endforeach
         </select>
-        @error('sprint_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        @endif
+        @error('sprint_id') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
     </div>
 </div>
 @if(! empty($reajustementChoisi))

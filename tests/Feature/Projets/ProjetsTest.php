@@ -451,5 +451,74 @@ class ProjetsTest extends TestCase
             ->assertCreated();
         $this->assertNull(Reajustement::first()->impact_budget_fcfa);
     }
+
+    // ── Audit le-doyen-audit-controle-kt : AUD-001 à AUD-008 ──────────────────
+
+    public function test_aud001_archiver_une_tache_de_sprint_non_terminee_ne_contourne_pas_r6(): void
+    {
+        $s = $this->sprint($this->sgt);
+        $t = $this->tache($this->sgt, ['sprint_id' => $s->id, 'statut' => 'en_cours'], $this->membre);
+        Sanctum::actingAs($this->membre, ['mobile']);
+        $this->patchJson("/api/v1/taches/{$t->id}/archiver")->assertStatus(422);
+        $this->actingAs($this->membre, 'web')->patch("/taches/{$t->id}/archiver")->assertSessionHas('error');
+        $this->assertNull($t->fresh()->archived_at);
+
+        // Même archivée par le manager, la tâche non terminée bloque la validation.
+        $t->update(['archived_at' => now()]);
+        $this->actingAs($this->manager)->post("/projets/SGT/sprints/{$s->id}/evaluer", ['score' => 80, 'verdict' => 'solide', 'valider' => 1])
+            ->assertSessionHasErrors('valider');
+    }
+
+    public function test_aud002_changement_de_sprint_journalise_et_sprint_valide_verrouille(): void
+    {
+        $s1 = $this->sprint($this->sgt, 'S1');
+        $s2 = $this->sprint($this->sgt, 'S2');
+        $t = $this->tache($this->sgt, ['sprint_id' => $s1->id], $this->membre);
+        Sanctum::actingAs($this->membre, ['mobile']);
+        $this->patchJson("/api/v1/taches/{$t->id}", ['sprint_id' => $s2->id])->assertOk();
+        $this->assertDatabaseHas('projets_evenements', ['objet_id' => $t->id, 'action' => 'tache_sprint_change']);
+
+        $t->update(['statut' => 'termine']);
+        app(GestionProjets::class)->evaluerEtValider($s2, ['score' => 90, 'verdict' => 'solide'], $this->manager, true);
+        $this->patchJson("/api/v1/taches/{$t->id}", ['sprint_id' => null])->assertStatus(422);
+        $this->assertSame($s2->id, $t->fresh()->sprint_id);
+        // Le formulaire web renvoie le sprint validé en lecture seule : l'enregistrement passe.
+        $this->actingAs($this->manager, 'web')->get("/taches/{$t->id}/edit")->assertOk()->assertSee('Sprint validé');
+        $this->actingAs($this->manager)->put("/taches/{$t->id}", $this->donneesWeb(['projet_id' => $this->sgt->id, 'sprint_id' => $s2->id, 'statut' => 'termine', 'progression' => 100]))
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_aud003_jeton_mcp_du_manager_ne_change_pas_le_projet(): void
+    {
+        $t = $this->tache($this->sgt);
+        Sanctum::actingAs($this->manager, ['mcp:write']);
+        $this->patchJson("/api/v1/taches/{$t->id}", ['projet' => 'CCPE'])->assertForbidden();
+        $this->assertSame($this->sgt->id, $t->fresh()->projet_id);
+    }
+
+    public function test_aud004_membre_modifie_sa_tache_sans_projet(): void
+    {
+        $t = Tache::factory()->create(['titre' => 'Orpheline', 'createur_id' => $this->membre->id]);
+        $t->responsables()->attach($this->membre);
+        $this->actingAs($this->membre)->get("/taches/{$t->id}/edit")->assertOk()->assertSee('Sans projet');
+        $this->actingAs($this->membre)->put("/taches/{$t->id}", $this->donneesWeb(['titre' => 'Orpheline renommée', 'projet_id' => $t->projet_id]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Orpheline renommée', $t->fresh()->titre);
+    }
+
+    public function test_aud006_le_manager_est_notifie_d_une_proposition(): void
+    {
+        app(GestionProjets::class)->proposerReajustement($this->sgt, ['type' => 'ajout', 'titre' => 'Export', 'motif' => 'Demande'], $this->membre);
+        $this->assertDatabaseHas('notifications', ['notifiable_id' => $this->manager->id, 'type' => \App\Notifications\ReajustementProposeNotification::class]);
+    }
+
+    public function test_aud008_reclassement_retire_le_reajustement_de_l_ancien_projet(): void
+    {
+        $raj = app(GestionProjets::class)->proposerReajustement($this->sgt, ['type' => 'ajout', 'titre' => 'Export', 'motif' => 'Demande'], $this->manager);
+        app(GestionProjets::class)->deciderReajustement($raj, 'accepte', $this->manager);
+        $t = $this->tache($this->sgt, ['reajustement_id' => $raj->id]);
+        app(GestionProjets::class)->rattacher([$t->id], $this->ccpe, null, $this->manager);
+        $this->assertNull($t->fresh()->reajustement_id);
+    }
 }
 

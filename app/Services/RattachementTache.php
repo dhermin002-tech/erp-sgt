@@ -58,6 +58,14 @@ class RattachementTache
         $changement = [];
         $projet = $tache->projetRattache;
 
+        // AUD-004 : renvoyer le projet déjà en place (formulaire, y compris « Sans projet ») ne change rien.
+        if (array_key_exists('projet_id', $entree) && (int) $entree['projet_id'] === (int) $tache->projet_id) {
+            unset($entree['projet_id']);
+        }
+        if (array_key_exists('projet', $entree) && $projet && strcasecmp(trim((string) $entree['projet']), $projet->code) === 0) {
+            unset($entree['projet']);
+        }
+
         $demande = array_key_exists('projet_id', $entree) || array_key_exists('projet', $entree)
             ? $this->projetDemande($entree, $user) : null;
         if ((array_key_exists('projet_id', $entree) || array_key_exists('projet', $entree)) && ! $demande) {
@@ -67,20 +75,52 @@ class RattachementTache
             if (! $user->isManager()) {
                 abort(403, 'Seul le manager peut changer le projet d’une tâche.');
             }
+            // AUD-003 (exigence G1 E1.1) : décision humaine seulement — session web ou application mobile,
+            // jamais un jeton d'assistant IA (MCP), même celui du manager.
+            if (! self::canalHumain($user)) {
+                abort(403, 'Changer le projet d’une tâche se fait sur le web ou l’application mobile, pas par un assistant IA.');
+            }
             $projet = $demande;
             $changement['projet_id'] = $projet->id;
             $changement['sprint_id'] = null;
             $changement['reajustement_id'] = null;
         }
 
-        if (array_key_exists('sprint_id', $entree)) {
+        // AUD-002 : une tâche d'un sprint validé n'en sort plus ; renvoyer le même sprint ne change rien.
+        if (array_key_exists('sprint_id', $entree) && (int) $entree['sprint_id'] !== (int) $tache->sprint_id
+            && ! array_key_exists('projet_id', $changement)) {
+            if ($tache->sprint && $tache->sprint->estClos()) {
+                throw ValidationException::withMessages(['sprint_id' => "Le sprint S{$tache->sprint->numero} est validé : cette tâche ne peut plus en sortir."]);
+            }
             $changement['sprint_id'] = $this->sprint($projet, $entree['sprint_id'])?->id;
         }
-        if (array_key_exists('reajustement_id', $entree)) {
+        if (array_key_exists('reajustement_id', $entree) && (int) $entree['reajustement_id'] !== (int) $tache->reajustement_id) {
             $changement['reajustement_id'] = $this->reajustement($projet, $entree['reajustement_id'])?->id;
         }
 
         return $changement;
+    }
+
+    /** Session web (aucun jeton) ou jeton de l'application mobile ; un jeton MCP seul n'est pas un canal humain. */
+    public static function canalHumain(User $user): bool
+    {
+        $jeton = $user->currentAccessToken();
+
+        return ! $jeton || ! method_exists($jeton, 'getKey') || $jeton->can('mobile');
+    }
+
+    /** Journalise les changements de projet et de sprint d'une tâche (AUD-002). */
+    public function journaliser(User $user, Tache $tache, array $avant): void
+    {
+        $tache->refresh();
+        $gestion = app(GestionProjets::class);
+        if ($avant['projet_id'] !== $tache->projet_id) {
+            $gestion->journal($tache->projetRattache, 'tache', $tache->id, 'tache_deplacee', $user, null,
+                ['projet' => $avant['projet']], ['projet' => $tache->projet]);
+        } elseif ($avant['sprint_id'] !== $tache->sprint_id) {
+            $gestion->journal($tache->projetRattache, 'tache', $tache->id, 'tache_sprint_change', $user, null,
+                ['sprint_id' => $avant['sprint_id']], ['sprint_id' => $tache->sprint_id]);
+        }
     }
 
     /** Projets dans lesquels l'utilisateur peut créer une tâche (listes déroulantes, codes_valides). */

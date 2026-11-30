@@ -184,7 +184,8 @@ class GestionProjets
     public function bloquantsValidation(Sprint $sprint): array
     {
         $taches = $sprint->taches()->get(['id', 'titre', 'statut', 'archived_at']);
-        $ouvertes = $taches->filter(fn ($t) => $t->statut !== 'termine' && $t->archived_at === null);
+        // AUD-001 : une tâche archivée sans être terminée bloque toujours la validation.
+        $ouvertes = $taches->filter(fn ($t) => $t->statut !== 'termine');
 
         return [
             'non_terminees' => $ouvertes->where('statut', '!=', 'en_arret')->values(),
@@ -262,6 +263,9 @@ class GestionProjets
             $raj->save();
             $this->journal($projet, 'reajustement', $raj->id, 'reajustement_propose', $auteur, $raj->motif, null,
                 ['reference' => $raj->reference, 'type' => $raj->type, 'titre' => $raj->titre]);
+            // AUD-006 : le manager est réellement informé (cloche web + rafraîchissement mobile).
+            User::where('role', 'manager')->where('type_compte', 'humain')->whereKeyNot($auteur->id)->get()
+                ->each(fn (User $m) => $m->notify(new \App\Notifications\ReajustementProposeNotification($raj, $auteur)));
 
             return $raj;
         });
@@ -341,6 +345,9 @@ class GestionProjets
             $n = 0;
             foreach (Tache::whereIn('id', $tacheIds)->get() as $tache) {
                 $avant = ['projet' => $tache->projet, 'sprint_id' => $tache->sprint_id];
+                if ((int) $tache->projet_id !== $projet->id) {
+                    $tache->reajustement_id = null; // AUD-008 : un réajustement d'un autre projet ne suit pas (R4)
+                }
                 $tache->projet_id = $projet->id;
                 $tache->sprint_id = $sprint?->id;
                 $tache->save();

@@ -209,15 +209,14 @@ class TacheApiController extends Controller
         if (array_key_exists('projet', $entreeProjet) && trim((string) $entreeProjet['projet']) === '') {
             unset($entreeProjet['projet']); // effacer le projet n'est plus possible : on l'ignore
         }
-        $ancienProjet = $tache->projet;
+        $avant = $tache->only(['projet_id', 'projet', 'sprint_id']);
         $changement = app(\App\Services\RattachementTache::class)->pourModification($request->user(), $tache, $entreeProjet);
 
         // Mise à jour des champs scalaires
         $champs = ['titre','description','priorite','statut','date_debut','date_echeance','site_id'];
         $tache->update(array_merge(array_intersect_key($data, array_flip($champs)), $changement));
-        if (isset($changement['projet_id'])) {
-            app(\App\Services\GestionProjets::class)->journal($tache->projetRattache, 'tache', $tache->id, 'tache_deplacee',
-                $request->user(), null, ['projet' => $ancienProjet], ['projet' => $tache->projet]);
+        if ($changement) {
+            app(\App\Services\RattachementTache::class)->journaliser($request->user(), $tache, $avant);
         }
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web) :

@@ -129,8 +129,9 @@ class TacheController extends Controller
         $projetChoisi = $tache->projet_id;
         $sprintChoisi = $tache->sprint_id;
         $projetVerrouille = ! Auth::user()->isManager();
+        $sprintVerrouille = $tache->sprint?->estClos() ? $tache->sprint : null; // AUD-002
 
-        return view('taches.edit', compact('tache', 'sites', 'membres', 'projetChoisi', 'sprintChoisi', 'projetVerrouille') + $rattachement);
+        return view('taches.edit', compact('tache', 'sites', 'membres', 'projetChoisi', 'sprintChoisi', 'projetVerrouille', 'sprintVerrouille') + $rattachement);
     }
 
     public function update(TacheRequest $request, Tache $tache)
@@ -138,14 +139,13 @@ class TacheController extends Controller
         $this->authorizeAccess($tache);
 
         $ancienStatut = $tache->statut;
-        $ancienProjet = $tache->projet;
+        $avant = $tache->only(['projet_id', 'projet', 'sprint_id']);
         $changement = app(RattachementTache::class)->pourModification(
             Auth::user(), $tache, $request->safe()->only(['projet_id', 'sprint_id', 'reajustement_id'])
         );
         $tache->update(array_merge($request->safe()->except(['responsables', 'projet_id', 'sprint_id', 'reajustement_id']), $changement));
-        if (isset($changement['projet_id'])) {
-            app(\App\Services\GestionProjets::class)->journal($tache->projetRattache, 'tache', $tache->id, 'tache_deplacee',
-                Auth::user(), null, ['projet' => $ancienProjet], ['projet' => $tache->projet]);
+        if ($changement) {
+            app(RattachementTache::class)->journaliser(Auth::user(), $tache, $avant);
         }
 
         // Détecter les nouveaux responsables pour notifier
@@ -262,6 +262,9 @@ class TacheController extends Controller
     public function archiver(Tache $tache)
     {
         $this->authorizeAccess($tache);
+        if ($tache->sprint_id && $tache->statut !== 'termine' && ! Auth::user()->isManager()) {
+            return back()->with('error', 'Cette tâche appartient à un sprint et n’est pas terminée : terminez-la ou demandez un réajustement (report) au manager.');
+        }
         if (! $tache->archived_at) {
             $tache->update(['archived_at' => now()]);
         }

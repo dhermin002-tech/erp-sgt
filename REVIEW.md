@@ -1,5 +1,12 @@
 # REVIEW.md — SGT KayTech
 
+## Revue du 30/11/2026 — PROJETS-001 (SGT #394), audit du suivi et des échanges
+**Demandé par** : manager, via Project-Agent · **Réviseur** : Le-Doyen-Audit-Contrôle-KT (AUDIT-6V, 8 sondes hors dépôt)
+**Verdict** : NO-GO technique en l'état, GO conditionnel — 66/100 (traçabilité 66, échanges 70, reprise 70, gouvernance 55) ; aucun P0, 5 P1.
+**Risques identifiés** : AUD-001 archivage contournant R6 ; AUD-002 sprint changé sans contrôle ni journal ; AUD-003 changement de projet possible par jeton MCP du manager (infirme « S2 levée » de la G2) ; AUD-004 membres bloqués sur leurs tâches « Sans projet » ; AUD-005 plan de conception non alimentable par le project-agent (décision du manager).
+**Corrections appliquées** : AUD-001 à 004 corrigés ; P2 AUD-006 (notification des propositions), AUD-007 (mobile réveillé à l'archivage), AUD-008 (réajustement retiré au reclassement), AUD-010 (synchro sans indicateur bloquant), AUD-011 (reprise relançable, retour arrière qui retire les projets créés) ; outil MCP `modifier_tache` sans changement de projet ; 6 tests ; suite 275/275.
+**Restent** : AUD-005 (décision), AUD-009 (journal protégé seulement côté ORM), AUD-012 (NOT NULL après reclassement), AUD-013 (appartenance d'un nouvel arrivant), répétition de la reprise sur une copie du dump de production avant GO.
+
 ## Revue du 30/11/2026 — PROJETS-001 (SGT #394), Security Gate G2 (fin de sprint)
 **Demandé par** : Project-Agent · **Réviseur** : Expert-Cybersécurité-KT
 **Contexte** : code des lots L1-L4 (branche feature/projets-001), MCP et mobile
