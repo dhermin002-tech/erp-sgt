@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-11-30 — NOTIF-ORDRES-001 (cadrage, en attente du manager)
+- Demande : notifications Telegram/WhatsApp à la fin des tâches des agents + exécution d'ordres à distance.
+- SGT #389 (sous-tâches #2072-#2078), statut « En attente » : choix du mode A/B et validation des 3 lots.
+- Détail : `NOTIF_ORDRES_001_CADRAGE.md`. Aucun code écrit, rien déployé.
+
+---
+
 ## Session 2026-06-09 — Design Premium + Sécurité P0/P1 fermée
 
 ### Commits de la session
