@@ -33,6 +33,7 @@ class SynchronisationMobileController extends Controller
             abort_unless($request->user()->canAccessTache($tache), 403);
             if ($type === 'statut' && $request->input('statut') === 'termine') {
                 abort_unless($request->user()->isManager(), 403);
+                \App\Services\GardeCloture::verifierStatut($request->user(), $tache, 'termine'); // SEC-R10-001, avant l'anti-rejeu
             }
             $operation = $request->input('operation');
             if ($operation !== null && DB::table('actions_mobiles_synchronisees')->insertOrIgnore([

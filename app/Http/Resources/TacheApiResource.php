@@ -22,6 +22,7 @@ class TacheApiResource extends JsonResource
             'sprint'        => $this->whenLoaded('sprint', fn () => $this->sprint ? 'S' . $this->sprint->numero . ' · ' . $this->sprint->titre : null),
             'reajustement_id' => $this->reajustement_id,
             'statut'        => $this->statut,
+            'est_provisoire'=> (bool) $this->est_provisoire, // SEC-R10-001
             'statut_libelle'=> \App\Models\Tache::libelleStatut($this->statut),
             'priorite'      => $this->priorite,
             'progression'   => $this->progression,

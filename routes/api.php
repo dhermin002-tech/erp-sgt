@@ -123,6 +123,7 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
 
     Route::middleware('ability:mobile')->group(function () {
         Route::post('/taches/{tache}/synchroniser', SynchronisationMobileController::class);
+        Route::patch('/taches/{tache}/provisoire/lever', [TacheApiController::class, 'leverProvisoire']); // SEC-R10-001
         Route::get('/profil/connexions', [ProfilMobileController::class, 'index']);
         Route::delete('/profil/applications/{autorisation}', [ProfilMobileController::class, 'revoquer'])->whereNumber('autorisation');
         Route::post('/push/appareils', [AppareilPushController::class, 'store']);

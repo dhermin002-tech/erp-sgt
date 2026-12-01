@@ -28,6 +28,9 @@ class Tache extends Model
             'archived_at'   => 'datetime',
             'terminee_at'   => 'datetime',
             'progression'   => 'integer',
+            // SEC-R10-001 : hors $fillable, posé par l'observateur (marqueur) ou GardeCloture::lever().
+            'est_provisoire' => 'boolean',
+            'provisoire_leve_le' => 'datetime',
         ];
     }
 

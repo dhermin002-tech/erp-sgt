@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TacheApiResource;
 use App\Models\Tache;
 use App\Models\User;
+use App\Services\GardeCloture;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -109,9 +110,15 @@ class TacheApiController extends Controller
             'date_echeance'  => 'nullable|date|after_or_equal:date_debut',
             'statut'         => 'in:nouveau,en_cours,en_attente,en_arret,termine',
             'priorite'       => 'in:basse,normale,haute,urgente',
+            'provisoire'     => 'sometimes|boolean',
         ]);
 
         abort_if(($data['statut'] ?? null) === 'termine' && ! $request->user()->isManager(), 403, 'Seul le manager peut clôturer une tâche.');
+        // SEC-R10-001 : tâche provisoire (marqueur [PROVISOIRE-CAS-B] ou provisoire=true) jamais créée « termine » par un agent.
+        $provisoire = $request->boolean('provisoire') || GardeCloture::porteMarqueur($data['description'] ?? null, $data['titre']);
+        if (($data['statut'] ?? null) === 'termine') {
+            GardeCloture::verifier($request->user(), $provisoire);
+        }
 
         // PROJETS-001 (R1) : projet obligatoire. Seule exception : application mobile déjà installée
         // (jeton « mobile », aucun projet envoyé) → préfixe du titre, sinon « Sans projet » à reclasser.
@@ -120,7 +127,7 @@ class TacheApiController extends Controller
             && empty($data['projet_id']) && trim((string) ($data['projet'] ?? '')) === '';
         $rattachement = app(\App\Services\RattachementTache::class)->pourCreation($request->user(), $data, $mobileAncien);
 
-        $tache = Tache::create([
+        $tache = new Tache([
             'titre'         => $data['titre'],
             'projet_id'     => $rattachement['projet_id'],
             'sprint_id'     => $rattachement['sprint_id'],
@@ -134,6 +141,8 @@ class TacheApiController extends Controller
             'priorite'      => $data['priorite'] ?? 'normale',
             'progression'   => 0,
         ]);
+        $tache->est_provisoire = $provisoire; // hors $fillable (SEC-R10-001)
+        $tache->save();
 
         $tache->affecter($data['responsables']);
         if ($rattachement['a_reclasser']) {
@@ -178,6 +187,7 @@ class TacheApiController extends Controller
         if (isset($data['statut']) && $data['statut'] === 'termine' && ! $request->user()->isManager()) {
             return response()->json(['message' => 'Seul un manager peut clôturer une tâche.'], 403);
         }
+        GardeCloture::verifierStatut($request->user(), $tache, $data['statut'] ?? null); // SEC-R10-001, avant tout effet
 
         // Résolution des codes agents en IDs
         if (isset($data['responsables_codes'])) {
@@ -246,6 +256,7 @@ class TacheApiController extends Controller
         ]);
 
         abort_if($data['statut'] === 'termine' && ! $request->user()->isManager(), 403, 'Seul le manager peut clôturer une tâche.');
+        GardeCloture::verifierStatut($request->user(), $tache, $data['statut']); // SEC-R10-001
         $tache->update(['statut' => $data['statut']]);
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web).
@@ -302,6 +313,15 @@ class TacheApiController extends Controller
             'progression' => $tache->progression,
             'tache_id'    => $tache->id,
         ]);
+    }
+
+    /** SEC-R10-001 : levée du marquage provisoire depuis l'application mobile (manager humain, jeton « mobile »). */
+    public function leverProvisoire(Request $request, Tache $tache): JsonResponse
+    {
+        $motif = $request->validate(['motif' => 'sometimes|nullable|string|max:1000'])['motif'] ?? null;
+        GardeCloture::lever($request->user(), $tache, $motif);
+
+        return response()->json(['ok' => true, 'est_provisoire' => (bool) $tache->fresh()->est_provisoire]);
     }
 
     public function destroy(Request $request, Tache $tache): JsonResponse

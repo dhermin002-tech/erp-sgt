@@ -9,6 +9,7 @@ use App\Models\Tache;
 use App\Models\User;
 use App\Notifications\StatutTacheNotification;
 use App\Notifications\TacheAssigneeNotification;
+use App\Services\GardeCloture;
 use App\Services\RattachementTache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -94,6 +95,11 @@ class TacheController extends Controller
 
     public function store(TacheRequest $request)
     {
+        // SEC-R10-001 : une tâche marquée [PROVISOIRE-CAS-B] n'est créée « termine » que par le manager.
+        if ($request->statut === 'termine' && ! GardeCloture::canalHumainManager(Auth::user())
+            && GardeCloture::porteMarqueur($request->description, $request->titre)) {
+            return back()->withInput()->with('error', GardeCloture::MESSAGE);
+        }
         $rattachement = app(RattachementTache::class)->pourCreation(Auth::user(), $request->validated());
 
         $tache = Tache::create(array_merge(
@@ -139,6 +145,10 @@ class TacheController extends Controller
     {
         $this->authorizeAccess($tache);
 
+        if ($this->clotureProvisoireRefusee($tache, $request->statut)) {
+            return back()->withInput()->with('error', GardeCloture::MESSAGE);
+        }
+
         $ancienStatut = $tache->statut;
         $avant = $tache->only(['projet_id', 'projet', 'sprint_id']);
         $changement = app(RattachementTache::class)->pourModification(
@@ -182,6 +192,9 @@ class TacheController extends Controller
     public function destroy(Tache $tache)
     {
         $this->authorizeAccess($tache);
+        if ($tache->est_provisoire && ! GardeCloture::canalHumainManager(Auth::user())) {
+            return back()->with('error', GardeCloture::MESSAGE);
+        }
 
         $tache->delete();
 
@@ -266,6 +279,9 @@ class TacheController extends Controller
         if ($tache->sprint_id && $tache->statut !== 'termine' && ! Auth::user()->isManager()) {
             return back()->with('error', 'Cette tâche appartient à un sprint et n’est pas terminée : terminez-la ou demandez un réajustement (report) au manager.');
         }
+        if ($tache->est_provisoire && ! $tache->archived_at && ! GardeCloture::canalHumainManager(Auth::user())) {
+            return back()->with('error', GardeCloture::MESSAGE);
+        }
         if (! $tache->archived_at) {
             $tache->update(['archived_at' => now()]);
         }
@@ -278,6 +294,9 @@ class TacheController extends Controller
     {
         $request->validate(['statut' => 'required|in:nouveau,en_cours,en_attente,en_arret,termine']);
         $this->authorizeAccess($tache);
+        if ($this->clotureProvisoireRefusee($tache, $request->statut)) {
+            return response()->json(['ok' => false, 'message' => GardeCloture::MESSAGE], 403);
+        }
 
         $tache->update(['statut' => $request->statut]);
 
@@ -292,6 +311,22 @@ class TacheController extends Controller
         }
 
         return response()->json(['ok' => true, 'statut' => $tache->statut]);
+    }
+
+    // ── Tâche provisoire (SEC-R10-001, SGT #400) ─────────────────────────────
+    public function leverProvisoire(Request $request, Tache $tache)
+    {
+        $motif = $request->validate(['motif' => 'nullable|string|max:1000'])['motif'] ?? null;
+        GardeCloture::lever(Auth::user(), $tache, $motif);
+
+        return redirect()->route('taches.show', $tache)
+                         ->with('success', 'Marquage provisoire levé : la tâche suit désormais le circuit normal.');
+    }
+
+    private function clotureProvisoireRefusee(Tache $tache, ?string $statut): bool
+    {
+        return $statut === 'termine' && $tache->statut !== 'termine' && $tache->est_provisoire
+            && ! GardeCloture::canalHumainManager(Auth::user());
     }
 
     // ── Accès ─────────────────────────────────────────────────────────────────

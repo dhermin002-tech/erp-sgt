@@ -56,6 +56,7 @@ Route::middleware(['auth', 'not-agent-account'])->group(function () {
     Route::patch('/taches/{tache}/restaurer', [TacheController::class, 'restaurer'])->name('taches.restaurer');
     Route::patch('/taches/{tache}/archiver', [TacheController::class, 'archiver'])->name('taches.archiver');
     Route::patch('/taches/{tache}/statut', [TacheController::class, 'patchStatut'])->name('taches.statut');
+    Route::patch('/taches/{tache}/provisoire/lever', [TacheController::class, 'leverProvisoire'])->name('taches.provisoire.lever'); // SEC-R10-001
 
     Route::middleware('role:manager')->group(function () {
         Route::get('/ordres-ia', [OrdresIaWebController::class, 'index'])->name('ordres-ia.index');

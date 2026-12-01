@@ -6,12 +6,15 @@ use App\Models\Projet;
 use App\Models\RapportAgent;
 use App\Models\Sprint;
 use App\Models\Tache;
+use App\Services\GardeCloture;
 use App\Services\SynchroMobile;
 
 class TacheObserver
 {
     public function saving(Tache $tache): void
     {
+        $this->gardeProvisoire($tache);
+
         if ($tache->isDirty('statut')) {
             $tache->terminee_at = $tache->statut === 'termine' ? now() : null;
         }
@@ -28,6 +31,43 @@ class TacheObserver
             if ($tache->sprint_id && (int) Sprint::whereKey($tache->sprint_id)->value('projet_id') !== (int) $tache->projet_id) {
                 $tache->sprint_id = null;
             }
+        }
+    }
+
+    /**
+     * SEC-R10-001 (SGT #400) — filet de dernier ressort, valable pour TOUS les chemins (API, web,
+     * synchronisation mobile, chemins futurs) : marquage au marqueur [PROVISOIRE-CAS-B], puis refus
+     * de clôture, d'archivage ou de levée hors canal humain du manager. Sans utilisateur authentifié
+     * (console, file d'attente : accès serveur), aucune barrière n'est appliquée.
+     */
+    private function gardeProvisoire(Tache $tache): void
+    {
+        $marqueurAvant = $tache->exists && GardeCloture::porteMarqueur($tache->getOriginal('description'), $tache->getOriginal('titre'));
+        if (! $tache->est_provisoire && ! $marqueurAvant && GardeCloture::porteMarqueur($tache->description, $tache->titre)) {
+            $tache->est_provisoire = true; // création, ou marqueur ajouté après coup (jamais après une levée : marqueur déjà présent)
+        }
+
+        if (! auth()->check()) {
+            return;
+        }
+        $user = auth()->user();
+        $provisoire = (bool) ($tache->exists ? $tache->getOriginal('est_provisoire') : false) || (bool) $tache->est_provisoire;
+
+        if ($tache->isDirty('statut') && $tache->statut === 'termine') {
+            GardeCloture::verifier($user, $provisoire);
+        }
+        if ($tache->isDirty('archived_at') && $tache->archived_at !== null) {
+            GardeCloture::verifier($user, $provisoire);
+        }
+        if ($tache->exists && $tache->isDirty('est_provisoire') && ! $tache->est_provisoire) {
+            GardeCloture::verifier($user, true);
+        }
+    }
+
+    public function deleting(Tache $tache): void
+    {
+        if (auth()->check()) {
+            GardeCloture::verifier(auth()->user(), (bool) $tache->est_provisoire);
         }
     }
 

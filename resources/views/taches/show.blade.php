@@ -218,6 +218,9 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
             @if($tache->estEnRetard())
             <span style="background:var(--st-stop);color:#fff;font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;white-space:nowrap"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Retard</span>
             @endif
+            @if($tache->est_provisoire)
+            <span title="Tâche enregistrée après coup (cas B) : clôture réservée au manager" style="background:var(--orange, #CC5500);color:#fff;font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;white-space:nowrap"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Provisoire</span>
+            @endif
         </div>
         <div class="tache-header-actions">
             <a href="{{ route('taches.edit', $tache) }}" class="btn btn-ghost btn-sm">
@@ -228,6 +231,14 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
                 @csrf @method('PATCH')
                 <button type="submit" class="btn btn-ghost btn-sm" title="Déplacer vers les archives">
                     <i class="bi bi-archive"></i><span class="d-none d-sm-inline"> Archiver</span>
+                </button>
+            </form>
+            @endif
+            @if($tache->est_provisoire && auth()->user()->isManager())
+            <form method="POST" action="{{ route('taches.provisoire.lever', $tache) }}" onsubmit="return confirm('Lever le marquage provisoire ? (rapport /controle-doyens « Validable » ou dispense à l’appui)')">
+                @csrf @method('PATCH')
+                <button type="submit" class="btn btn-ghost btn-sm" title="Lever le marquage provisoire (décision du manager)">
+                    <i class="bi bi-patch-check"></i><span class="d-none d-sm-inline"> Lever « provisoire »</span>
                 </button>
             </form>
             @endif
