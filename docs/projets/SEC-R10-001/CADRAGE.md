@@ -36,12 +36,47 @@ déjà refusés par la règle « termine réservé au manager ».
 Limite connue : un agent qui connaîtrait le **mot de passe** du manager pourrait obtenir un jeton `mobile` ou une session.
 Aucun mot de passe n'est dans l'environnement des agents (seul le jeton l'est) ; voir § 8.
 
+### 2 bis. Escalade par un jeton « * » (contrôle T400, R2 — corrigé)
+
+Sanctum `CheckForAnyAbility` accepte un jeton `['*']` sur toutes les routes `ability:mobile`. Chaîne prouvée par le
+contrôle : jeton `*` → `POST /api/v1/gestion/membres` (compte `manager`, mot de passe choisi) → `POST /api/v1/auth/token`
+`client=mobile` → jeton `['mobile']` → clôture. Avant 99bf00b (19/11/2026), `ApiTokenController::issue` émettait des
+jetons sans capacité, donc `*` : le jeton manager des agents est très probablement de ce type.
+
+Corrections :
+- `GardeCloture::canalHumain()` : session web, session PWA (`TransientToken`) ou capacités **exactement** `['mobile']` ;
+  `canalHumainManager()` = ce canal + rôle manager + compte non `agent_ia`.
+- Intergiciel `jeton-mobile-strict` (`App\Http\Middleware\JetonMobileStrict`) sur tout le groupe `gestion/*` et
+  supervision (`/gestion/agents/*`), après `role:manager`.
+- `MembresController::store` (création de compte) et `update` (changement de `role`), web et API : même garde.
+- Test de régression `test_regression_escalade_jeton_generique_vers_canal_humain` (les 4 étapes).
+
+**Révocation des jetons `*` — requêtes PRÉPARÉES, NON EXÉCUTÉES** (dépend de D2 : sans jeton dédié, elle coupe les agents) :
+```sql
+-- 1. Inventaire (sans afficher la colonne token)
+SELECT id, tokenable_type, tokenable_id, name, last_used_at, created_at
+FROM personal_access_tokens WHERE abilities LIKE '%"*"%';
+-- 2. Révocation, après D2 et sauvegarde, sur décision du manager
+DELETE FROM personal_access_tokens WHERE abilities LIKE '%"*"%';
+```
+
 ## 3. Marquage de la tâche provisoire
 
 - **Colonne dédiée** `taches.est_provisoire` (booléen, défaut `false`, index `(est_provisoire, statut)`) +
   `provisoire_leve_le` (date) + `provisoire_leve_par` (FK `users`, `nullOnDelete`). Migration réversible
-  `2026_12_02_000001_ajouter_marquage_provisoire_aux_taches.php` (`down()` testé). Aucune reprise de données :
-  toutes les tâches existantes restent non provisoires.
+  `2026_12_02_000001_ajouter_marquage_provisoire_aux_taches.php` (`down()` testé). La migration ne reprend aucune donnée ;
+  la reprise est faite par une commande distincte, relue avant exécution (ci-dessous).
+- **Reprise des tâches antérieures (contrôle T400, R1 — corrigé)** : `php artisan sgt:marquer-provisoires [--dry-run]`
+  (`app/Console/Commands/MarquerProvisoires.php`). Même détection que l'observateur et le crochet (`GardeCloture::porteMarqueur`,
+  en PHP) ; cible les tâches ouvertes (`statut ≠ termine`, non archivées, non supprimées, jamais levées) ; écrit
+  `est_provisoire = 1` par Query Builder **sans toucher `updated_at`**, puis `SynchroMobile::toucherTache()` pour l'APK et la PWA ;
+  les tâches terminées ou archivées qui portent le marqueur sont **listées pour arbitrage, jamais modifiées**. Journal
+  `storage/logs/sgt-marquer-provisoires-<date>.log` : id marqués, id à arbitrer, requête de retour
+  `UPDATE taches SET est_provisoire = 0 WHERE id IN (…)`. Cibles attendues en production : #399, #401 s'ils sont ouverts.
+- **Critère de l'observateur (R1)** : une tâche ouverte qui porte le marqueur est marquée à sa prochaine écriture, **sauf si
+  `provisoire_leve_le` est renseigné** (levée par le manager). L'ancien critère « marqueur déjà présent » laissait #399/#401 hors barrière.
+- **Ordre inversé (contrôle T400, R3 — corrigé)** : ajouter le marqueur sur une tâche **déjà terminée** est refusé (403) hors
+  canal humain du manager ; le manager humain peut l'ajouter (trace), sans rendre la tâche provisoire (décision passée).
 - **Alignement sur le crochet durci (commit 4025d3f)** : la convention est le texte exact `[PROVISOIRE-CAS-B]`
   (ou `STATUT : PROVISOIRE`) dans la description. Le serveur applique **la même expression régulière**
   (`GardeCloture::MARQUEUR = /\[PROVISOIRE-CAS-B\]|STATUT\s*:\s*PROVISOIRE/i`, testée sur description + titre comme le crochet) :
@@ -49,6 +84,7 @@ Aucun mot de passe n'est dans l'environnement des agents (seul le jeton l'est) ;
   (observateur `TacheObserver::saving`, donc tous les chemins). Le paramètre explicite `provisoire: true` est aussi accepté par `POST /api/v1/taches`.
 - `est_provisoire` est **hors `$fillable`** : aucun appel d'API ne peut le remettre à `false` ; effacer le marqueur de la
   description ne lève pas le marquage. Après une levée, le marqueur resté dans la description ne remarque pas la tâche.
+- La levée (`GardeCloture::lever`) est **atomique** (R5) : drapeau, date, auteur et commentaire de trace dans une même transaction.
 
 ## 4. Levée du marquage — mécanisme retenu
 
@@ -82,8 +118,18 @@ pas de barrière — accès serveur hors menace.
 
 ## 6. Impacts
 
-- **Serveur MCP** (`sgt-mcp-server/src/tools.js`, non modifié) : **aucun changement indispensable**. Le marqueur
-  passe déjà par `description` dans `creer_tache`. Les refus arrivent en 403 avec un message explicite que `erreurApi` affiche.
+- **Serveur MCP** (`sgt-mcp-server/src/tools.js`) : le marqueur passe déjà par `description` dans `creer_tache`.
+  **Correction (contrôle T400, R4)** : l'API renvoie bien un 403 avec un message explicite, mais `erreurApi`
+  (`tools.js:3-22`) ne recopie `corps.message` que pour 422 et 409 : l'agent ne lit que « Erreur SGT : Accès refusé. »
+  Correctif à appliquer (une ligne, + test `node --test`) :
+  ```js
+  export function erreurApi(erreur) {            // export pour le test
+  ...
+    if (statut === 422 || statut === 409 || statut === 403) {
+  ```
+  **Non appliqué dans ce lot** : la modification de `sgt-mcp-server` a été refusée par le contrôle des permissions de la
+  session (consigne initiale : « aucune modification de sgt-mcp-server »). À faire par le manager ou sur son autorisation
+  explicite, commit local sans redémarrage de la passerelle.
   Optionnel plus tard : paramètre `provisoire: z.boolean().optional()` sur `creer_tache` (le schéma zod retire
   aujourd'hui les clés inconnues) et affichage de `est_provisoire` dans `detail_tache` / `lister_taches`.
 - **Mobile / PWA** : `TacheApiResource` expose `est_provisoire` (champ ajouté, rétro-compatible). La clôture par le
@@ -110,19 +156,47 @@ et relancer `ClotureProvisoireTest`. Ordre des migrations : la nôtre est datée
 | Écriture SQL directe future qui contournerait l'observateur | Faible | Garde explicite sur l'archivage ; règle : toute écriture de `statut`/`archived_at` passe par Eloquent |
 | Faux positif du marqueur (texte cité dans une description) | Faible | Levée par le manager en un clic |
 
-**Retour arrière** : `git revert <commit>` puis `php artisan migrate:rollback --path=database/migrations/2026_12_02_000001_ajouter_marquage_provisoire_aux_taches.php`
+**Retour arrière** : exporter d'abord les traces (§ 8 bis, étape 7), puis `git revert <commit>` et
+`php artisan migrate:rollback --path=database/migrations/2026_12_02_000001_ajouter_marquage_provisoire_aux_taches.php`
 (colonnes supprimées, aucune autre donnée touchée). Les tâches redeviennent régies par la seule règle `isManager()`.
+Règle permanente : toute future écriture directe (`query()->update()`, `DB::table('taches')`) de `statut` ou `archived_at`
+appelle `GardeCloture::verifier()` explicitement ; l'observateur n'est qu'un filet. Console et file d'attente n'ont pas de
+barrière : aucun job déclenché par un agent ne doit clôturer de tâche.
 
-## 9. Décisions à soumettre au manager
+## 8 bis. Procédure de déploiement (après nouveau contrôle favorable et GO du manager)
 
-- **D1** — Toute tâche créée par un canal d'agent est-elle provisoire par défaut (barrière complète, mais toutes les tâches
-  d'agents demanderont une décision humaine) ? Implémenté : marqueur ou `provisoire: true` seulement.
-- **D2** — Remplacer le jeton **manager** des agents par un jeton dédié (compte `agent_ia` ou humain non manager) : la clôture
-  de toute tâche (pas seulement provisoire) redeviendrait humaine. Hors périmètre de ce lot.
+1. **Sauvegarde vérifiée** de la base de production : dump frais, taille non nulle, restauration testée sur une base jetable.
+2. **Fenêtre** : hors sauvegarde nocturne, hors rapport du soir (`sgt:rapport-projets-soir`, 21:00 Libreville), hors pic
+   d'usage ; avant `migrate`, `SELECT VERSION();` et `SHOW PROCESSLIST;` (aucune transaction longue sur `taches`, verrou de métadonnées).
+3. `php artisan migrate --force` (ajout de 3 colonnes, clé étrangère, index).
+4. `php artisan sgt:marquer-provisoires --dry-run` : **liste relue par le manager** (id à marquer, id à arbitrer).
+5. Exécution réelle `php artisan sgt:marquer-provisoires` ; conserver le journal `storage/logs/sgt-marquer-provisoires-*.log`.
+6. Contrôle : `SELECT id, statut FROM taches WHERE est_provisoire = 1;` (au minimum #399 et #401 s'ils sont ouverts) ;
+   essai de clôture refusé avec le jeton des agents sur une tâche de test, accepté depuis le web.
+7. **Avant tout `down`** : exporter
+   `SELECT id, est_provisoire, provisoire_leve_le, provisoire_leve_par FROM taches WHERE est_provisoire = 1 OR provisoire_leve_le IS NOT NULL;`
+   (les dates et auteurs de levée disparaissent avec les colonnes ; les commentaires de levée restent).
+8. `APP_DEBUG=false` vérifié, caches reconstruits (`config:cache`, `route:cache`).
+
+## 9. Décisions à soumettre au manager (en attente)
+
+- **D1 / R6** — Toute tâche créée par un canal d'agent est-elle provisoire par défaut ? Sans D1 ni D2, un agent qui
+  **n'écrit pas** le marqueur crée une tâche directement « termine » (barrière contre la clôture d'une tâche *marquée*, pas
+  contre une clôture non déclarée). Attention : D1 contredit l'option 1 (cas A clôturé par expert-project-agent sans
+  saisine) — toutes les tâches d'agents deviendraient non clôturables par les agents. **Non implémenté.**
+- **D2** — Remplacer le jeton **manager** des agents par un jeton dédié (compte `agent_ia` ou humain non manager, capacités
+  `mcp:*` exactes) ; puis révoquer les jetons `*` (§ 2 bis). Priorité des doyens. **Non implémenté.**
+- **R7** — Redemander le mot de passe (ou un code TOTP) pour clôturer ou lever une tâche provisoire sur le web : seule parade
+  contre un agent qui pilote le navigateur du manager (session ouverte). **Non implémenté.**
 - **D3** — Levée assistée : après une revue `le-doyen-project-kt` « Validable » publiée, notifier le manager (sans levée automatique).
-- **D4** — Déploiement : après `/controle-doyens` et GO ; migration sans reprise, réversible.
+- **A1 / A2** (le-doyen-bd-kt) — garder ou retirer l'index `(est_provisoire, statut)` ; renommer `provisoire_leve_par` en
+  `provisoire_leve_par_id` avant le premier déploiement. Gardés en l'état dans ce lot.
+- **D4** — Déploiement : après un nouveau `/controle-doyens` favorable et le GO, selon § 8 bis.
 
 ## 10. Preuves
 
 Tests : `tests/Feature/Taches/ClotureProvisoireTest.php` (agents refusés par tous les chemins et quatre types de jetons,
 manager humain web/formulaire/APK/synchronisation, levée web et mobile, non-régression, migration réversible) ; suite complète `php artisan test` verte.
+Corrections du contrôle T400 : reprise et critère d'état (R1), escalade `*` (R2), ordre inversé (R3), levée atomique (R5),
+création/archivage/suppression web et session PWA (R8) — mêmes fichier de tests ; `MotDePasseMembreTest` et `PariteApiTest`
+passent désormais par de vrais jetons (`TestCase::actingAsJeton`), le simulacre `Sanctum::actingAs` ne portant pas de liste de capacités.

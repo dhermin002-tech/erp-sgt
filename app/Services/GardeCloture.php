@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Tache;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\TransientToken;
 
@@ -31,10 +32,19 @@ class GardeCloture
         return (bool) preg_match(self::MARQUEUR, implode(' ', array_map('strval', $textes)));
     }
 
-    /** Manager humain sur un canal de décision humain (jamais un jeton d'agent). */
-    public static function canalHumainManager(?User $user): bool
+    public const MESSAGE_MARQUEUR = 'Tâche déjà terminée : le marqueur [PROVISOIRE-CAS-B] ne peut y être ajouté '
+        . 'que par le manager humain (interface web ou application mobile SGT).';
+
+    public const MESSAGE_GESTION = 'Gestion des membres : réservée au manager humain, depuis l’interface web ou '
+        . 'l’application mobile SGT (jeton « mobile » exclusif).';
+
+    /**
+     * Canal humain, sans condition de rôle : session web, session PWA (jeton transitoire) ou jeton personnel
+     * dont les capacités valent EXACTEMENT ['mobile'] (contrôle T400 R2 : un jeton « * » passe ability:mobile).
+     */
+    public static function canalHumain(?User $user): bool
     {
-        if (! $user || $user->isAgentIa() || ! $user->isManager()) {
+        if (! $user || $user->isAgentIa()) {
             return false;
         }
 
@@ -51,10 +61,16 @@ class GardeCloture
         return false;
     }
 
-    /** Refus 403 si l'action sensible vise une tâche provisoire hors canal humain du manager. */
-    public static function verifier(?User $user, bool $provisoire): void
+    /** Manager humain sur un canal de décision humain (jamais un jeton d'agent). */
+    public static function canalHumainManager(?User $user): bool
     {
-        abort_if($provisoire && ! self::canalHumainManager($user), 403, self::MESSAGE);
+        return $user !== null && $user->isManager() && self::canalHumain($user);
+    }
+
+    /** Refus 403 si l'action sensible vise une tâche provisoire hors canal humain du manager. */
+    public static function verifier(?User $user, bool $provisoire, string $message = self::MESSAGE): void
+    {
+        abort_if($provisoire && ! self::canalHumainManager($user), 403, $message);
     }
 
     /** Clôture demandée (statut cible « termine ») sur une tâche provisoire. */
@@ -73,15 +89,18 @@ class GardeCloture
             return;
         }
 
-        $tache->forceFill([
-            'est_provisoire' => false,
-            'provisoire_leve_le' => now(),
-            'provisoire_leve_par' => $user->id,
-        ])->save();
+        // Contrôle T400 R5 : levée et commentaire de trace ensemble, ou rien.
+        DB::transaction(function () use ($user, $tache, $motif) {
+            $tache->forceFill([
+                'est_provisoire' => false,
+                'provisoire_leve_le' => now(),
+                'provisoire_leve_par' => $user->id,
+            ])->save();
 
-        $tache->commentaires()->create([
-            'user_id' => $user->id,
-            'contenu' => 'Marquage provisoire (cas B) levé par le manager.' . ($motif ? ' Motif : ' . $motif : ''),
-        ]);
+            $tache->commentaires()->create([
+                'user_id' => $user->id,
+                'contenu' => 'Marquage provisoire (cas B) levé par le manager.' . ($motif ? ' Motif : ' . $motif : ''),
+            ]);
+        });
     }
 }

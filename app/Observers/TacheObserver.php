@@ -42,15 +42,25 @@ class TacheObserver
      */
     private function gardeProvisoire(Tache $tache): void
     {
-        $marqueurAvant = $tache->exists && GardeCloture::porteMarqueur($tache->getOriginal('description'), $tache->getOriginal('titre'));
-        if (! $tache->est_provisoire && ! $marqueurAvant && GardeCloture::porteMarqueur($tache->description, $tache->titre)) {
-            $tache->est_provisoire = true; // création, ou marqueur ajouté après coup (jamais après une levée : marqueur déjà présent)
+        $user = auth()->check() ? auth()->user() : null;
+        $marqueur = GardeCloture::porteMarqueur($tache->description, $tache->titre);
+        $dejaTerminee = $tache->exists && $tache->getOriginal('statut') === 'termine';
+
+        // R3 (contrôle T400) : marqueur ajouté sur une tâche déjà terminée (ordre inversé) → refusé hors canal humain.
+        if ($user && $dejaTerminee && $marqueur && ! $tache->est_provisoire && ! $tache->provisoire_leve_le
+            && ! GardeCloture::porteMarqueur($tache->getOriginal('description'), $tache->getOriginal('titre'))) {
+            GardeCloture::verifier($user, true, GardeCloture::MESSAGE_MARQUEUR);
         }
 
-        if (! auth()->check()) {
+        // R1 (contrôle T400) : critère d'état, pas de « marqueur déjà présent » — toute tâche ouverte qui porte le
+        // marqueur est marquée, sauf si le manager a levé le marquage (provisoire_leve_le renseigné).
+        if (! $tache->est_provisoire && $tache->provisoire_leve_le === null && $marqueur && ! $dejaTerminee) {
+            $tache->est_provisoire = true;
+        }
+
+        if (! $user) {
             return;
         }
-        $user = auth()->user();
         $provisoire = (bool) ($tache->exists ? $tache->getOriginal('est_provisoire') : false) || (bool) $tache->est_provisoire;
 
         if ($tache->isDirty('statut') && $tache->statut === 'termine') {

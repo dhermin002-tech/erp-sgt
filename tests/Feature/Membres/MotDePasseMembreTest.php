@@ -16,7 +16,7 @@ class MotDePasseMembreTest extends TestCase
     {
         $manager = User::factory()->create(['role' => 'manager']);
         $hash = $manager->password;
-        Sanctum::actingAs($manager, ['mobile']);
+        $this->actingAsJeton($manager, ['mobile']);
 
         foreach (['mot-de-passe-factice', null] as $password) {
             $this->patchJson('/api/v1/gestion/membres/'.$manager->id, [
@@ -53,10 +53,10 @@ class MotDePasseMembreTest extends TestCase
         $url = '/api/v1/gestion/membres/'.$membre->id;
         $donnees = ['nom' => $membre->nom, 'role' => $membre->role,
             'password' => 'factice-123', 'password_confirmation' => 'factice-123'];
-        Sanctum::actingAs($manager, ['mobile']);
+        $this->actingAsJeton($manager, ['mobile']);
         $this->putJson($url, $donnees)->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->patch($url, $donnees)->assertUnprocessable()->assertJsonValidationErrors('password');
-        Sanctum::actingAs($manager, ['mcp:write']);
+        $this->actingAsJeton($manager, ['mcp:write']);
         $this->patchJson($url, $donnees)->assertForbidden();
         $this->assertSame($hash, $membre->fresh()->password);
     }
@@ -109,7 +109,7 @@ class MotDePasseMembreTest extends TestCase
     public function test_profil_api_refuse_un_mot_de_passe_de_quatre_caracteres_accentues(): void
     {
         $compte = User::factory()->create(['password' => 'ancien-factice']);
-        Sanctum::actingAs($compte, ['mobile']);
+        $this->actingAsJeton($compte, ['mobile']);
 
         $this->patchJson('/api/v1/profil/password', [
             'password_actuel' => 'ancien-factice',
@@ -152,7 +152,7 @@ class MotDePasseMembreTest extends TestCase
     public function test_scope_mcp_ne_peut_pas_modifier_le_mot_de_passe_du_profil_api(): void
     {
         $compte = User::factory()->manager()->create();
-        Sanctum::actingAs($compte, ['mcp:write']);
+        $this->actingAsJeton($compte, ['mcp:write']);
         $this->patchJson('/api/v1/profil/password')->assertForbidden();
     }
 }

@@ -25,14 +25,14 @@ class PariteApiTest extends TestCase
         }
 
         $technicien = User::factory()->create(['role' => 'technicien']);
-        Sanctum::actingAs($technicien, ['mobile']);
+        $this->actingAsJeton($technicien, ['mobile']);
         foreach (['/gestion/membres', '/gestion/sites', '/gestion/agents/taches', '/gestion/agents/rapports', '/gestion/agents/sessions'] as $route) {
             $this->getJson(self::API.$route)->assertForbidden();
         }
         $this->postJson(self::API.'/gestion/membres')->assertForbidden();
         $this->postJson(self::API.'/gestion/sites')->assertForbidden();
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'manager']), ['mcp:read']);
+        $this->actingAsJeton(User::factory()->create(['role' => 'manager']), ['mcp:read']);
         $this->getJson(self::API.'/gestion/membres')->assertForbidden();
         $this->getJson(self::API.'/notifications')->assertForbidden();
     }
@@ -40,7 +40,7 @@ class PariteApiTest extends TestCase
     public function test_archivage_manuel_restauration_et_visibilite_des_rapports(): void
     {
         $user = User::factory()->create(['role' => 'technicien']);
-        Sanctum::actingAs($user, ['mobile']);
+        $this->actingAsJeton($user, ['mobile']);
         $active = Tache::factory()->create(['statut' => 'en_cours', 'createur_id' => $user->id]);
         $terminee = Tache::factory()->create(['statut' => 'termine', 'createur_id' => $user->id]);
         $cachee = Tache::factory()->create(['statut' => 'termine']);
@@ -65,7 +65,7 @@ class PariteApiTest extends TestCase
     {
         $user = User::factory()->create();
         $autre = User::factory()->create();
-        Sanctum::actingAs($user, ['mobile']);
+        $this->actingAsJeton($user, ['mobile']);
         $creer = fn (User $compte) => $compte->notifications()->create([
             'id' => Str::uuid()->toString(), 'type' => 'recette', 'data' => ['titre' => 'Recette'],
         ]);
@@ -86,7 +86,7 @@ class PariteApiTest extends TestCase
     public function test_preferences_et_profil_modifiables_par_le_titulaire(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['mobile']);
+        $this->actingAsJeton($user, ['mobile']);
         $this->patchJson(self::API.'/profil/infos', ['nom' => ''])->assertUnprocessable()->assertJsonValidationErrors('nom');
         $this->patchJson(self::API.'/profil/infos', ['nom' => 'Recette', 'role' => 'manager'])
             ->assertOk()->assertJsonPath('data.nom', 'Recette')->assertJsonMissingPath('data.password');
@@ -120,7 +120,7 @@ class PariteApiTest extends TestCase
     public function test_crud_membres_et_sites_reutilise_les_validations_web(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
-        Sanctum::actingAs($manager, ['mobile']);
+        $this->actingAsJeton($manager, ['mobile']);
         $membres = self::API.'/gestion/membres';
         $sites = self::API.'/gestion/sites';
         $this->postJson($membres, ['username' => 'recette'])->assertUnprocessable()
@@ -147,7 +147,7 @@ class PariteApiTest extends TestCase
 
     public function test_supervision_ia_filtree_par_responsable_et_echeances_triees(): void
     {
-        Sanctum::actingAs(User::factory()->create(['role' => 'manager']), ['mobile']);
+        $this->actingAsJeton(User::factory()->create(['role' => 'manager']), ['mobile']);
         $agent = User::factory()->create(['type_compte' => 'agent_ia', 'role' => 'agent']);
         $tache = Tache::factory()->create(['statut' => 'en_cours', 'date_echeance' => now()->addDay()]);
         $tache->responsables()->attach($agent);
@@ -188,7 +188,7 @@ class PariteApiTest extends TestCase
             $this->patchJson(self::API.$url)->assertUnauthorized();
         }
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'technicien']), ['mobile']);
+        $this->actingAsJeton(User::factory()->create(['role' => 'technicien']), ['mobile']);
         foreach ($ressources as $url) {
             foreach (['PUT', 'PATCH', 'DELETE'] as $methode) {
                 $this->json($methode, self::API.$url)->assertForbidden();
@@ -198,7 +198,7 @@ class PariteApiTest extends TestCase
 
     public function test_limiteur_et_validations_archives_rapports(): void
     {
-        Sanctum::actingAs(User::factory()->manager()->create(), ['mobile']);
+        $this->actingAsJeton(User::factory()->manager()->create(), ['mobile']);
         $this->getJson(self::API.'/taches/archives?responsable_id=-1')->assertUnprocessable()
             ->assertJsonValidationErrors('responsable_id');
         $this->getJson(self::API.'/rapports?vue=invalide&site_id=0')->assertUnprocessable()
@@ -215,16 +215,16 @@ class PariteApiTest extends TestCase
         $manager = User::factory()->manager()->create();
         $active = Tache::factory()->create(['statut' => 'en_cours']);
         $terminee = Tache::factory()->create(['statut' => 'termine']);
-        Sanctum::actingAs($manager, ['mobile']);
+        $this->actingAsJeton($manager, ['mobile']);
         $this->patchJson(self::API."/taches/{$active->id}/restaurer")->assertConflict();
         $this->assertSame('en_cours', $active->fresh()->statut);
 
         $agent = User::factory()->create(['type_compte' => 'agent_ia', 'role' => 'agent']);
         $terminee->responsables()->attach($agent);
-        Sanctum::actingAs($agent, ['taches:update']);
+        $this->actingAsJeton($agent, ['taches:update']);
         $this->patchJson(self::API."/taches/{$terminee->id}/restaurer")->assertForbidden();
 
-        Sanctum::actingAs($manager, ['mobile']);
+        $this->actingAsJeton($manager, ['mobile']);
         $this->patchJson(self::API."/taches/{$terminee->id}/restaurer")->assertNoContent();
         $this->getJson(self::API.'/rapports')->assertOk()->assertJsonStructure([
             'data', 'meta' => ['page', 'par_page', 'total', 'indicateurs' => ['*' => ['id', 'actives', 'terminees', 'taux']]],
@@ -233,7 +233,7 @@ class PariteApiTest extends TestCase
 
     public function test_mot_de_passe_different_limite_en_octets_et_limiteur_horaire(): void
     {
-        Sanctum::actingAs(User::factory()->create(['password' => 'initial-factice']), ['mobile']);
+        $this->actingAsJeton(User::factory()->create(['password' => 'initial-factice']), ['mobile']);
         $url = self::API.'/profil/password';
         foreach (['initial-factice', str_repeat('é', 37), ['non valide']] as $invalide) {
             $this->patchJson($url, [

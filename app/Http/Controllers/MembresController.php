@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Rules\MotDePasseSgt;
 use App\Http\Resources\PageParite;
+use App\Services\GardeCloture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -45,6 +46,8 @@ class MembresController extends Controller
 
     public function store(Request $request)
     {
+        // SEC-R10-001 (contrôle T400 R2) : créer un compte (manager compris) = décision du manager humain.
+        abort_unless(GardeCloture::canalHumainManager($request->user()), 403, GardeCloture::MESSAGE_GESTION);
         $request->validate([
             'username' => 'required|string|max:50|unique:users,username',
             'nom'      => 'required|string|max:100',
@@ -109,6 +112,10 @@ class MembresController extends Controller
                 'password' => 'Modifiez votre mot de passe depuis votre profil.',
             ]);
         }
+
+        // SEC-R10-001 (contrôle T400 R2) : changer un rôle = décision du manager humain.
+        abort_if($request->input('role') !== $membre->role && ! GardeCloture::canalHumainManager($request->user()),
+            403, GardeCloture::MESSAGE_GESTION);
 
         $data = $request->only('nom', 'prenom', 'role');
         if ($request->filled('password')) {

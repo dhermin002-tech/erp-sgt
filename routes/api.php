@@ -61,7 +61,7 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
         Route::get('/preferences', [CompteApiController::class, 'preferences']);
         Route::patch('/preferences', [CompteApiController::class, 'modifierPreferences']);
 
-        Route::middleware('role:manager')->group(function () {
+        Route::middleware(['role:manager', 'jeton-mobile-strict'])->group(function () {
             Route::prefix('gestion')->name('api.gestion.')->group(function () {
                 Route::apiResource('membres', MembresController::class)->parameters(['membres' => 'membre'])->except('show');
                 Route::get('/membres/{membre}', [MembresController::class, 'showApi'])->name('membres.show');

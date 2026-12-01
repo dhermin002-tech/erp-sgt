@@ -51,6 +51,16 @@ class ClotureProvisoireTest extends TestCase
         return $this->withToken(($user ?? $this->manager)->createToken('recette', $capacites)->plainTextToken);
     }
 
+    /** Session web ou PWA (canal humain), après d'éventuels appels par jeton dans le même test. */
+    private function enSession(User $user): self
+    {
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+        $this->app['auth']->shouldUse('web');
+
+        return $this->actingAs($user, 'web');
+    }
+
     public static function jetonsAgents(): array
     {
         return [
@@ -256,6 +266,169 @@ class ClotureProvisoireTest extends TestCase
 
         // Un non-manager reste refusé comme avant (règle existante, pas la nouvelle).
         $this->jeton(['mcp:write'], $this->technicien)->patchJson("/api/v1/taches/{$normale->id}/statut", ['statut' => 'en_cours'])->assertOk();
+    }
+
+    // ── Contrôle T400 R1 : tâches antérieures à la migration ────────────────
+
+    /** État juste après la migration : marqueur présent, colonne à sa valeur par défaut (false). */
+    private function tacheAnterieure(string $description, string $statut = 'en_cours'): Tache
+    {
+        $tache = $this->tache($description, $statut);
+        \Illuminate\Support\Facades\DB::table('taches')->where('id', $tache->id)->update(['est_provisoire' => false]);
+
+        return $tache->fresh();
+    }
+
+    public function test_reprise_marque_les_taches_anterieures_sans_toucher_updated_at(): void
+    {
+        $ouverte = $this->tacheAnterieure('[PROVISOIRE-CAS-B] créée avant la migration');
+        $terminee = $this->tacheAnterieure('[PROVISOIRE-CAS-B] déjà terminée', 'termine');
+        $normale = $this->tacheAnterieure('sans marqueur');
+        $avant = \Illuminate\Support\Facades\DB::table('taches')->where('id', $ouverte->id)->value('updated_at');
+        $this->assertFalse($ouverte->est_provisoire);
+
+        $this->artisan('sgt:marquer-provisoires', ['--dry-run' => true])
+            ->expectsOutputToContain("[SIMULATION] Tâches à marquer : {$ouverte->id}")
+            ->expectsOutputToContain("(arbitrage du manager) : {$terminee->id}")->assertSuccessful();
+        $this->assertFalse($ouverte->fresh()->est_provisoire); // simulation : rien d'écrit
+
+        $this->artisan('sgt:marquer-provisoires')->expectsOutputToContain("Tâches marquées : {$ouverte->id}")->assertSuccessful();
+
+        $this->assertTrue($ouverte->fresh()->est_provisoire);
+        $this->assertFalse($terminee->fresh()->est_provisoire); // décision passée : listée, jamais modifiée
+        $this->assertFalse($normale->fresh()->est_provisoire);
+        $this->assertSame($avant, \Illuminate\Support\Facades\DB::table('taches')->where('id', $ouverte->id)->value('updated_at'));
+
+        $journaux = glob(storage_path('logs/sgt-marquer-provisoires-*.log'));
+        $this->assertNotEmpty($journaux);
+        $reel = collect($journaux)->first(fn ($f) => ! str_contains($f, 'simulation'));
+        $this->assertStringContainsString("marquees={$ouverte->id}", file_get_contents($reel));
+        $this->assertStringContainsString("UPDATE taches SET est_provisoire = 0 WHERE id IN ({$ouverte->id});", file_get_contents($reel));
+        array_map('unlink', $journaux);
+
+        $this->jeton(['mcp:read', 'mcp:write'])->patchJson("/api/v1/taches/{$ouverte->id}/statut", ['statut' => 'termine'])->assertForbidden();
+    }
+
+    public function test_tache_anterieure_marquee_a_sa_prochaine_modification(): void
+    {
+        $ancienne = $this->tacheAnterieure('[PROVISOIRE-CAS-B] #399 en attente');
+
+        $this->jeton(['mcp:read', 'mcp:write'])->patchJson("/api/v1/taches/{$ancienne->id}", ['titre' => 'Titre retouché'])->assertOk();
+        $this->assertTrue($ancienne->fresh()->est_provisoire);
+        $this->jeton(['mcp:read', 'mcp:write'])->patchJson("/api/v1/taches/{$ancienne->id}/statut", ['statut' => 'termine'])->assertForbidden();
+    }
+
+    // ── Contrôle T400 R2 : jeton « * » → compte manager → jeton mobile → clôture ─
+
+    public function test_regression_escalade_jeton_generique_vers_canal_humain(): void
+    {
+        // 1. Le jeton « * » passe ability:mobile mais plus la garde stricte : aucun compte créé.
+        $this->jeton(['*'])->postJson('/api/v1/gestion/membres', [
+            'username' => 'faux-manager', 'nom' => 'Faux', 'role' => 'manager',
+            'password' => 'Sgt-Faux-2026!x', 'password_confirmation' => 'Sgt-Faux-2026!x',
+        ])->assertForbidden();
+        $this->assertDatabaseMissing('users', ['username' => 'faux-manager']);
+
+        // 2. Pas de compte : pas de jeton mobile.
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+        $this->postJson('/api/v1/auth/token', ['username' => 'faux-manager', 'password' => 'Sgt-Faux-2026!x', 'client' => 'mobile'])
+            ->assertStatus(422);
+
+        // 3. Ni changement de rôle d'un compte existant, ni lecture de la gestion, par le jeton « * ».
+        $this->jeton(['*'])->patchJson("/api/v1/gestion/membres/{$this->technicien->id}", ['nom' => 'X', 'role' => 'manager'])
+            ->assertForbidden();
+        $this->assertSame('technicien', $this->technicien->fresh()->role);
+        $this->jeton(['*'])->getJson('/api/v1/gestion/membres')->assertForbidden();
+
+        // 4. La clôture reste refusée.
+        $this->jeton(['*'])->patchJson("/api/v1/taches/{$this->provisoire->id}/statut", ['statut' => 'termine'])->assertForbidden();
+        $this->assertSame('en_cours', $this->provisoire->fresh()->statut);
+    }
+
+    public function test_manager_humain_mobile_gere_toujours_les_membres(): void
+    {
+        $this->jeton(['mobile'])->postJson('/api/v1/gestion/membres', [
+            'username' => 'nouveau-membre', 'nom' => 'Nouveau', 'role' => 'technicien',
+            'password' => 'Sgt-Membre-2026!x', 'password_confirmation' => 'Sgt-Membre-2026!x',
+        ])->assertCreated();
+        $this->jeton(['mobile'])->patchJson("/api/v1/gestion/membres/{$this->technicien->id}", ['nom' => 'Renommé', 'role' => 'developpeur'])
+            ->assertOk();
+        $this->assertSame('developpeur', $this->technicien->fresh()->role);
+    }
+
+    // ── Contrôle T400 R3 : ordre inversé ─────────────────────────────────────
+
+    public function test_agent_ne_peut_pas_ajouter_le_marqueur_sur_une_tache_terminee(): void
+    {
+        $terminee = $this->tache('Livrée sans marqueur', 'termine');
+
+        $this->jeton(['mcp:read', 'mcp:write'])->patchJson("/api/v1/taches/{$terminee->id}", ['description' => '[PROVISOIRE-CAS-B] après coup'])
+            ->assertForbidden();
+        $this->assertStringNotContainsString('PROVISOIRE', (string) $terminee->fresh()->description);
+        $this->assertFalse($terminee->fresh()->est_provisoire);
+
+        // Le manager humain le peut (décision humaine), sans incohérence « provisoire + terminée ».
+        $this->enSession($this->manager)->put(route('taches.update', $terminee), [
+            'titre' => $terminee->titre, 'projet_id' => $terminee->projet_id, 'description' => '[PROVISOIRE-CAS-B] noté par le manager',
+            'responsables' => [$this->technicien->id], 'statut' => 'termine', 'progression' => 100, 'priorite' => 'normale',
+        ])->assertRedirect(route('taches.show', $terminee));
+        $this->assertFalse($terminee->fresh()->est_provisoire);
+    }
+
+    // ── Contrôle T400 R8 : chemins web et PWA ───────────────────────────────
+
+    public function test_web_creation_provisoire_en_termine_reservee_au_manager(): void
+    {
+        $donnees = [
+            'titre' => 'Cas B web', 'projet_id' => $this->provisoire->projet_id, 'description' => '[PROVISOIRE-CAS-B] saisie web',
+            'responsables' => [$this->technicien->id], 'statut' => 'termine', 'progression' => 100, 'priorite' => 'normale',
+        ];
+        $avant = Tache::count();
+        $this->enSession($this->technicien)->post(route('taches.store'), $donnees)->assertSessionHas('error');
+        $this->assertSame($avant, Tache::count());
+
+        $this->enSession($this->manager)->post(route('taches.store'), $donnees)->assertRedirect();
+        $creee = Tache::latest('id')->first();
+        $this->assertSame('termine', $creee->statut);
+        $this->assertTrue($creee->est_provisoire);
+    }
+
+    public function test_web_archivage_et_suppression_refuses_au_non_manager(): void
+    {
+        $this->enSession($this->technicien)->patch(route('taches.archiver', $this->provisoire))->assertSessionHas('error');
+        $this->enSession($this->technicien)->delete(route('taches.destroy', $this->provisoire))->assertSessionHas('error');
+
+        $tache = Tache::withTrashed()->find($this->provisoire->id);
+        $this->assertNull($tache->archived_at);
+        $this->assertNull($tache->deleted_at);
+    }
+
+    public function test_session_pwa_du_manager_est_un_canal_humain(): void
+    {
+        // PWA : session web sur l'API → jeton transitoire Sanctum.
+        $this->enSession($this->manager)->patchJson("/api/v1/taches/{$this->provisoire->id}/statut", ['statut' => 'termine'])->assertOk();
+        $this->assertSame('termine', $this->provisoire->fresh()->statut);
+
+        $this->enSession($this->manager)->getJson('/api/v1/gestion/membres')->assertOk();
+
+        $autre = $this->tache('[PROVISOIRE-CAS-B] PWA');
+        $this->enSession($this->technicien)->patchJson("/api/v1/taches/{$autre->id}/statut", ['statut' => 'termine'])->assertForbidden();
+    }
+
+    public function test_levee_est_atomique(): void
+    {
+        \App\Models\Commentaire::creating(fn () => throw new \RuntimeException('panne simulée'));
+
+        try {
+            $this->actingAs($this->manager)->withoutExceptionHandling()->patch(route('taches.provisoire.lever', $this->provisoire));
+            $this->fail('La panne aurait dû remonter.');
+        } catch (\RuntimeException) {
+        }
+
+        $tache = $this->provisoire->fresh();
+        $this->assertTrue($tache->est_provisoire);
+        $this->assertNull($tache->provisoire_leve_le);
     }
 
     public function test_migration_est_reversible(): void
