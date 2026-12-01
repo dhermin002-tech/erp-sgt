@@ -65,3 +65,37 @@ Revues prévues : Expert-KT, Le-Doyen-KT, G1 `expert-cybersecurite-kt`, tracées
 
 - [ ] Choix du mode (A ou B) et validation des 3 lots (#2072)
 - [ ] Bot Telegram créé et clé CallMeBot obtenue (#2073)
+
+---
+
+## 7. Plan V2 — consolidé après revues du 01/12/2026
+
+Revues : Expert-KT (corrections ⚠️), Le-Doyen-KT (validé sous réserve ⚠️), G1 Expert-Cybersécurité-KT (favorable avec réserves ⚠️). Détail dans `REVIEW.md`.
+
+### Lot 0 — Préalables de sécurité (avant le lot 2)
+- [ ] Arbitrage manager : émission d'ordres par MCP (Claude mobile) **conservée avec confirmation Telegram obligatoire avant exécution** (recommandé) OU **réservée au web/mobile humain**. Tracer le canal et le jeton émetteur dans `ordres_ia`.
+- [ ] Colonnes `ordres_ia` : canal d'émission, empreinte de la consigne, expiration (24 h).
+- [ ] Protection de `main` sur GitHub pour les projets de la liste `execution_auto`.
+
+### Lot 1 — Notifications sortantes
+- Interface `CanalExterne` (Telegram, CallMeBot) + job `EnvoyerMessageExterne` en file, `afterCommit`, 3 essais, branchés sur `NotificationPush` (tâche terminée, `ordreRendu`) ; ne pas réutiliser `TransportPush`.
+- Message par défaut : n° SGT + code projet + statut + lien, en texte brut. Titre seulement si le manager l'active ; aucune pièce jointe pour les projets Sup'ISTEM et jamais sur WhatsApp.
+- Aucune fuite de secret : exception interceptée, seul le code HTTP est journalisé (test sur laravel.log et failed_jobs).
+- CallMeBot facultatif, échoue sans bloquer ; heures de silence ; préférence par canal.
+
+### Lot 2a — Exécuteur, ordres d'analyse seulement
+- Compte Windows standard dédié, sans ~/.ssh, /etc/sgt, .env de production ni identifiants de push ; jetons en DPAPI ; jeton d'un compte agent.
+- Liste `execution_auto` (au départ : erp.sgt, sgt-mcp-server, sgt_mobile) + table projet → chemin absolu.
+- Confirmation Telegram : consigne complète + empreinte, nonce unique, from.id = chat.id = manager, chat privé ; TOTP plutôt que PIN.
+- `claude -p` avec `--allowedTools` fermé (lecture seule en 2a), jamais de contournement des permissions ; 1 ordre à la fois, 45 min max, 5 ordres/jour, /stop et /annuler relus entre étapes.
+- Signal de vie toutes les 2 min ; `/ordre` répond « PC hors ligne » si le dernier signal a plus de 5 min. Ordre périmé après 24 h.
+- Exécuteur ≤ ~300 lignes, sans base locale (état dans le SGT) ; journal 90 jours.
+
+### Lot 2b — Modifications (après 2 semaines sans incident en 2a)
+- Worktree dédié par ordre, base de test dédiée, branche `ordre/<n°>`, tests, aucun push sur main ni déploiement ; G2 sur l'exécuteur.
+
+### Lot 3 — WhatsApp entrant (plus tard)
+- Webhook Meta signé (X-Hub-Signature-256), expéditeur en liste blanche, anti-rejeu ; à recadrer.
+
+### À croiser
+- `expert-juridique-kt` : envoi de données vers Telegram et Meta (hors Gabon).

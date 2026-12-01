@@ -83,3 +83,72 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : tables dédiées (pas d'extension de rapports_agents) ; référentiel `projets` + alias, clé normalisée en majuscules et fusions (`config/projets.php`) sans réécrire `taches.projet` ; verdict/gravité en varchar + Rule::in ; CHECK MySQL ; instantanés unique(projet_id, jour) + upsert ; jour en Africa/Libreville ; vues sans `{!! !!}`.
 **Risques identifiés** : variantes du champ projet en production ; fuite GET /rapports-agents (index + show) ; 403 OAuth sur publier_rapport ; revues falsifiables ; synthèse du soir exposant aux membres des tâches et revues invisibles ; type « synthese » publiable par un membre ; impression défaillante ; projets en rouge non mis en tête.
 **Corrections appliquées** : toutes les réserves P0/P1 et les P2 listées (cloisonnement rapports-agents, mcp:write accepté, écriture revues/points réservée manager + agent_ia avec auteur forcé, code inconnu 422 pour rédacteurs / 404 sinon, tâche d'un autre projet refusée, synthèses et rapports d'agents réservés au manager, détail des points issus de revues masqué aux membres, regex MCP, throttle 30/min, down de 000002 sur toutes les valeurs, clé de synthèse sans libellé ; impression couleurs + ouverture des sections, tri rouge d'abord + libellé d'état, chevron, point levé lisible, police de la charte, boutons 40 px, ancres). 26 tests dédiés.
+
+## Revue du 01/12/2026 — NOTIF-ORDRES-001 (SGT #389) — Étape 2
+**Demandé par** : Project-Agent
+**Réviseur** : Expert-KT
+**Contexte** : schéma directeur V0 `NOTIF_ORDRES_001_CADRAGE.md` (3 lots), relu contre le code existant
+**Verdict** : Corrections demandées ⚠️ (plan validé sur le fond, 6 corrections à intégrer en V1)
+
+**Points validés (7 axes)**
+1. Technique : bon point d'ancrage. Le SGT a déjà la chaîne file d'attente → job → transport (`NotificationPush`, `EnvoyerNotificationPush` 3 essais/30 s, `afterCommit`) et un événement `ordreRendu`. Le lot 1 se branche dessus sans nouvelle infrastructure.
+2. Métier : couvre les deux besoins (être prévenu / donner un ordre) en réutilisant les Ordres IA déjà en production.
+3. Budget : 0 FCFA confirmé (Bot API Telegram, CallMeBot, Planificateur Windows). Le seul coût est le quota Claude consommé par les ordres.
+4. Contexte local : file + 3 essais adaptés à la connexion instable ; l'ordre reste en attente pendant une coupure SEEG.
+5. Sécurité : les fondations existent (seul le manager émet, `OrdresIa::emettre`, prise atomique avec 409, liste blanche `config/ordres_ia.php`). À compléter, voir corrections.
+6. Maintenabilité : Laravel côté SGT, un seul petit programme côté PC.
+7. Faisabilité : lot 1 ≈ 1 session, lot 2 ≈ 2 sessions, lot 3 reporté — réaliste.
+
+**Risques identifiés et corrections demandées**
+- **P0 — Arbre de travail partagé.** Le 30/11, `erp.sgt` contenait des modifications non enregistrées d'une autre session. L'exécuteur ne doit **jamais** travailler dans le dossier principal : un `git worktree` dédié par ordre (`../<projet>_ordre<n°>`), base de test dédiée, suppression du worktree après fusion.
+- **P0 — Liste blanche trop large pour l'exécution automatique.** `config/ordres_ia.php` contient `erp_supmanagement` (ERP en production Sup'ISTEM, données d'étudiants). Ajouter une seconde liste `execution_auto` (au départ : `erp.sgt`, `sgt-mcp-server`, `sgt_mobile`) ; les autres projets restent « ordre affiché à l'ouverture de session » uniquement.
+- **P1 — Permissions de `claude -p`.** Pas de `--dangerously-skip-permissions`. Liste d'outils autorisés explicite (lecture, édition, `php artisan test`, `git` sans `push`), pas de `ssh`, pas d'accès réseau sortant hors SGT ; durée max et budget de tours fixés.
+- **P1 — Jeton de l'exécuteur.** Compte agent dédié avec un jeton Sanctum aux seules permissions nécessaires (`mcp:read` + prendre/rendre compte), stocké dans le Gestionnaire d'identifiants Windows, pas dans un `.env` en clair. Vérifier que les routes `prendre`/`rendre-compte` acceptent bien cette permission (leçon ERR-API-003 du 30/11).
+- **P1 — Canal externe séparé du push.** Ne pas réutiliser `TransportPush` (lié à un appareil, qu'il supprime si l'envoi échoue). Créer une interface `CanalExterne` (Telegram, CallMeBot) et un job `EnvoyerMessageExterne` sur la même file, appelés depuis `NotificationPush` (tâche terminée, `ordreRendu`).
+- **P2 — Clé CallMeBot dans l'URL.** Ne jamais journaliser l'URL complète (logs Laravel et exceptions Guzzle) ; masquer la clé.
+
+**Options étudiées pour l'exécuteur (lot 2)**
+- A — PC du manager + Planificateur Windows : 0 FCFA, accès aux dépôts locaux, dépend du PC allumé. **Recommandée.**
+- B — VPS : toujours disponible, mais il faudrait y copier les dépôts et une session Claude ; surface d'attaque en production. Rejetée pour l'instant.
+- C — Sessions Claude dans le cloud (planifiées) : pas d'accès aux dépôts locaux non poussés. Option future.
+
+**Schéma V1** : V0 + les 6 corrections ci-dessus.
+
+## Revue du 01/12/2026 — NOTIF-ORDRES-001 (SGT #389) — Étape 3
+**Demandé par** : Project-Agent
+**Réviseur** : Le-Doyen-KT
+**Contexte** : contre-vérification du cadrage V0 et de la revue Expert-KT (V1)
+**Verdict** : Validé sous réserve ⚠️ — les 6 corrections Expert-KT sont confirmées, plus 6 réserves
+
+**Les 3 temps**
+- Court terme : le lot 1 apporte une valeur immédiate et sans risque. Le lot 2 est le vrai sujet de risque.
+- Moyen terme : un exécuteur maison reste maintenable s'il est petit et remplaçable.
+- Long terme : Claude Code évolue vite (pilotage à distance, tâches planifiées dans le cloud). Le risque est de construire un orchestrateur qui deviendra inutile ; il doit donc rester mince.
+
+**Angles morts relevés**
+1. **Titres de tâches = données personnelles.** Les titres SGT contiennent des noms (enseignants, étudiants, clients). Telegram (pour un bot, pas de chiffrement de bout en bout) et CallMeBot (service tiers) voient le texte. Message par défaut : n° SGT + projet + statut + lien. Titre affiché seulement si le manager l'active, et jamais le rapport complet sur WhatsApp.
+2. **Doublon avec le push existant.** Le SGT notifie déjà par push web et PWA (`ordreRendu`, assignation). Telegram complète le push sans le remplacer : mêmes événements, même point d'entrée `NotificationPush`, une préférence par canal.
+3. **L'exécuteur invisible.** Si le PC est éteint (arrêts brutaux connus sur le poste), l'ordre attend sans que le manager le sache. Exiger un signal de vie : l'exécuteur se déclare toutes les 2 minutes au SGT, et `/ordre` répond « PC hors ligne, ordre en attente » quand le dernier signal date de plus de 5 minutes.
+4. **Quota partagé.** `claude -p` consomme le même abonnement que les sessions de travail. Plafond d'ordres par jour (5 au départ) et refus clair au-delà.
+5. **Déploiement progressif du lot 2.** Lot 2a : ordres d'analyse seulement (lecture, rapport, aucun fichier modifié). Lot 2b : modifications dans un worktree, après 2 semaines sans incident en 2a.
+6. **Dépendance CallMeBot.** Service gratuit sans garantie : canal facultatif, qui échoue sans bloquer (pas de nouvel essai au-delà de 3, aucune alerte en boucle).
+
+**Dette technique à éviter**
+- L'exécuteur doit rester sous environ 300 lignes, sans base locale : l'état vit dans le SGT (source unique).
+- Aucun secret dans les dépôts ni dans les arguments de ligne de commande (visibles dans la liste des processus).
+
+**Réalisme des délais** : lot 1 en 1 session, lot 2a en 1 session, lot 2b en 1 session après la période d'observation. Pas de date ferme tant que le bot et la clé ne sont pas fournis (#2073).
+
+**Décision : VALIDÉ SOUS RÉSERVE**, passage au plan V2 = V0 + 6 corrections Expert-KT + 6 réserves du Doyen + exigences G1 de sécurité.
+
+## Revue du 01/12/2026 — NOTIF-ORDRES-001 (SGT #389) — Security Gate G1
+**Demandé par** : Project-Agent
+**Réviseur** : Expert-Cybersécurité-KT (consultatif)
+**Contexte** : cadrage + code existant des Ordres IA, du hook et des rapports d'agents (lecture seule)
+**Verdict** : Favorable avec réserves ⚠️ — lot 1 favorable sous P0-2 ; lot 2 favorable seulement après P0-1, P0-3, P0-4, P0-5 (+ G2 sur l'exécuteur) ; lot 3 à revoir à son cadrage
+**Faille constatée sur l'existant (vérifiée)** : `routes/api.php:116` accepte `ability:mcp:write` pour `POST /ordres-ia` et `OrdreIaController.php:39` ne contrôle que `isManager()` : un assistant IA détenant le jeton MCP du manager peut émettre un ordre. Sans danger aujourd'hui, mais avec le lot 2 cela devient une exécution de code sur le PC.
+**Exigences P0** : P0-1 émission réservée à un humain (ou, à défaut, confirmation humaine Telegram obligatoire avant toute exécution — arbitrage du manager) + canal et jeton tracés ; P0-2 aucune fuite de la clé CallMeBot / du jeton Telegram dans laravel.log et failed_jobs (test) ; P0-3 exécuteur sous un compte Windows standard dédié, sans accès à ~/.ssh, /etc/sgt, .env de production ni identifiants de push, `--allowedTools` fermé, jamais de contournement des permissions ; P0-4 confirmation Telegram avec consigne complète + empreinte, nonce à usage unique, from.id = chat.id = manager, chat privé, non transféré ; P0-5 protection de `main` sur GitHub.
+**Exigences P1/P2** : ordre périmé après 24 h ; table de correspondance projet → chemin absolu ; /annuler relu entre étapes et arrêt de tout l'arbre de processus ; jetons en DPAPI ; jeton d'un compte agent ; TOTP plutôt que PIN ; messages en texte brut ; webhook Meta signé (lot 3) ; journal 90 jours ; relire `sauvegarderFichierMd` (champ projet dans un chemin, `RapportAgentApiController.php:92`).
+**Points solides** : prise atomique liée à la session, liste blanche, consigne non modifiable après émission, échappement Blade, hook qui n'injecte jamais la consigne.
+**À croiser** : volet données personnelles (envois vers Telegram/Meta) → expert-juridique-kt.
+**Corrections appliquées** : intégrées au plan V2 (`NOTIF_ORDRES_001_CADRAGE.md`, § 7). Décision GO / NO-GO : manager.
