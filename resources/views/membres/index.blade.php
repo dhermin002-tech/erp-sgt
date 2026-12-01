@@ -90,7 +90,7 @@ table.kt-table tbody tr.is-me { background:#FFFBEB !important; }
 
 .membre-avatar-wrap { position:relative; display:inline-flex; flex-shrink:0; }
 .membre-avatar {
-    width:42px;height:42px;border-radius:12px;
+    width:42px;height:42px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     font-family:'Archivo',var(--font-display),sans-serif;font-size:.85rem;font-weight:700;
     color:#fff;flex-shrink:0;

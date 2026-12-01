@@ -55,7 +55,7 @@
 
 @if(! $projetModele->technique && ($projetModele->objectif || $projetModele->date_debut || $projetModele->depot_git || $estManager))
 <details class="rp-section" open>
-    <summary style="cursor:pointer"><h2 style="display:inline"><i class="bi bi-card-text"></i> Fiche d'identité</h2></summary>
+    <summary><h2><i class="bi bi-card-text" aria-hidden="true"></i> Fiche d'identité</h2></summary>
     <dl class="pj-ligne" style="display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:.35rem 1rem;margin-top:.6rem">
         @if($projetModele->objectif)<dt>Objectif</dt><dd style="margin:0;white-space:pre-line">{{ $projetModele->objectif }}</dd>@endif
         <dt>Dates</dt><dd style="margin:0">Début {{ $projetModele->date_debut?->format('d/m/Y') ?? '—' }} · Cible {{ $projetModele->date_cible?->format('d/m/Y') ?? '—' }}@if($projetModele->date_livraison) · Livré le {{ $projetModele->date_livraison->format('d/m/Y') }}@endif</dd>

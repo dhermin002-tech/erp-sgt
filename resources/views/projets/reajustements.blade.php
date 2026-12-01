@@ -29,7 +29,7 @@
 
 @if($peutProposer)
 <details class="pj-carte" @if($errors->hasAny(['type', 'titre', 'motif'])) open @endif>
-    <summary style="cursor:pointer;font-weight:700"><i class="bi bi-plus-circle"></i> Proposer un réajustement</summary>
+    <summary class="pj-summary"><i class="bi bi-plus-circle" aria-hidden="true"></i> Proposer un réajustement</summary>
     <form method="POST" action="{{ route('projets.reajustements.store', $projetModele) }}" class="pj-form" style="margin-top:.8rem">
         @csrf
         <div><label for="type">Type *</label>

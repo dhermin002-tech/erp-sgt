@@ -81,7 +81,7 @@
     padding: .2rem .7rem .2rem .3rem; font-size: .8rem;
 }
 .agent-dot {
-    width: 22px; height: 22px; border-radius: 50%;
+    width: 24px; height: 24px; border-radius: 50%;
     background: #003366; color: #fff; font-size: .65rem; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
 }
@@ -253,7 +253,7 @@
                         @if($rapport->user)
                         <span class="agent-pill">
                             <span class="agent-dot" style="background:{{ $rapport->user->couleur_avatar }}">
-                                {{ strtoupper(mb_substr($rapport->user->prenom ?: ($rapport->user->nom ?: ($rapport->user->agent_code ?? 'A')), 0, 1)) }}
+                                {{ $rapport->user->initiales }}
                             </span>
                             <span>{{ $rapport->user->nom_complet ?: $rapport->user->agent_code }}</span>
                         </span>

@@ -54,3 +54,12 @@
 @media print { .pj-onglets, .pj-actions, .pj-barre-collante { display:none !important; } }
 </style>
 @endpush
+@push('styles')
+<style>
+/* DESIGN-3011 D3 : blocs dépliables des pages Projets alignés sur les titres du système */
+.pj-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.45rem;font-family:var(--font-display,'Archivo',system-ui,sans-serif);font-size:.95rem;font-weight:700;color:#003366}
+.pj-summary::-webkit-details-marker{display:none}
+.pj-summary::after{content:'\F282';font-family:'bootstrap-icons';font-size:.75rem;margin-left:auto;color:#94A3B8;transition:transform .15s}
+details[open] > .pj-summary::after{transform:rotate(180deg)}
+</style>
+@endpush

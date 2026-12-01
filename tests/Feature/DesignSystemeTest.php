@@ -54,6 +54,23 @@ class DesignSystemeTest extends TestCase
         $this->assertSame('#0E7490', $agent->couleur_avatar);
     }
 
+    public function test_meme_couleur_d_avatar_dans_les_pages_taches_et_rapport(): void
+    {
+        $manager = User::factory()->manager()->create();
+        $collegue = User::factory()->create(['prenom' => 'Audrey', 'nom' => 'Sango']);
+        $tache = Tache::factory()->create(['createur_id' => $manager->id, 'statut' => 'en_cours']);
+        $tache->responsables()->attach($collegue);
+
+        $couleur = $collegue->couleur_avatar;
+        $autres = array_diff(User::PALETTE_AVATAR, [$couleur]);
+        foreach (['/taches', '/rapports', "/taches/{$tache->id}"] as $page) {
+            $html = $this->actingAs($manager)->get($page)->assertOk()->getContent();
+            $this->assertStringContainsString($couleur, $html, "Couleur de {$collegue->nom_complet} absente de {$page}");
+        }
+        $this->assertSame('AS', $collegue->initiales);
+        $this->assertNotEmpty($autres);
+    }
+
     public function test_notification_de_creation_sans_emoji(): void
     {
         $agent = User::factory()->create(['type_compte' => 'agent_ia', 'agent_code' => 'dev-agent', 'nom' => 'DevAgent', 'prenom' => '']);

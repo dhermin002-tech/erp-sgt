@@ -652,7 +652,7 @@ $rangPrioColor = ['urgente'=>'#B0202E','haute'=>'#C97A0A','normale'=>'#2563EB','
 // Couleurs de la charte KayTechnologie
 const KT = {
     navy:    '#173A7A',
-    orange:  '#F47A1F',
+    orange:  '#CC5500',
     maroon:  '#8C1622',
     slate:   '#64748B',
     done:    '#15885A',

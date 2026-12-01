@@ -102,7 +102,7 @@
     padding: .2rem .7rem .2rem .3rem; font-size: .8rem;
 }
 .agent-dot {
-    width: 22px; height: 22px; border-radius: 50%;
+    width: 24px; height: 24px; border-radius: 50%;
     background: #003366; color: #fff; font-size: .65rem; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
 }
@@ -227,7 +227,7 @@
                         @if($session->user)
                         <span class="agent-pill">
                             <span class="agent-dot" style="background:{{ $session->user->couleur_avatar }}">
-                                {{ strtoupper(mb_substr($session->user->prenom ?: ($session->user->nom ?: ($session->user->agent_code ?? 'A')), 0, 1)) }}
+                                {{ $session->user->initiales }}
                             </span>
                             <span>{{ $session->user->nom_complet ?: $session->user->agent_code }}</span>
                         </span>
@@ -254,7 +254,7 @@
                     </td>
                     <td data-label="Statut">
                         <span class="badge-session-statut badge-session-statut--{{ $session->statut }}">
-                            @if($session->statut === 'en_cours') <i class="bi bi-circle-fill" style="color:#15885A" aria-hidden="true"></i>
+                            @if($session->statut === 'en_cours') <i class="bi bi-circle-fill" style="color:currentColor;font-size:.5rem" aria-hidden="true"></i>
                             @elseif($session->statut === 'terminee') <i class="bi bi-check-circle-fill" style="color:#15885A" aria-hidden="true"></i>
                             @else <i class="bi bi-exclamation-triangle-fill" style="color:#B45309" aria-hidden="true"></i>
                             @endif

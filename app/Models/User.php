@@ -92,6 +92,18 @@ class User extends Authenticatable
         return self::PALETTE_AVATAR[((int) $this->id) % count(self::PALETTE_AVATAR)];
     }
 
+    /** Initiales d'avatar sur deux lettres (« HD »), identiques sur toutes les pages. */
+    public function getInitialesAttribute(): string
+    {
+        $prenom = trim((string) $this->prenom);
+        $nom = trim((string) $this->nom);
+        $initiales = $prenom !== '' && $nom !== ''
+            ? mb_substr($prenom, 0, 1) . mb_substr($nom, 0, 1)
+            : mb_substr($prenom . $nom ?: (string) $this->agent_code ?: '?', 0, 2);
+
+        return mb_strtoupper($initiales);
+    }
+
     public function getBadgeAvatarHtmlAttribute(): string
     {
         if ($this->isAgentIa()) {

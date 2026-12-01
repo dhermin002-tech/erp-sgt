@@ -91,14 +91,14 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
         texte="Les sites d'intervention permettent de rattacher les tâches à un lieu."
         :action="route('sites.create')" action-libelle="Nouveau site" /></div>
     @else
-    <div style="overflow-x:auto">
-        <table class="kt-table">
+    <div class="sgt-table-enveloppe sgt-defile-x">
+        <table class="kt-table sgt-table-cartes">
             <thead>
                 <tr>
                     <th>Site</th>
                     <th class="hide-mobile">Ville</th>
                     <th>Tâches actives</th>
-                    <th class="hide-mobile">Statut</th>
+                    <th>Statut</th>
                     <th><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
@@ -109,7 +109,7 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                     $pillClass = $n === 0 ? 'zero' : ($n >= 5 ? 'many' : 'few');
                 @endphp
                 <tr>
-                    <td>
+                    <td class="sgt-td-titre">
                         <div style="display:flex;align-items:center;gap:.75rem">
                             <div class="site-icon"><i class="bi bi-building"></i></div>
                             <div>
@@ -120,20 +120,20 @@ table.kt-table tbody tr:last-child td { border-bottom:none; }
                             </div>
                         </div>
                     </td>
-                    <td class="hide-mobile" style="color:var(--slate-500)">{{ $site->ville ?? '—' }}</td>
-                    <td>
+                    <td data-label="Ville" style="color:var(--slate-500)">{{ $site->ville ?? '—' }}</td>
+                    <td data-label="Tâches actives">
                         <span class="taches-pill {{ $pillClass }}">
                             <i class="bi bi-list-task"></i> {{ $n }}
                         </span>
                     </td>
-                    <td class="hide-mobile">
+                    <td data-label="Statut">
                         @if($site->actif)
                         <span class="statut-badge actif"><i class="bi bi-check-circle-fill"></i> Actif</span>
                         @else
                         <span class="statut-badge inactif"><i class="bi bi-slash-circle"></i> Inactif</span>
                         @endif
                     </td>
-                    <td>
+                    <td data-label="Actions">
                         <div style="display:flex;align-items:center;gap:.25rem">
                             <a href="{{ route('sites.edit', $site) }}" class="action-link" aria-label="Modifier {{ $site->nom }}" title="Modifier">
                                 <i class="bi bi-pencil"></i>

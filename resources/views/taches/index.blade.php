@@ -407,18 +407,13 @@ if ($isManager) {
     </div>
     @else
     @php
-    $collabColors = ['#003366','#CC5500','#8B0000','#1D4ED8','#16A34A','#003366','#B45309','#0E7490'];
     $parCollaborateur = $tachesEquipe->groupBy(fn($t) => optional($t->responsables->first())->id ?? 0);
-    $collabColorMap = []; $colorIdx = 0;
-    foreach ($parCollaborateur->keys() as $uid) {
-        $collabColorMap[$uid] = $collabColors[$colorIdx % count($collabColors)]; $colorIdx++;
-    }
     @endphp
 
     @foreach($parCollaborateur as $userId => $groupTaches)
     @php
         $responsablePrincipal = $groupTaches->first()->responsables->first();
-        $collabColor     = $collabColorMap[$userId] ?? '#64748B';
+        $collabColor     = $responsablePrincipal?->couleur_avatar ?? '#64748B';
         $collabInitiales = $responsablePrincipal
             ? strtoupper(mb_substr($responsablePrincipal->prenom,0,1).mb_substr($responsablePrincipal->nom,0,1))
             : '?';

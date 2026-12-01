@@ -60,7 +60,7 @@
             <span class="rp-pct">{{ $s['avancement'] }} %</span>
         </div>
         @if($p->client)<div class="rp-meta" style="margin-top:-.3rem">{{ $p->client }}</div>@endif
-        <div class="rp-barre {{ $s['avancement'] >= 100 ? 'ok' : '' }}" role="progressbar" aria-valuenow="{{ $s['avancement'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement {{ $p->libelle }}">
+        <div class="rp-barre {{ ($s['avancement'] >= 100 || $c['sante'] === 'ok') ? 'ok' : '' }}" role="progressbar" aria-valuenow="{{ $s['avancement'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement {{ $p->libelle }}">
             <span style="width:{{ $s['avancement'] }}%"></span>
         </div>
         <div class="rp-chiffres">

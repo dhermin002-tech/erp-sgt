@@ -273,7 +273,7 @@ $railColor = $railVar[$tache->priorite] ?? 'var(--slate-300)';
         <span class="meta-pill" style="gap:.35rem">
             <i class="bi bi-people"></i>
             @foreach($tache->responsables->take(3) as $r)
-            <span class="kt-avatar-xs" title="{{ $r->nom_complet }}" style="background:var(--kt-navy)">{{ strtoupper(substr($r->prenom,0,1).substr($r->nom,0,1)) }}</span>
+            <span class="kt-avatar-xs" title="{{ $r->nom_complet }}" style="background:{{ $r->couleur_avatar }}">{{ mb_strtoupper(mb_substr($r->prenom ?? '',0,1).mb_substr($r->nom ?? '',0,1)) }}</span>
             @endforeach
             @if($tache->responsables->count() > 3)
             <span style="font-size:.75rem;color:var(--slate-500)">+{{ $tache->responsables->count()-3 }}</span>

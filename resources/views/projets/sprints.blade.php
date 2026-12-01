@@ -12,7 +12,7 @@
 
 @if($estManager && ! $projetModele->technique && $projetModele->statut !== 'clos')
 <details class="pj-carte" @if($sprints->isEmpty() || $errors->hasAny(['titre', 'date_fin_prevue'])) open @endif>
-    <summary style="cursor:pointer;font-weight:700"><i class="bi bi-plus-circle"></i> Nouveau sprint</summary>
+    <summary class="pj-summary"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nouveau sprint</summary>
     <form method="POST" action="{{ route('projets.sprints.store', $projetModele) }}" class="pj-form" style="margin-top:.8rem">
         @csrf
         <div class="plein"><label for="titre">Titre du sprint *</label>
@@ -29,7 +29,8 @@
 @endif
 
 @if($sprints->isEmpty())
-    <p class="rp-vide"><i class="bi bi-signpost-split"></i> Aucun sprint n'est encore planifié. Le plan de conception du project-agent apparaîtra ici.</p>
+    <x-etat-vide titre="Aucun sprint planifié" icone="bi-signpost-split"
+        texte="Le plan de conception proposé par le project-agent apparaîtra ici, prêt à être accepté ou écarté." />
 @endif
 
 @foreach($groupes as $origine => $titreGroupe)
@@ -61,8 +62,14 @@
             </div>
             @if($s->objectif)<p style="margin:.4rem 0;white-space:pre-line">{{ $s->objectif }}</p>@endif
             <div class="pj-ligne">
-                <span>Prévu {{ $s->date_debut_prevue?->format('d/m') ?? '—' }} → {{ $s->date_fin_prevue?->format('d/m/Y') ?? '—' }}</span>
-                <span>Réel {{ $s->date_debut_reelle?->format('d/m') ?? '—' }} → {{ $s->date_fin_reelle?->format('d/m/Y') ?? '—' }}</span>
+                @if($s->date_debut_prevue || $s->date_fin_prevue)
+                <span>Prévu {{ $s->date_debut_prevue?->format('d/m') ?? '…' }} → {{ $s->date_fin_prevue?->format('d/m/Y') ?? '…' }}</span>
+                @else
+                <span class="rp-meta">Dates à planifier</span>
+                @endif
+                @if($s->date_debut_reelle)
+                <span>Réel {{ $s->date_debut_reelle->format('d/m') }} → {{ $s->date_fin_reelle?->format('d/m/Y') ?? 'en cours' }}</span>
+                @endif
                 @if($ecart !== null && $ecart != 0)<span class="{{ $ecart > 0 ? 'pj-hausse' : 'pj-baisse' }}">{{ $ecart > 0 ? '+' : '' }}{{ $ecart }} j</span>@endif
             </div>
             <div class="rp-barre fin {{ $pct >= 100 ? 'ok' : '' }}" style="margin:.5rem 0 .3rem"><span style="width:{{ $pct }}%"></span></div>

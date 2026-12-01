@@ -20,7 +20,8 @@ class MarkdownTest extends TestCase
     {
         $html = Markdown::html("<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[clic](javascript:alert(1)) [b](JaVaScRiPt:alert(1)) [c](data:text/html,x)");
         $this->assertStringNotContainsString('<script', $html);
-        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertDoesNotMatchRegularExpression('/<img\b[^>]*onerror/i', $html);
         $this->assertStringNotContainsStringIgnoringCase('javascript:', $html);
         $this->assertStringNotContainsString('data:text/html', $html);
     }
@@ -31,6 +32,13 @@ class MarkdownTest extends TestCase
         $this->assertStringNotContainsString('pistage.example', $html);
         $this->assertStringContainsString('[image externe retirée : pixel]', $html);
         $this->assertStringContainsString('src="/images/logo-kaytech-480.png"', $html);
+    }
+
+    public function test_le_texte_entre_chevrons_est_conserve(): void
+    {
+        $html = Markdown::html('Dossier www/<projet>/ et type Collection<Tache>');
+        $this->assertStringContainsString('www/&lt;projet&gt;/', $html);
+        $this->assertStringContainsString('Collection&lt;Tache&gt;', $html);
     }
 
     public function test_un_texte_vide_donne_une_chaine_vide(): void

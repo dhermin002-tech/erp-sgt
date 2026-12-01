@@ -15,7 +15,7 @@ class Markdown
         }
 
         $html = Str::markdown($texte, [
-            'html_input'         => 'strip',
+            'html_input'         => 'escape', // le HTML saisi est affiché comme texte (rien n'est perdu, rien ne s'exécute)
             'allow_unsafe_links' => false,
             'max_nesting_level'  => 20,
         ]);

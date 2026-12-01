@@ -17,6 +17,9 @@
   --sgt-bord: #E2E8F0;
   --sgt-rayon: 12px;
   --kt-purple: #0E7490;
+  /* D5 : un seul orange d'action (charte KayTech #CC5500) et un seul dégradé */
+  --kt-orange: #CC5500;
+  --sgt-action: linear-gradient(135deg, #E0600F, #CC5500);
 }
 
 /* ── Accessibilité : focus clavier visible partout ─────────────────────────── */
@@ -239,3 +242,10 @@ input:focus-visible, textarea:focus-visible, summary:focus-visible {
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Onglets qui défilent : signal de bord sur mobile */
 @media (max-width:640px){.profil-tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+
+/* D5 — une seule couleur d'action principale sur tout le système */
+.btn-primary, .btn-kt-primary, button[type="submit"].btn-primary, .pj-btn.principal {
+  background: var(--sgt-action) !important; border-color: #CC5500 !important; color: #fff !important;
+  box-shadow: 0 2px 8px rgba(204,85,0,.25) !important;
+}
+.pj-btn.principal:hover { filter: brightness(1.06); }

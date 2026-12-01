@@ -48,7 +48,7 @@
             </label>
         @endforeach
     </div>
-    {{ $taches->links('pagination::bootstrap-4') }}
+    {{ $taches->links() }}
 
     <div class="pj-barre-collante">
         <strong id="compte-selection">0 tâche sélectionnée</strong>

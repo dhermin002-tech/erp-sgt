@@ -192,7 +192,6 @@ table.rapport-table tbody tr:hover { background:#EFF6FF; }
 </form>
 
 @php
-$kpiColors = ['#003366','#CC5500','#003366','#059669','#DC2626','#D97706','#0891B2','#BE185D'];
 [$kpiHumains, $kpiAgents] = $kpiResponsables->partition(fn($k) => ($k['user']->type_compte ?? 'humain') !== 'agent_ia');
 @endphp
 
@@ -224,9 +223,9 @@ $kpiColors = ['#003366','#CC5500','#003366','#059669','#DC2626','#D97706','#0891
     </div>
     <div class="kpi-grid">
         @foreach($kpiHumains->values() as $i => $kpi)
-        @php $color = $kpiColors[$i % count($kpiColors)]; @endphp
+        @php $color = $kpi['user']->couleur_avatar; @endphp
         <div class="kpi-card" style="--kpi-color:{{ $color }}">
-            <div class="kpi-avatar">{{ strtoupper(mb_substr($kpi['user']->prenom,0,1).mb_substr($kpi['user']->nom,0,1)) }}</div>
+            <div class="kpi-avatar" style="background:{{ $color }}">{{ strtoupper(mb_substr($kpi['user']->prenom,0,1).mb_substr($kpi['user']->nom,0,1)) }}</div>
             <div class="kpi-name">{{ $kpi['user']->nom_complet }}</div>
             <div class="kpi-role">{{ $kpi['user']->libelleRole() }}</div>
             <div class="kpi-stats">
