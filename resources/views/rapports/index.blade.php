@@ -225,7 +225,7 @@ table.rapport-table tbody tr:hover { background:#EFF6FF; }
         @foreach($kpiHumains->values() as $i => $kpi)
         @php $color = $kpi['user']->couleur_avatar; @endphp
         <div class="kpi-card" style="--kpi-color:{{ $color }}">
-            <div class="kpi-avatar" style="background:{{ $color }}">{{ strtoupper(mb_substr($kpi['user']->prenom,0,1).mb_substr($kpi['user']->nom,0,1)) }}</div>
+            <div class="kpi-avatar" style="background:{{ $color }}">{{ $kpi['user']->initiales }}</div>
             <div class="kpi-name">{{ $kpi['user']->nom_complet }}</div>
             <div class="kpi-role">{{ $kpi['user']->libelleRole() }}</div>
             <div class="kpi-stats">

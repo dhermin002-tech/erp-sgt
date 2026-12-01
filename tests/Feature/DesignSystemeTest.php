@@ -68,6 +68,8 @@ class DesignSystemeTest extends TestCase
             $this->assertStringContainsString($couleur, $html, "Couleur de {$collegue->nom_complet} absente de {$page}");
         }
         $this->assertSame('AS', $collegue->initiales);
+        $agent = User::factory()->create(['type_compte' => 'agent_ia', 'agent_code' => 'dev-agent', 'prenom' => '', 'nom' => 'DevAgent KT']);
+        $this->assertSame('D', $agent->initiales);
         $this->assertNotEmpty($autres);
     }
 

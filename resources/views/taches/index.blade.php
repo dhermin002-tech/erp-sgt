@@ -8,7 +8,7 @@ $railVar = [
     'normale' => 'var(--st-progress)',
     'basse'   => 'var(--st-todo)',
 ];
-$initiales = fn($r) => strtoupper(mb_substr($r->prenom, 0, 1) . mb_substr($r->nom, 0, 1));
+$initiales = fn($r) => $r->initiales;
 @endphp
 
 @push('styles')
@@ -414,9 +414,7 @@ if ($isManager) {
     @php
         $responsablePrincipal = $groupTaches->first()->responsables->first();
         $collabColor     = $responsablePrincipal?->couleur_avatar ?? '#64748B';
-        $collabInitiales = $responsablePrincipal
-            ? strtoupper(mb_substr($responsablePrincipal->prenom,0,1).mb_substr($responsablePrincipal->nom,0,1))
-            : '?';
+        $collabInitiales = $responsablePrincipal?->initiales ?? '?';
         $collabNomComplet = $responsablePrincipal?->nom_complet ?? 'Non assigné';
     @endphp
     <div class="collab-group">

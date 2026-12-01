@@ -97,9 +97,12 @@ class User extends Authenticatable
     {
         $prenom = trim((string) $this->prenom);
         $nom = trim((string) $this->nom);
-        $initiales = $prenom !== '' && $nom !== ''
-            ? mb_substr($prenom, 0, 1) . mb_substr($nom, 0, 1)
-            : mb_substr($prenom . $nom ?: (string) $this->agent_code ?: '?', 0, 2);
+        if ($prenom !== '' && $nom !== '') {
+            $initiales = mb_substr($prenom, 0, 1) . mb_substr($nom, 0, 1);
+        } else {
+            // Agent IA (prénom vide) ou nom seul : une lettre, comme sur les cartes de tâches
+            $initiales = mb_substr($prenom . $nom ?: (string) $this->agent_code ?: '?', 0, 1);
+        }
 
         return mb_strtoupper($initiales);
     }
