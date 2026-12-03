@@ -1,0 +1,179 @@
+<?php
+
+namespace Tests\Feature\Taches;
+
+use App\Http\Middleware\ConfirmationProvisoire;
+use App\Models\Tache;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class ConfirmationProvisoireTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $manager;
+    private Tache $tache;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['sanctum.stateful' => ['localhost']]);
+        $this->manager = User::factory()->manager()->create();
+        $this->tache = Tache::factory()->create([
+            'projet_id' => $this->projetDeTest($this->manager)->id,
+            'description' => '[PROVISOIRE-CAS-B] Tâche de recette',
+            'statut' => 'en_cours',
+        ]);
+    }
+
+    public static function actionsSensibles(): array
+    {
+        return [
+            'statut' => ['PATCH', '/statut'],
+            'archiver' => ['PATCH', '/archiver'],
+            'supprimer' => ['DELETE', ''],
+            'lever' => ['PATCH', '/provisoire/lever'],
+            'modifier' => ['PATCH', ''],
+            'creer' => ['POST', null],
+        ];
+    }
+
+    #[DataProvider('actionsSensibles')]
+    public function test_web_actions_sensibles_sans_confirmation_redirigent(string $method, ?string $suffix): void
+    {
+        $path = $suffix === null ? '/taches' : '/taches/'.$this->tache->id.$suffix;
+        $this->actingAs($this->manager)->call($method, $path, $this->donnees($method, $suffix))
+            ->assertRedirect(route('password.confirm'))
+            ->assertSessionHas('url.intended', $suffix === null ? route('taches.index') : route('taches.show', $this->tache));
+        $this->assertTacheInchangee();
+    }
+
+    #[DataProvider('actionsSensibles')]
+    public function test_pwa_actions_sensibles_sans_confirmation_renvoient_423(string $method, ?string $suffix): void
+    {
+        $path = $suffix === null ? '/api/v1/taches' : '/api/v1/taches/'.$this->tache->id.$suffix;
+        $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')->json($method, $path, $this->donnees($method, $suffix))
+            ->assertStatus(423)
+            ->assertJsonPath('message', ConfirmationProvisoire::MESSAGE)
+            ->assertJsonPath('confirmer', route('password.confirm'));
+        $this->assertTacheInchangee();
+    }
+
+    public function test_pwa_synchronisation_refusee_avant_ecriture_de_l_operation(): void
+    {
+        $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')->postJson('/api/v1/taches/'.$this->tache->id.'/synchroniser', [
+            'type' => 'statut', 'avant' => 'en_cours', 'statut' => 'termine', 'operation' => 'recette-r7',
+        ])->assertStatus(423);
+        $this->assertDatabaseCount('actions_mobiles_synchronisees', 0);
+        $this->assertTacheInchangee();
+    }
+
+    public function test_confirmation_expire_apres_dix_minutes(): void
+    {
+        $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time() - 600])
+            ->patch(route('taches.statut', $this->tache), ['statut' => 'termine'])
+            ->assertRedirect(route('password.confirm'));
+        $this->assertTacheInchangee();
+    }
+
+    public function test_page_et_confirmation_du_bon_mot_de_passe(): void
+    {
+        $fiche = route('taches.show', $this->tache);
+        $this->actingAs($this->manager)->get(route('password.confirm'))->assertOk()
+            ->assertSee('Confirmer votre mot de passe')->assertSee('10 minutes');
+        $this->withSession(['url.intended' => $fiche])
+            ->post(route('password.confirm.store'), ['password' => 'password'])
+            ->assertRedirect($fiche)->assertSessionHas('auth.password_confirmed_at');
+    }
+
+    public function test_confirmation_refuse_un_mauvais_mot_de_passe_et_limite_les_essais(): void
+    {
+        $this->actingAs($this->manager)->from(route('password.confirm'));
+        for ($essai = 0; $essai < 6; $essai++) {
+            $this->post(route('password.confirm.store'), ['password' => 'mot-de-passe-invalide'])
+                ->assertSessionHasErrors(['password' => 'Mot de passe incorrect.'])
+                ->assertSessionMissing('auth.password_confirmed_at');
+        }
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429);
+    }
+
+    public static function actionsConfirmees(): array
+    {
+        return [
+            'clôture' => ['PATCH', '/statut', ['statut' => 'termine'], ['statut' => 'termine']],
+            'archivage' => ['PATCH', '/archiver', [], null],
+            'suppression' => ['DELETE', '', [], null],
+            'levée' => ['PATCH', '/provisoire/lever', [], ['est_provisoire' => false]],
+        ];
+    }
+
+    #[DataProvider('actionsConfirmees')]
+    public function test_web_avec_confirmation_recente_passe(string $method, string $suffix, array $donnees, ?array $attendu): void
+    {
+        $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time()])
+            ->call($method, '/taches/'.$this->tache->id.$suffix, $donnees)
+            ->assertSessionHasNoErrors();
+        $tache = Tache::withTrashed()->findOrFail($this->tache->id);
+        match ($suffix) {
+            '/archiver' => $this->assertNotNull($tache->archived_at),
+            '' => $this->assertSoftDeleted($tache),
+            default => $this->assertDatabaseHas('taches', ['id' => $tache->id] + $attendu),
+        };
+    }
+
+    public function test_tache_non_provisoire_inchangee(): void
+    {
+        $ordinaire = Tache::factory()->create(['projet_id' => $this->tache->projet_id, 'statut' => 'en_cours']);
+        $reponse = $this->actingAs($this->manager)->patch(route('taches.statut', $ordinaire), ['statut' => 'termine']);
+        $this->assertNotSame(route('password.confirm'), $reponse->headers->get('Location'));
+        $this->assertSame('termine', $ordinaire->fresh()->statut);
+    }
+
+    public function test_pwa_session_avec_confirmation_passe(): void
+    {
+        $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->patchJson('/api/v1/taches/'.$this->tache->id.'/statut', ['statut' => 'termine'])->assertOk();
+        $this->assertSame('termine', $this->tache->fresh()->statut);
+    }
+
+    public function test_apk_jeton_mobile_non_concerne(): void
+    {
+        $this->actingAsJeton($this->manager, ['mobile']);
+        $this->patchJson('/api/v1/taches/'.$this->tache->id.'/statut', ['statut' => 'termine'])->assertOk();
+        $this->assertSame('termine', $this->tache->fresh()->statut);
+    }
+
+    public function test_limite_confirmation_independante_des_autres_limites(): void
+    {
+        $this->actingAs($this->manager)->from(route('password.confirm'));
+        for ($essai = 0; $essai < 6; $essai++) {
+            $this->post(route('password.confirm.store'), ['password' => 'mot-de-passe-invalide'])->assertSessionHasErrors('password');
+        }
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429);
+
+        $this->from(route('profil.index'))->patch(route('profil.updatePassword'), [
+            'current_password' => 'mot-de-passe-invalide', 'password' => 'Nouveau-mdp-2026!', 'password_confirmation' => 'Nouveau-mdp-2026!',
+        ])->assertStatus(302);
+    }
+
+    private function donnees(string $method, ?string $suffix): array
+    {
+        return match (true) {
+            $suffix === null => ['statut' => 'termine', 'provisoire' => true],
+            $method === 'DELETE', $suffix === '/archiver', $suffix === '/provisoire/lever' => [],
+            default => ['statut' => 'termine'],
+        };
+    }
+
+    private function assertTacheInchangee(): void
+    {
+        $this->assertDatabaseCount('taches', 1);
+        $this->assertDatabaseHas('taches', [
+            'id' => $this->tache->id, 'statut' => 'en_cours', 'est_provisoire' => true,
+            'deleted_at' => null, 'archived_at' => null,
+        ]);
+    }
+}

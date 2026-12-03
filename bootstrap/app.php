@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
             'role'              => \App\Http\Middleware\RoleMiddleware::class,
             'not-agent-account' => \App\Http\Middleware\EnsureNotAgentAccount::class,
+            'confirmation-provisoire' => \App\Http\Middleware\ConfirmationProvisoire::class, // SEC-R10-001 R7
             'jeton-mobile-strict' => \App\Http\Middleware\JetonMobileStrict::class, // SEC-R10-001 R2
         ]);
         $middleware->web(append: [

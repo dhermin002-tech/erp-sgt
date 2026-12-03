@@ -192,7 +192,7 @@ class ClotureProvisoireTest extends TestCase
 
     public function test_manager_humain_cloture_depuis_le_web(): void
     {
-        $this->actingAs($this->manager)->patchJson(route('taches.statut', $this->provisoire), ['statut' => 'termine'])
+        $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time()])->patchJson(route('taches.statut', $this->provisoire), ['statut' => 'termine'])
             ->assertOk()->assertJsonPath('statut', 'termine');
 
         $this->assertSame('termine', $this->provisoire->fresh()->statut);
@@ -201,7 +201,7 @@ class ClotureProvisoireTest extends TestCase
     public function test_manager_humain_cloture_par_le_formulaire_web(): void
     {
         $tache = $this->provisoire;
-        $this->actingAs($this->manager)->put(route('taches.update', $tache), [
+        $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time()])->put(route('taches.update', $tache), [
             'titre' => $tache->titre, 'projet_id' => $tache->projet_id, 'description' => $tache->description,
             'responsables' => [$this->technicien->id], 'statut' => 'termine', 'progression' => 100, 'priorite' => 'normale',
         ])->assertRedirect(route('taches.show', $tache));
@@ -224,7 +224,7 @@ class ClotureProvisoireTest extends TestCase
 
     public function test_levee_du_marquage_par_le_manager_sur_le_web_puis_circuit_normal(): void
     {
-        $this->actingAs($this->manager)->patch(route('taches.provisoire.lever', $this->provisoire), ['motif' => 'Rapport T400 Validable'])
+        $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time()])->patch(route('taches.provisoire.lever', $this->provisoire), ['motif' => 'Rapport T400 Validable'])
             ->assertRedirect(route('taches.show', $this->provisoire));
 
         $tache = $this->provisoire->fresh();
@@ -388,7 +388,7 @@ class ClotureProvisoireTest extends TestCase
         $this->enSession($this->technicien)->post(route('taches.store'), $donnees)->assertSessionHas('error');
         $this->assertSame($avant, Tache::count());
 
-        $this->enSession($this->manager)->post(route('taches.store'), $donnees)->assertRedirect();
+        $this->enSession($this->manager)->withSession(['auth.password_confirmed_at' => time()])->post(route('taches.store'), $donnees)->assertRedirect();
         $creee = Tache::latest('id')->first();
         $this->assertSame('termine', $creee->statut);
         $this->assertTrue($creee->est_provisoire);
@@ -406,8 +406,9 @@ class ClotureProvisoireTest extends TestCase
 
     public function test_session_pwa_du_manager_est_un_canal_humain(): void
     {
+        config(['sanctum.stateful' => ['localhost']]);
         // PWA : session web sur l'API → jeton transitoire Sanctum.
-        $this->enSession($this->manager)->patchJson("/api/v1/taches/{$this->provisoire->id}/statut", ['statut' => 'termine'])->assertOk();
+        $this->enSession($this->manager)->withHeader('Origin', 'http://localhost')->withSession(['auth.password_confirmed_at' => time()])->patchJson("/api/v1/taches/{$this->provisoire->id}/statut", ['statut' => 'termine'])->assertOk();
         $this->assertSame('termine', $this->provisoire->fresh()->statut);
 
         $this->enSession($this->manager)->getJson('/api/v1/gestion/membres')->assertOk();
@@ -421,7 +422,7 @@ class ClotureProvisoireTest extends TestCase
         \App\Models\Commentaire::creating(fn () => throw new \RuntimeException('panne simulée'));
 
         try {
-            $this->actingAs($this->manager)->withoutExceptionHandling()->patch(route('taches.provisoire.lever', $this->provisoire));
+            $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time()])->withoutExceptionHandling()->patch(route('taches.provisoire.lever', $this->provisoire));
             $this->fail('La panne aurait dû remonter.');
         } catch (\RuntimeException) {
         }

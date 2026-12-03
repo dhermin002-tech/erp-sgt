@@ -51,12 +51,18 @@ Route::middleware(['auth', 'not-agent-account'])->group(function () {
     Route::get('/dashboard/data', [DashboardController::class, 'data'])->name('dashboard.data');
 
     // ── Tâches ────────────────────────────────────────────────────────────────
+    Route::get('/confirmer-mot-de-passe', [\App\Http\Controllers\Auth\ConfirmationMotDePasseController::class, 'show'])->name('password.confirm');
+    Route::post('/confirmer-mot-de-passe', [\App\Http\Controllers\Auth\ConfirmationMotDePasseController::class, 'store'])
+        ->middleware(['throttle:6,1,confirmation-mdp', 'throttle:20,60,confirmation-mdp-heure'])
+        ->name('password.confirm.store');
+
     Route::get('/taches/archives', [TacheController::class, 'archives'])->name('taches.archives');
-    Route::resource('taches', TacheController::class)->parameters(['taches' => 'tache']);
+    Route::resource('taches', TacheController::class)->parameters(['taches' => 'tache'])
+        ->middlewareFor(['store', 'update', 'destroy'], 'confirmation-provisoire');
     Route::patch('/taches/{tache}/restaurer', [TacheController::class, 'restaurer'])->name('taches.restaurer');
-    Route::patch('/taches/{tache}/archiver', [TacheController::class, 'archiver'])->name('taches.archiver');
-    Route::patch('/taches/{tache}/statut', [TacheController::class, 'patchStatut'])->name('taches.statut');
-    Route::patch('/taches/{tache}/provisoire/lever', [TacheController::class, 'leverProvisoire'])->name('taches.provisoire.lever'); // SEC-R10-001
+    Route::patch('/taches/{tache}/archiver', [TacheController::class, 'archiver'])->name('taches.archiver')->middleware('confirmation-provisoire');
+    Route::patch('/taches/{tache}/statut', [TacheController::class, 'patchStatut'])->name('taches.statut')->middleware('confirmation-provisoire');
+    Route::patch('/taches/{tache}/provisoire/lever', [TacheController::class, 'leverProvisoire'])->name('taches.provisoire.lever')->middleware('confirmation-provisoire'); // SEC-R10-001
 
     Route::middleware('role:manager')->group(function () {
         Route::get('/ordres-ia', [OrdresIaWebController::class, 'index'])->name('ordres-ia.index');

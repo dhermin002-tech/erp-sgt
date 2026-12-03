@@ -46,7 +46,7 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
     Route::get('/taches/archives', [ArchivesApiController::class, 'index'])
         ->middleware('ability:mobile,mcp:read,mcp:write,taches:read');
     Route::middleware('ability:mobile,mcp:write,taches:update')->group(function () {
-        Route::patch('/taches/{tache}/archiver', [ArchivesApiController::class, 'archiver']);
+        Route::patch('/taches/{tache}/archiver', [ArchivesApiController::class, 'archiver'])->name('api.taches.archiver')->middleware('confirmation-provisoire');
         Route::patch('/taches/{tache}/restaurer', [ArchivesApiController::class, 'restaurer']);
     });
 
@@ -77,11 +77,11 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
 
     // Tâches
     Route::get   ('/taches',                     [TacheApiController::class, 'index'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
-    Route::post  ('/taches',                     [TacheApiController::class, 'store'])->middleware('ability:mcp:write,mobile,taches:create');
+    Route::post  ('/taches',                     [TacheApiController::class, 'store'])->middleware('ability:mcp:write,mobile,taches:create')->middleware('confirmation-provisoire');
     Route::get   ('/taches/{tache}',             [TacheApiController::class, 'show'])->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
-    Route::patch ('/taches/{tache}',              [TacheApiController::class, 'update'])->middleware('ability:mcp:write,mobile,taches:update');
-    Route::patch ('/taches/{tache}/statut',      [TacheApiController::class, 'changerStatut'])->middleware('ability:mcp:write,mobile,taches:update');
-    Route::delete('/taches/{tache}',             [TacheApiController::class, 'destroy'])->middleware('ability:mcp:write,mobile,taches:delete');
+    Route::patch ('/taches/{tache}',              [TacheApiController::class, 'update'])->middleware('ability:mcp:write,mobile,taches:update')->middleware('confirmation-provisoire');
+    Route::patch ('/taches/{tache}/statut',      [TacheApiController::class, 'changerStatut'])->middleware('ability:mcp:write,mobile,taches:update')->middleware('confirmation-provisoire');
+    Route::delete('/taches/{tache}',             [TacheApiController::class, 'destroy'])->middleware('ability:mcp:write,mobile,taches:delete')->middleware('confirmation-provisoire');
 
     Route::get('/taches/{tache}/commentaires', [CommentaireApiController::class, 'index'])
         ->middleware('ability:mcp:read,mcp:write,mobile,taches:read');
@@ -122,8 +122,8 @@ Route::middleware(['auth:sanctum', 'throttle:api-sgt'])->prefix('v1')->group(fun
     });
 
     Route::middleware('ability:mobile')->group(function () {
-        Route::post('/taches/{tache}/synchroniser', SynchronisationMobileController::class);
-        Route::patch('/taches/{tache}/provisoire/lever', [TacheApiController::class, 'leverProvisoire']); // SEC-R10-001
+        Route::post('/taches/{tache}/synchroniser', SynchronisationMobileController::class)->name('api.taches.synchroniser')->middleware('confirmation-provisoire');
+        Route::patch('/taches/{tache}/provisoire/lever', [TacheApiController::class, 'leverProvisoire'])->name('api.taches.provisoire.lever')->middleware('confirmation-provisoire'); // SEC-R10-001
         Route::get('/profil/connexions', [ProfilMobileController::class, 'index']);
         Route::delete('/profil/applications/{autorisation}', [ProfilMobileController::class, 'revoquer'])->whereNumber('autorisation');
         Route::post('/push/appareils', [AppareilPushController::class, 'store']);
