@@ -152,3 +152,12 @@ mémorisée (err-js-const-redeclare).
 **Points solides** : prise atomique liée à la session, liste blanche, consigne non modifiable après émission, échappement Blade, hook qui n'injecte jamais la consigne.
 **À croiser** : volet données personnelles (envois vers Telegram/Meta) → expert-juridique-kt.
 **Corrections appliquées** : intégrées au plan V2 (`NOTIF_ORDRES_001_CADRAGE.md`, § 7). Décision GO / NO-GO : manager.
+
+## Revue du 03/12/2026 — CP-A1 SEC-R10-001 (SGT #400), contrôle des doyens
+**Demandé par** : Project-Agent (/controle-doyens)
+**Réviseurs** : le-doyen-kt 84 · expert-cybersecurite-kt 86 (G2 favorable avec réserves) · le-doyen-audit-controle-kt 82 · le-doyen-design 72 (Solide) · expert-controle-editorial-conformite 88 — rendus fiables 5/5
+**Contexte** : R7 confirmation du mot de passe, R4 motif 403 passerelle (c4b6f6b), D2 comptes de service ; commit contrôlé 30e4b64, non poussé
+**Verdict** : Validé sous réserve ⚠️ — 72/100 (aucun bloquant)
+**Points validés** : suite complète relancée 416/416 et passerelle 34/34 ; aucun compte de service ne clôture, archive, supprime ou lève une tâche provisoire, ne crée de membre ni ne change de rôle ; fichiers interdits intacts ; 35 outils MCP couverts
+**Risques identifiés** : R1 contournement de R7 (marqueur + clôture en une requête) ; R2 panne silencieuse de la fiche web (423) ; R3 archivage par compte de service ; R4 jetons Codex à révoquer dans la fenêtre de déploiement ; R5 PWA à adapter (décision manager) ; R6 écran de confirmation (48 px, couleur, 429, erreur) ; R7 libellé ; R8 preuve JUnit
+**Corrections appliquées** : aucune à ce stade — à traiter par l'exécutant (CP-A2), voir `controle/CP-A1_VERDICT.md`
