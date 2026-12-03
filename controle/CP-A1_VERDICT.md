@@ -31,3 +31,8 @@ Rendus fiables : 5/5. Domaines non contrôlés : aucun.
 ## Verdict consolidé
 **Validé sous réserve ⚠️ — 72/100** (note la plus basse : le-doyen-design ; aucun bloquant, 8 réserves dont 4 importantes avant production).
 Avis consultatif : la décision de GO / NO-GO appartient au manager. Déploiement recommandé seulement après R1 à R4 et décision sur R3 (suppression) et R5.
+
+## Décisions du manager — 03/12/2026
+- **R3 (suppression)** : interdire à un compte de service de supprimer une tâche dont aucun responsable n'est un agent IA — même règle que l'archivage (`peutCloturer` dans `TacheApiController::destroy` et `ArchivesApiController::archiver`).
+- **R5 (PWA)** : l'ERP et la PWA `sgt_mobile` adaptée (gestion du 423 et de la confirmation, file hors ligne conservée) sont **déployés ensemble** ; aucune coupure temporaire acceptée.
+- **GO conditionnel** : mise en production autorisée après R1, R3 (archivage et suppression), R4 et R5, vérifiés par un nouveau contrôle des doyens sur le commit corrigé (CP-A2). R2, R6, R7 et R8 restent dans la consigne CP-A2.

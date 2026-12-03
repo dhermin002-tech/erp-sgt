@@ -161,3 +161,4 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : suite complète relancée 416/416 et passerelle 34/34 ; aucun compte de service ne clôture, archive, supprime ou lève une tâche provisoire, ne crée de membre ni ne change de rôle ; fichiers interdits intacts ; 35 outils MCP couverts
 **Risques identifiés** : R1 contournement de R7 (marqueur + clôture en une requête) ; R2 panne silencieuse de la fiche web (423) ; R3 archivage par compte de service ; R4 jetons Codex à révoquer dans la fenêtre de déploiement ; R5 PWA à adapter (décision manager) ; R6 écran de confirmation (48 px, couleur, 429, erreur) ; R7 libellé ; R8 preuve JUnit
 **Corrections appliquées** : aucune à ce stade — à traiter par l'exécutant (CP-A2), voir `controle/CP-A1_VERDICT.md`
+**Décision du manager (03/12/2026)** : R3 — suppression interdite aux comptes de service comme l'archivage ; R5 — ERP et PWA déployés ensemble ; GO conditionnel après R1, R3, R4 et R5, vérifiés au contrôle CP-A2.
