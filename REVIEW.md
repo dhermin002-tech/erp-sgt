@@ -171,3 +171,4 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : R2, R3 (archivage, suppression, restauration), R6, R7, R8
 **Risques identifiés** : B1 R1 contournable en deux PATCH partiels ; B2 file PWA bloquée par une action refusée ; R4 ordre du CADRAGE § 11 inexécutable ; compte de service peut réécrire une tâche humaine (décision manager)
 **Corrections appliquées** : à faire en CP-A3 — détail dans controle/CP-A2_VERDICT.md
+**Décision du manager (03/12/2026)** : modification d'une tâche 100 % humaine par un compte de service interdite (même règle que l'archivage) — B3 du CP-A3.

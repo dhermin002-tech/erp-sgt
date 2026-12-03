@@ -47,3 +47,6 @@ Rendus fiables : 5/5 (1 avec réserves). Domaines non contrôlés : aucun.
 ## Verdict consolidé
 **Corrections demandées ❌ — 78/100** (notes les plus basses : le-doyen-kt et expert-cybersecurite-kt ; 2 bloquants sur des conditions du GO : R1 et R5).
 Avis consultatif : les conditions posées par le manager pour son GO ne sont pas encore réunies. Nouveau contrôle (CP-A3) après B1, B2 et R4. Décision GO / NO-GO : manager.
+
+## Décision du manager — 03/12/2026
+- **Modification d'une tâche 100 % humaine par un compte de service : INTERDITE**, même règle que l'archivage et la suppression. Un compte de service ne peut modifier (titre, description, statut dont `en_arret`, responsables, échéance…) qu'une tâche dont au moins un responsable est un agent IA (`peutCloturer` appliqué à `TacheApiController::update`, synchronisation mobile et tout chemin d'écriture équivalent). À intégrer en CP-A3 (B3), avec tests : refus 403 motivé sur tâche humaine, accepté sur tâche avec agent responsable, et refus de retirer le dernier agent responsable pour contourner la règle.
