@@ -162,3 +162,12 @@ mémorisée (err-js-const-redeclare).
 **Risques identifiés** : R1 contournement de R7 (marqueur + clôture en une requête) ; R2 panne silencieuse de la fiche web (423) ; R3 archivage par compte de service ; R4 jetons Codex à révoquer dans la fenêtre de déploiement ; R5 PWA à adapter (décision manager) ; R6 écran de confirmation (48 px, couleur, 429, erreur) ; R7 libellé ; R8 preuve JUnit
 **Corrections appliquées** : aucune à ce stade — à traiter par l'exécutant (CP-A2), voir `controle/CP-A1_VERDICT.md`
 **Décision du manager (03/12/2026)** : R3 — suppression interdite aux comptes de service comme l'archivage ; R5 — ERP et PWA déployés ensemble ; GO conditionnel après R1, R3, R4 et R5, vérifiés au contrôle CP-A2.
+
+## Revue du 03/12/2026 — CP-A2 (SGT #400 SEC-R10-001)
+**Demandé par** : Project-Agent (/controle-doyens)
+**Réviseurs** : le-doyen-kt 78, expert-cybersecurite-kt 78, le-doyen-audit-controle-kt 86, le-doyen-design 80, expert-controle-editorial-conformite 93
+**Contexte** : ERP 8ec829c + PWA b215b29 — conditions du GO du manager (R1, R3, R4, R5)
+**Verdict** : Corrections demandées ⚠️ — 78/100
+**Points validés** : R2, R3 (archivage, suppression, restauration), R6, R7, R8
+**Risques identifiés** : B1 R1 contournable en deux PATCH partiels ; B2 file PWA bloquée par une action refusée ; R4 ordre du CADRAGE § 11 inexécutable ; compte de service peut réécrire une tâche humaine (décision manager)
+**Corrections appliquées** : à faire en CP-A3 — détail dans controle/CP-A2_VERDICT.md
