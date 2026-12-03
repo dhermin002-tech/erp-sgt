@@ -35,6 +35,13 @@ class GardeCloture
     public const MESSAGE_MARQUEUR = 'Tâche déjà terminée : le marqueur [PROVISOIRE-CAS-B] ne peut y être ajouté '
         . 'que par le manager humain (interface web ou application mobile SGT).';
 
+    public const MESSAGE_MODIFICATION = 'Modification réservée au manager : aucun responsable de cette tâche n’est un agent IA.';
+
+    public static function verifierModification(User $user, Tache $tache): void
+    {
+        abort_if($user->estCompteServiceAgent() && ! $user->peutCloturer($tache), 403, self::MESSAGE_MODIFICATION);
+    }
+
     public const MESSAGE_GESTION = 'Gestion des membres : réservée au manager humain, depuis l’interface web ou '
         . 'l’application mobile SGT (jeton « mobile » exclusif).';
 

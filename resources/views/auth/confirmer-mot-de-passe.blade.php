@@ -5,6 +5,7 @@
 <style>
     .confirmation-actions { display: flex; gap: .75rem; }
     .confirmation-actions > * { min-height: 48px; }
+    .confirmation-actions .btn-save { padding: .55rem 1.1rem; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
     .confirmation-annuler { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--slate-200); color: var(--slate-700); padding: .55rem 1.1rem; border-radius: 7px; text-decoration: none; font-weight: 600; }
     @media (max-width: 639px) { .confirmation-actions { flex-direction: column; } }
 </style>

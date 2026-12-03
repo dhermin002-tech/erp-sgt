@@ -7,6 +7,7 @@ use App\Http\Resources\TacheApiResource;
 use App\Models\Tache;
 use App\Models\User;
 use App\Services\GardeCloture;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -168,6 +169,14 @@ class TacheApiController extends Controller
 
     public function update(Request $request, Tache $tache): JsonResponse
     {
+        return DB::transaction(fn () => $this->mettreAJour(
+            $request,
+            Tache::query()->lockForUpdate()->findOrFail($tache->id),
+        ));
+    }
+
+    private function mettreAJour(Request $request, Tache $tache): JsonResponse
+    {
         $this->authorizeAccess($request->user(), $tache);
 
         $data = $request->validate([
@@ -195,6 +204,8 @@ class TacheApiController extends Controller
                 $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
 
+        GardeCloture::verifierModification($user, $tache);
+
         // Résolution des codes agents en IDs
         if (isset($data['responsables_codes'])) {
             $codesInconnus = [];
@@ -220,9 +231,9 @@ class TacheApiController extends Controller
             unset($data['responsables_codes']);
         }
 
-        if ($user->estCompteServiceAgent() && isset($data['responsables'])
-            && $this->contientAgentIa($data['responsables'])) {
-            abort_unless($user->peutCloturer($tache), 403, self::MESSAGE_CLOTURE);
+        if ($user->estCompteServiceAgent() && array_key_exists('responsables', $data)) {
+            abort_unless($this->contientAgentIa($data['responsables'] ?? []), 403,
+                'Un compte de service ne peut pas retirer le dernier agent IA responsable.');
         }
 
         // PROJETS-001 : projet / sprint / réajustement via les règles R3, R4, R8 (le texte « projet » est une saisie résolue).
@@ -271,6 +282,7 @@ class TacheApiController extends Controller
             abort_unless($request->user()->peutCloturer($tache), 403,
                 $request->user()->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
+        GardeCloture::verifierModification($request->user(), $tache);
         $tache->update(['statut' => $data['statut']]);
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web).
@@ -320,6 +332,7 @@ class TacheApiController extends Controller
             'progression' => 'required|integer|min:0|max:100',
         ]);
 
+        GardeCloture::verifierModification($request->user(), $tache);
         $tache->update(['progression' => $data['progression']]);
 
         return response()->json([

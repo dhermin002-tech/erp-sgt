@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tache;
+use App\Services\GardeCloture;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -31,9 +32,10 @@ class SynchronisationMobileController extends Controller
         DB::transaction(function () use ($request, $tache, $type, $taches, $sousTaches) {
             $tache = Tache::query()->lockForUpdate()->findOrFail($tache->id);
             abort_unless($request->user()->canAccessTache($tache), 403);
+            GardeCloture::verifierModification($request->user(), $tache);
             if ($type === 'statut' && $request->input('statut') === 'termine') {
                 abort_unless($request->user()->isManager(), 403);
-                \App\Services\GardeCloture::verifierStatut($request->user(), $tache, 'termine'); // SEC-R10-001, avant l'anti-rejeu
+                GardeCloture::verifierStatut($request->user(), $tache, 'termine'); // SEC-R10-001, avant l'anti-rejeu
             }
             $operation = $request->input('operation');
             if ($operation !== null && DB::table('actions_mobiles_synchronisees')->insertOrIgnore([

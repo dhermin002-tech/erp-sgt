@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\SousTache;
 use App\Models\Tache;
+use App\Services\GardeCloture;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,7 @@ class SousTacheApiController extends Controller
     public function store(Request $request, Tache $tache): JsonResponse
     {
         abort_unless(Auth::user()->canAccessTache($tache), 403);
+        GardeCloture::verifierModification(Auth::user(), $tache);
 
         $request->validate(['titre' => 'required|string|max:255']);
 
@@ -32,6 +34,7 @@ class SousTacheApiController extends Controller
     public function toggle(Request $request, SousTache $sousTache): JsonResponse
     {
         abort_unless(Auth::user()->canAccessTache($sousTache->tache), 403);
+        GardeCloture::verifierModification(Auth::user(), $sousTache->tache);
 
         // Vrai toggle : bascule l'état si 'termine' n'est pas fourni,
         // sinon applique la valeur explicite (compatibilité interface web + MCP).
@@ -54,6 +57,7 @@ class SousTacheApiController extends Controller
     {
         $tache = $sousTache->tache;
         abort_unless(Auth::user()->canAccessTache($tache), 403);
+        GardeCloture::verifierModification(Auth::user(), $tache);
 
         $sousTache->delete();
         $tache->recalculerProgression();

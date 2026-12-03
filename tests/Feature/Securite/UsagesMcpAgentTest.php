@@ -62,15 +62,50 @@ class UsagesMcpAgentTest extends TestCase
     {
         $this->authentifier($this->service)
             ->patchJson($this->urlTache(), ['responsables_codes' => ['dev-agent']])
-            ->assertForbidden()->assertJsonPath('message', self::MESSAGE_CLOTURE);
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
         $this->patchJson($this->urlTache(), ['responsables_codes' => ['dev-agent'], 'statut' => 'termine'])
             ->assertForbidden()->assertJsonPath('message', self::MESSAGE_CLOTURE);
         $this->assertSame([$this->manager->id], $this->tache->responsables()->pluck('users.id')->all());
         $this->assertSame('en_cours', $this->tache->fresh()->statut);
 
         $humain = User::factory()->create(['role' => 'technicien', 'type_compte' => 'humain']);
-        $this->patchJson($this->urlTache(), ['responsables' => [$this->manager->id, $humain->id]])->assertOk();
-        $this->assertEqualsCanonicalizing([$this->manager->id, $humain->id], $this->tache->responsables()->pluck('users.id')->all());
+        $this->patchJson($this->urlTache(), ['responsables' => [$this->manager->id, $humain->id]])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+    }
+
+    public function test_modification_par_service_exige_un_agent_qui_reste_responsable(): void
+    {
+        $this->authentifier($this->service)
+            ->patchJson($this->urlTache(), ['titre' => 'Titre modifié'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->patchJson($this->urlTache('/statut'), ['statut' => 'en_arret'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->patchJson($this->urlTache('/progression'), ['progression' => 40])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->postJson($this->urlTache('/sous-taches'), ['titre' => 'Sous-tâche'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+
+        $this->tache->responsables()->attach($this->agent);
+        $this->patchJson($this->urlTache(), ['titre' => 'Titre modifié'])->assertOk();
+        $this->assertSame('Titre modifié', $this->tache->fresh()->titre);
+        foreach ([null, [], [$this->manager->id]] as $responsables) {
+            $this->patchJson($this->urlTache(), ['titre' => 'Autre titre', 'responsables' => $responsables])
+                ->assertForbidden()->assertJsonPath('message', 'Un compte de service ne peut pas retirer le dernier agent IA responsable.');
+        }
+        $this->assertSame('Titre modifié', $this->tache->fresh()->titre);
+        $this->assertTrue($this->tache->responsables()->whereKey($this->agent->id)->exists());
+    }
+
+    public function test_synchronisation_de_progression_par_service_exige_un_responsable_ia(): void
+    {
+        \Laravel\Sanctum\Sanctum::actingAs($this->service, ['mobile']);
+        $donnees = ['type' => 'progression', 'avant' => $this->tache->progression, 'progression' => 40];
+        $this->postJson($this->urlTache('/synchroniser'), $donnees)
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+
+        $this->tache->responsables()->attach($this->agent);
+        $this->postJson($this->urlTache('/synchroniser'), $donnees)->assertNoContent();
+        $this->assertEquals(40, $this->tache->fresh()->progression);
     }
 
     public function test_regression_escalade_avec_un_jeton_de_service(): void

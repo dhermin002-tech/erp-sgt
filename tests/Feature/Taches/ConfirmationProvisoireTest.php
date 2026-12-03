@@ -70,6 +70,41 @@ class ConfirmationProvisoireTest extends TestCase
         $this->assertTacheInchangee();
     }
 
+    public static function misesAJourPartielles(): array
+    {
+        return [
+            'web titre puis description' => [false, 'titre'],
+            'web description puis titre' => [false, 'description'],
+            'PWA titre puis description' => [true, 'titre'],
+            'PWA description puis titre' => [true, 'description'],
+        ];
+    }
+
+    #[DataProvider('misesAJourPartielles')]
+    public function test_la_confirmation_utilise_les_champs_conserves(bool $pwa, string $premierChamp): void
+    {
+        $fragments = ['description' => 'STATUT :', 'titre' => 'PROVISOIRE'];
+        $tache = Tache::factory()->create([
+            $premierChamp => $fragments[$premierChamp],
+            'projet_id' => $this->tache->projet_id,
+            'statut' => 'en_cours',
+        ]);
+        $this->assertFalse((bool) $tache->est_provisoire);
+        unset($fragments[$premierChamp]);
+        $donnees = $fragments + ['statut' => 'termine'];
+
+        $this->actingAs($this->manager, 'web');
+        if ($pwa) {
+            $this->withHeader('Origin', 'http://localhost')
+                ->patchJson('/api/v1/taches/'.$tache->id, $donnees)
+                ->assertStatus(423)->assertJsonPath('confirmer', route('password.confirm'));
+        } else {
+            $this->patch(route('taches.update', $tache), $donnees)->assertRedirect(route('password.confirm'));
+        }
+        $this->assertSame('en_cours', $tache->fresh()->statut);
+        $this->assertFalse((bool) $tache->fresh()->est_provisoire);
+    }
+
     public function test_confirmation_expire_apres_dix_minutes(): void
     {
         $this->actingAs($this->manager)->withSession(['auth.password_confirmed_at' => time() - 600])
@@ -96,7 +131,10 @@ class ConfirmationProvisoireTest extends TestCase
                 ->assertSessionHasErrors(['password' => 'Mot de passe incorrect.'])
                 ->assertSessionMissing('auth.password_confirmed_at');
         }
-        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429)->assertSee('Trop de tentatives');
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429)
+            ->assertSee('Trop de tentatives. Patientez avant de réessayer.')
+            ->assertSee('Délai avant une nouvelle tentative')
+            ->assertSee(route('password.confirm'));
     }
 
     public static function actionsConfirmees(): array

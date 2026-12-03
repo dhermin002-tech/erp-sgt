@@ -199,6 +199,8 @@ passent désormais par de vrais jetons (`TestCase::actingAsJeton`), le simulacre
 
 Procédure à exécuter après recette favorable, sauvegarde vérifiée et décision du manager.
 
+0. Avant le déploiement, dans la fenêtre de bascule, exécuter `php artisan sgt:agent-token --list`. Identifier les anciens jetons Codex et faire valider leurs identifiants par le manager. Après son accord, exécuter `php artisan sgt:agent-token --revoke=ID` pour chaque ID validé, puis vérifier à nouveau l’inventaire avec `--list`.
+
 1. Le manager relit la sortie de `sgt:jetons-agents --dry-run`. Il lance ensuite `sgt:jetons-agents --creer` et copie les jetons à leur seul affichage.
 2. Le manager confirme la correspondance des variables puis saisit lui-même les valeurs. Les jetons ne sont ni transmis dans un rapport ni ajoutés à Git.
 
@@ -209,7 +211,7 @@ Procédure à exécuter après recette favorable, sauvegarde vérifiée et déci
 | TOKEN_CODEX_SGT | Configuration Codex | codex |
 
 3. Contrôler chaque identité via GET /api/v1/me, rôle agent et type agent_ia. Vérifier une lecture, un commentaire et une progression, ainsi qu’un refus explicite sur une tâche provisoire de recette.
-4. Dans la fenêtre de déploiement, avant d’activer le code D2, inventorier tous les jetons du compte agent.codex (dont sgt_codex_*). Relever seulement l’ID, le compte, le nom, les capacités, l’expiration et la dernière utilisation. Après accord du manager, révoquer par ID les anciens jetons Codex absents de la liste des nouveaux jetons émis au point 1. Vérifier l’inventaire à nouveau avant activation. Dans la même fenêtre, inventorier et révoquer par ID les anciens jetons génériques et le jeton manager mcp-sgt après validation de la bascule. Exclure la colonne token de l’inventaire.
+4. Dans la même fenêtre, inventorier et révoquer par ID les anciens jetons génériques et le jeton manager mcp-sgt après validation de la bascule. Exclure la colonne token de l’inventaire.
 5. En cas de retour arrière, seul le manager décide du rétablissement provisoire d’un jeton MCP lié à son compte, puis révoque les jetons sgt-agent-* émis par la procédure. La réouverture du risque R10 doit être datée et limitée.
 6. Le OAuth du connecteur claude.ai conserve les droits de son compte d’autorisation sur les usages ordinaires. Un jeton OAuth du manager reste refusé pour les actions sur les tâches provisoires. L’émission d’ordres reste ouverte aux comptes de service. Avant tout exécutant automatique, réserver l’émission au canal humain du manager ou vérifier ce canal à l’exécution.
 7. Inscrire la date d’échéance. Au renouvellement, émettre les nouveaux jetons de 90 jours, les tester, puis révoquer les anciens.

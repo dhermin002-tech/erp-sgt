@@ -89,7 +89,10 @@ class ConfirmationProvisoire extends RequirePassword
         }
 
         if ($cloture && ($request->boolean('provisoire')
-            || GardeCloture::porteMarqueur($this->texte($request->input('description')), $this->texte($request->input('titre'))))) {
+            || GardeCloture::porteMarqueur(
+                $this->texte($request->input('description', $tache?->description)),
+                $this->texte($request->input('titre', $tache?->titre)),
+            ))) {
             return true;
         }
 
