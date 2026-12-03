@@ -97,7 +97,7 @@ class RapportProjetService
     public function portefeuille(User $user): Collection
     {
         $groupes = $this->taches($user)->groupBy(fn ($t) => Projet::cleTache($t));
-        if (! $user->isManager()) {
+        if (! $user->voitToutesLesTaches()) {
             // PROJETS-001 (sécurité S1) : projet visible du chef de projet et des responsables de ses tâches seulement.
             $groupes = $groupes->toBase()->only(Projet::reels()->visiblesPar($user)->pluck('code')->all());
         }
@@ -109,7 +109,7 @@ class RapportProjetService
             ->groupBy('projet_id');
 
         $revues = collect();
-        if ($user->isManager()) {
+        if ($user->voitToutesLesTaches()) {
             $dernieres = RevueDoyen::whereIn('projet_id', $ids)->selectRaw('MAX(id) as id')->groupBy('projet_id')->pluck('id');
             $revues = RevueDoyen::whereIn('id', $dernieres)->get()->keyBy('projet_id');
         }
@@ -140,13 +140,13 @@ class RapportProjetService
     public function fiche(User $user, string $code): ?array
     {
         $code = Projet::cle($code);
-        if (! $user->isManager() && ! Projet::reels()->visiblesPar($user)->where('code', $code)->exists()) {
+        if (! $user->voitToutesLesTaches() && ! Projet::reels()->visiblesPar($user)->where('code', $code)->exists()) {
             return null; // même 404 qu'un projet inconnu (E2)
         }
         $taches = $this->taches($user)->filter(fn ($t) => Projet::cleTache($t) === $code)->values();
         $projet = Projet::where('code', $code)->first();
 
-        if ($taches->isEmpty() && ! ($user->isManager() && $projet)) {
+        if ($taches->isEmpty() && ! ($user->voitToutesLesTaches() && $projet)) {
             return null;
         }
 
@@ -165,7 +165,7 @@ class RapportProjetService
 
         $revuesParTache = collect();
         $revues = collect();
-        if ($user->isManager() && $projet) {
+        if ($user->voitToutesLesTaches() && $projet) {
             $revues = $projet->revues()->with(['tache:id,titre', 'auteur:id,nom,prenom'])->orderByDesc('revue_le')->get();
             $revuesParTache = $revues->whereNotNull('tache_id')->groupBy('tache_id');
         }
@@ -175,7 +175,7 @@ class RapportProjetService
             ->merge($taches->pluck('projet'))->filter()->unique()->values()->all();
         // Rapports d'évolution et rapports d'agents : manager seul (ils citent des tâches et des revues
         // que le membre ne voit pas). Le membre dispose des indicateurs agrégés et de l'évolution.
-        $rapports = $user->isManager()
+        $rapports = $user->voitToutesLesTaches()
             ? RapportAgent::whereIn('projet', $libelles)->orderByDesc('created_at')->limit(30)->get()
             : collect();
 

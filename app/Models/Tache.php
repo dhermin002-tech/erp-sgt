@@ -68,7 +68,7 @@ class Tache extends Model
 
     public function scopeVisiblePar($query, User $user)
     {
-        if ($user->isManager()) {
+        if ($user->voitToutesLesTaches()) {
             return $query;
         }
         return $query->where(function ($q) use ($user) {

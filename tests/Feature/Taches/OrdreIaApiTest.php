@@ -23,7 +23,7 @@ class OrdreIaApiTest extends TestCase
         $donnees = ['tache_id' => $tache->id, 'cible' => 'tout_agent',
             'projet_dossier' => 'erp.sgt', 'consigne' => 'Préparer le rapport.'];
 
-        Sanctum::actingAs($codex, ['mcp:write']);
+        Sanctum::actingAs($claude, ['mcp:write']);
         $this->postJson($base, $donnees)->assertForbidden();
         Sanctum::actingAs($manager, ['mcp:write']);
         $this->postJson($base, array_replace($donnees, ['projet_dossier' => '../erp.sgt']))->assertUnprocessable();

@@ -28,7 +28,7 @@ class ProjetApiController extends Controller
     public function sprints(Request $request, string $code): JsonResponse
     {
         $projet = $this->projetVisible($request, $code);
-        $manager = $request->user()->isManager();
+        $manager = $request->user()->voitToutesLesTaches();
         $sprints = $projet->sprints()->withCount(['taches', 'taches as taches_terminees_count' => fn ($q) => $q->where('statut', 'termine')])
             ->with(['revues' => fn ($q) => $q->orderByDesc('revue_le')])->get();
 

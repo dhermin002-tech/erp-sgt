@@ -84,13 +84,13 @@ class SupervisionApiController extends Controller
         } else {
             $base->actives()->orderBy('date_echeance')
                 ->when(isset($filtres['statut']), fn ($query) => $query->where('statut', $filtres['statut']))
-                ->when($request->user()->isManager() && isset($filtres['responsable_id']),
+                ->when($request->user()->voitToutesLesTaches() && isset($filtres['responsable_id']),
                     fn ($query) => $query->whereHas('responsables',
                         fn ($responsables) => $responsables->whereKey($filtres['responsable_id'])));
         }
 
         $utilisateur = $request->user();
-        $indicateurs = User::query()->when(! $utilisateur->isManager(), fn ($query) => $query->whereKey($utilisateur->id))
+        $indicateurs = User::query()->when(! $utilisateur->voitToutesLesTaches(), fn ($query) => $query->whereKey($utilisateur->id))
             ->withCount([
                 'taches as actives' => fn ($query) => $query->actives(),
                 'taches as terminees' => fn ($query) => $query->where('statut', 'termine'),

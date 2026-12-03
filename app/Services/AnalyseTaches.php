@@ -43,7 +43,7 @@ class AnalyseTaches
             }
 
             foreach ($tache->responsables as $responsable) {
-                if (! $utilisateur->isManager() && $responsable->id !== $utilisateur->id) {
+                if (! $utilisateur->voitToutesLesTaches() && $responsable->id !== $utilisateur->id) {
                     continue;
                 }
                 $id = $responsable->id;

@@ -21,7 +21,7 @@ class ProjetRapportApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $avecRevues = $request->user()->isManager();
+        $avecRevues = $request->user()->voitToutesLesTaches();
 
         return response()->json(['data' => $this->service->portefeuille($request->user())->map(fn ($p) => [
             'code' => $p['code'], 'libelle' => $p['libelle'],
@@ -36,7 +36,7 @@ class ProjetRapportApiController extends Controller
     {
         $f = $this->service->fiche($request->user(), $code);
         abort_if($f === null, 404, 'Projet inconnu ou non visible.');
-        $manager = $request->user()->isManager();
+        $manager = $request->user()->voitToutesLesTaches();
 
         return response()->json(['data' => [
             'code' => $f['code'], 'libelle' => $f['libelle'], 'stats' => collect($f['stats'])->except('derniere_activite'),

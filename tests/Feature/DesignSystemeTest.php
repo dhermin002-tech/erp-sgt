@@ -27,7 +27,7 @@ class DesignSystemeTest extends TestCase
         $html = $this->actingAs($manager)->get('/rapports')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression('/data-label="Site">\s*Site Alpha Témoin\s*</u', $html);
-        $this->assertMatchesRegularExpression('/data-label="Responsables">[^<]*' . preg_quote($manager->nom_complet, '/') . '/u', $html);
+        $this->assertMatchesRegularExpression('/data-label="Responsables">[^<]*' . preg_quote(e($manager->nom_complet), '/') . '/u', $html);
     }
 
     public function test_duree_de_session_arrondie_et_au_format_francais(): void

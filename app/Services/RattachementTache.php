@@ -126,7 +126,7 @@ class RattachementTache
     /** Projets dans lesquels l'utilisateur peut créer une tâche (listes déroulantes, codes_valides). */
     public function projetsOuvertsPour(User $user)
     {
-        return Projet::reels()->visiblesPar($user)->whereNotIn('statut', $user->isManager() ? [] : config('projets.statuts_fermes'))
+        return Projet::reels()->visiblesPar($user)->whereNotIn('statut', $user->voitToutesLesTaches() ? [] : config('projets.statuts_fermes'))
             ->where('statut', '!=', 'clos')->orderBy('libelle')->get(['id', 'code', 'libelle', 'statut']);
     }
 

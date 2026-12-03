@@ -10,7 +10,7 @@ class OrdresIa
 {
     public function emettre(array $donnees, User $manager): OrdreIa
     {
-        abort_unless($manager->isManager(), 403, 'Seul le manager peut émettre un ordre.');
+        abort_unless($manager->peutOrchestrer(), 403, 'Seul le manager peut émettre un ordre.');
 
         return OrdreIa::create(['emis_par' => $manager->id] + $donnees);
     }

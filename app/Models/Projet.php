@@ -80,7 +80,7 @@ class Projet extends Model
      */
     public function scopeVisiblesPar(Builder $q, User $user): Builder
     {
-        if ($user->isManager()) {
+        if ($user->voitToutesLesTaches()) {
             return $q;
         }
 

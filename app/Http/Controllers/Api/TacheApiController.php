@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class TacheApiController extends Controller
 {
+    private const MESSAGE_CLOTURE = 'Clôture réservée au manager : aucun responsable de cette tâche n’est un agent IA.';
+
     public function index(Request $request): JsonResponse
     {
         $pagination = $request->validate([
@@ -113,11 +115,14 @@ class TacheApiController extends Controller
             'provisoire'     => 'sometimes|boolean',
         ]);
 
-        abort_if(($data['statut'] ?? null) === 'termine' && ! $request->user()->isManager(), 403, 'Seul le manager peut clôturer une tâche.');
         // SEC-R10-001 : tâche provisoire (marqueur [PROVISOIRE-CAS-B] ou provisoire=true) jamais créée « termine » par un agent.
         $provisoire = $request->boolean('provisoire') || GardeCloture::porteMarqueur($data['description'] ?? null, $data['titre']);
         if (($data['statut'] ?? null) === 'termine') {
             GardeCloture::verifier($request->user(), $provisoire);
+            $user = $request->user();
+            abort_unless($user->isManager() || ($user->estCompteServiceAgent()
+                && $this->contientAgentIa($data['responsables'])), 403,
+                $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
 
         // PROJETS-001 (R1) : projet obligatoire. Seule exception : application mobile déjà installée
@@ -183,11 +188,12 @@ class TacheApiController extends Controller
             'responsables_codes.*'=> 'string',
         ]);
 
-        // statut "termine" réservé aux managers
-        if (isset($data['statut']) && $data['statut'] === 'termine' && ! $request->user()->isManager()) {
-            return response()->json(['message' => 'Seul un manager peut clôturer une tâche.'], 403);
+        $user = $request->user();
+        GardeCloture::verifierStatut($user, $tache, $data['statut'] ?? null);
+        if (($data['statut'] ?? null) === 'termine') {
+            abort_unless($user->peutCloturer($tache), 403,
+                $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul un manager peut clôturer une tâche.');
         }
-        GardeCloture::verifierStatut($request->user(), $tache, $data['statut'] ?? null); // SEC-R10-001, avant tout effet
 
         // Résolution des codes agents en IDs
         if (isset($data['responsables_codes'])) {
@@ -212,6 +218,11 @@ class TacheApiController extends Controller
             // Fusionner avec les responsables humains si fournis ensemble
             $data['responsables'] = array_merge($data['responsables'] ?? [], $idsAgents);
             unset($data['responsables_codes']);
+        }
+
+        if ($user->estCompteServiceAgent() && isset($data['responsables'])
+            && $this->contientAgentIa($data['responsables'])) {
+            abort_unless($user->peutCloturer($tache), 403, self::MESSAGE_CLOTURE);
         }
 
         // PROJETS-001 : projet / sprint / réajustement via les règles R3, R4, R8 (le texte « projet » est une saisie résolue).
@@ -255,8 +266,11 @@ class TacheApiController extends Controller
             'statut' => ['required', Rule::in(['nouveau','en_cours','en_attente','en_arret','termine'])],
         ]);
 
-        abort_if($data['statut'] === 'termine' && ! $request->user()->isManager(), 403, 'Seul le manager peut clôturer une tâche.');
-        GardeCloture::verifierStatut($request->user(), $tache, $data['statut']); // SEC-R10-001
+        GardeCloture::verifierStatut($request->user(), $tache, $data['statut']); // SEC-R10-001, avant le contrôle D2
+        if ($data['statut'] === 'termine') {
+            abort_unless($request->user()->peutCloturer($tache), 403,
+                $request->user()->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
+        }
         $tache->update(['statut' => $data['statut']]);
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web).
@@ -326,18 +340,24 @@ class TacheApiController extends Controller
 
     public function destroy(Request $request, Tache $tache): JsonResponse
     {
-        if (! $request->user()->isManager()) {
+        if (! $request->user()->peutOrchestrer()) {
             return response()->json(['message' => 'Accès refusé.'], 403);
         }
 
+        GardeCloture::verifier($request->user(), (bool) $tache->est_provisoire);
         $tache->delete();
 
         return response()->json(['message' => 'Tâche supprimée.'], 200);
     }
 
+    private function contientAgentIa(array $responsables): bool
+    {
+        return User::query()->whereKey($responsables)->where('type_compte', 'agent_ia')->exists();
+    }
+
     private function authorizeAccess(User $user, Tache $tache): void
     {
-        if ($user->isManager()) return;
+        if ($user->voitToutesLesTaches()) return;
 
         $visible = $tache->responsables->contains($user->id)
             || $tache->createur_id === $user->id;

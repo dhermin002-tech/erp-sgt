@@ -81,6 +81,30 @@ class User extends Authenticatable
     public function isAgentIa(): bool     { return $this->type_compte === 'agent_ia'; }
     public function isHumain(): bool      { return $this->type_compte === 'humain'; }
 
+    public const COMPTES_SERVICE_AGENTS = ['claude-compte1', 'claude-compte2', 'codex'];
+
+    public function estCompteServiceAgent(): bool
+    {
+        return $this->isAgentIa() && in_array($this->agent_code, self::COMPTES_SERVICE_AGENTS, true)
+            && ! $this->isManager();
+    }
+
+    public function voitToutesLesTaches(): bool
+    {
+        return $this->isManager() || $this->estCompteServiceAgent();
+    }
+
+    public function peutOrchestrer(): bool
+    {
+        return $this->isManager() || $this->estCompteServiceAgent();
+    }
+
+    public function peutCloturer(Tache $tache): bool
+    {
+        return $this->isManager() || ($this->estCompteServiceAgent()
+            && $tache->responsables()->where('users.type_compte', 'agent_ia')->exists());
+    }
+
     /** Couleur d'avatar unique par personne, identique sur toutes les pages (DESIGN-3011 N2). */
     public const PALETTE_AVATAR = ['#003366', '#CC5500', '#0E7490', '#8B0000', '#15885A'];
 
@@ -120,7 +144,7 @@ class User extends Authenticatable
 
     public function canAccessTache(Tache $tache): bool
     {
-        if ($this->isManager()) {
+        if ($this->voitToutesLesTaches()) {
             return true;
         }
         return $tache->createur_id === $this->id

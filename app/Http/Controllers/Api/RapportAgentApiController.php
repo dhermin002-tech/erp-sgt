@@ -16,7 +16,7 @@ class RapportAgentApiController extends Controller
             ->orderByDesc('created_at');
 
         // Cloisonnement : hors manager, on ne lit que ses propres rapports.
-        if (! $request->user()->isManager()) {
+        if (! $request->user()->voitToutesLesTaches()) {
             $query->where('user_id', $request->user()->id);
         }
 

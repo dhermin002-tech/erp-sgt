@@ -24,7 +24,7 @@ class OrdreIaController extends Controller
         ]);
 
         $ordres = OrdreIa::query()->whereHas('tache', fn ($query) => $query->visiblePar($user));
-        if (! $user->isManager()) {
+        if (! $user->voitToutesLesTaches()) {
             $ordres->whereIn('cible', [$this->cible($user), 'tout_agent'])
                 ->where(fn ($query) => $query->whereNull('pris_par_user_id')->orWhere('pris_par_user_id', $user->id));
         }
@@ -36,7 +36,7 @@ class OrdreIaController extends Controller
 
     public function store(Request $request, OrdresIa $ordres): JsonResponse
     {
-        abort_unless($request->user()->isManager(), 403, 'Seul le manager peut émettre un ordre.');
+        abort_unless($request->user()->peutOrchestrer(), 403, 'Seul le manager peut émettre un ordre.');
         $donnees = $request->validate([
             'tache_id' => ['required', 'integer', Rule::exists('taches', 'id')->whereNull('deleted_at')],
             'cible' => ['required', Rule::in(OrdreIa::CIBLES)],
