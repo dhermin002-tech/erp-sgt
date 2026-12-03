@@ -1,0 +1,47 @@
+
+> sgt-mcp-server@1.0.0 test
+> node --test
+
+✔ demande seulement les ordres du dossier et affiche des données bornées (16.0398ms)
+✔ réponse vide et configuration de l’ancienne base API (2.1497ms)
+✔ un délai dépassé donne une seule ligne et aucune erreur bloquante (1.6351ms)
+✔ distingue une API sans ordres du SGT injoignable (1.7074ms)
+✔ le lancement hors de la passerelle lit son .env et respecte la priorité du processus (1687.8885ms)
+✔ adresse par défaut et racine de disque ignorée (2.2049ms)
+✔ le serveur publie ses métadonnées et relaie le Bearer par requête (776.5097ms)
+▶ les huit nouveaux outils délèguent aux routes du SGT
+  ✔ lister_ordres (1.4393ms)
+  ✔ prendre_ordre (0.7712ms)
+  ✔ rendre_compte (0.6678ms)
+  ✔ emettre_ordre (1.7634ms)
+  ✔ lister_commentaires (0.6479ms)
+  ✔ commenter_tache (0.612ms)
+  ✔ analyse_taches (0.67ms)
+  ✔ detail_tache (0.6298ms)
+  ✔ rapport_projets (0.5901ms)
+  ✔ rapport_projet (0.5575ms)
+  ✔ publier_revue_doyen (0.6663ms)
+  ✔ signaler_point_attention (0.5233ms)
+  ✔ lever_point_attention (0.5204ms)
+  ✔ ajouter_note_projet (0.5063ms)
+  ✔ lister_projets (0.3564ms)
+  ✔ lister_sprints (0.4151ms)
+  ✔ lister_reajustements (0.4081ms)
+  ✔ proposer_reajustement (0.5ms)
+  ✔ proposer_plan (0.4619ms)
+✔ les huit nouveaux outils délèguent aux routes du SGT (27.1939ms)
+✔ la liste MCP indique la page et conserve la compatibilité avec l’ancienne API (6.2382ms)
+✔ le cache positif expire à 60 s et est purgé sur 401 ou 403 de l’API (312.9173ms)
+✔ un refus de projet donne la raison et les codes valides (PROJETS-001) (5.0743ms)
+✔ un refus 403 donne la raison envoyée par le SGT (6.1486ms)
+✔ un refus 403 sans message conserve le libellé générique (0.6429ms)
+✔ une erreur 422 conserve son message et les codes valides (0.6038ms)
+✔ la raison envoyée par le SGT est tronquée à 500 caractères (0.5491ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14230.4868

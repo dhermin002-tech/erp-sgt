@@ -127,13 +127,11 @@ pas de barrière — accès serveur hors menace.
   ...
     if (statut === 422 || statut === 409 || statut === 403) {
   ```
-  **Non appliqué dans ce lot** : la modification de `sgt-mcp-server` a été refusée par le contrôle des permissions de la
-  session (consigne initiale : « aucune modification de sgt-mcp-server »). À faire par le manager ou sur son autorisation
-  explicite, commit local sans redémarrage de la passerelle.
+  **Appliqué** au commit c4b6f6b de la passerelle, branche fix/sec-r10-erreur-403. Déploiement avec la mise en production de #400.
   Optionnel plus tard : paramètre `provisoire: z.boolean().optional()` sur `creer_tache` (le schéma zod retire
   aujourd'hui les clés inconnues) et affichage de `est_provisoire` dans `detail_tache` / `lister_taches`.
 - **Mobile / PWA** : `TacheApiResource` expose `est_provisoire` (champ ajouté, rétro-compatible). La clôture par le
-  manager depuis l'APK et la PWA fonctionne. Un non-manager reçoit 403 comme avant. Badge et bouton de levée côté APK : évolution à prévoir.
+  manager depuis l’APK conserve son parcours. La PWA reçoit 423 avec l’URL de confirmation si la session n’a pas confirmé le mot de passe dans les dix dernières minutes. Un non-manager reçoit 403. Badge et bouton de levée côté APK : évolution à prévoir.
 - **Crochet local** : reste utile (refus anticipé, rappel des saisines) ; il devient un confort, la barrière est le serveur.
 - **Indicateurs** : aucun calcul modifié. Possible KPI « tâches provisoires en attente de décision » (index prévu).
 - **Web** : badge orange « Provisoire » sur la fiche + bouton de levée (manager).
@@ -180,14 +178,9 @@ barrière : aucun job déclenché par un agent ne doit clôturer de tâche.
 
 ## 9. Décisions à soumettre au manager (en attente)
 
-- **D1 / R6** — Toute tâche créée par un canal d'agent est-elle provisoire par défaut ? Sans D1 ni D2, un agent qui
-  **n'écrit pas** le marqueur crée une tâche directement « termine » (barrière contre la clôture d'une tâche *marquée*, pas
-  contre une clôture non déclarée). Attention : D1 contredit l'option 1 (cas A clôturé par expert-project-agent sans
-  saisine) — toutes les tâches d'agents deviendraient non clôturables par les agents. **Non implémenté.**
-- **D2** — Remplacer le jeton **manager** des agents par un jeton dédié (compte `agent_ia` ou humain non manager, capacités
-  `mcp:*` exactes) ; puis révoquer les jetons `*` (§ 2 bis). Priorité des doyens. **Non implémenté.**
-- **R7** — Redemander le mot de passe (ou un code TOTP) pour clôturer ou lever une tâche provisoire sur le web : seule parade
-  contre un agent qui pilote le navigateur du manager (session ouverte). **Non implémenté.**
+- **D1 / R6** — Décision du manager du 02/12/2026 : D1 non retenue, conformément à l’option 1. D2 retire le rôle manager aux agents. Une tâche ordinaire confiée à un agent IA reste clôturable par un compte de service. La barrière des tâches provisoires reste applicable.
+- **D2 — Implémenté (CP-A1).** Trois comptes de service de rôle agent et de type agent_ia, avec les seules capacités mcp:read et mcp:write. La bascule des variables et la révocation des anciens jetons suivent le § 11, sur décision du manager.
+- **R7 — Implémenté (CP-A1).** Confirmation de moins de dix minutes pour les actions sensibles du manager depuis le web et la PWA. Sur 423 avec la propriété confirmer, le client PWA doit ouvrir cette URL puis proposer de relancer l’action au retour. Une opération hors ligne en 423 reste en attente de confirmation, sans rejeu en boucle ni suppression. L’adaptation du client est hors lot. Un mot de passe enregistré dans le navigateur peut être rempli automatiquement. Préférer une saisie manuelle et étudier un code TOTP.
 - **D3** — Levée assistée : après une revue `le-doyen-project-kt` « Validable » publiée, notifier le manager (sans levée automatique).
 - **A1 / A2** (le-doyen-bd-kt) — garder ou retirer l'index `(est_provisoire, statut)` ; renommer `provisoire_leve_par` en
   `provisoire_leve_par_id` avant le premier déploiement. Gardés en l'état dans ce lot.
@@ -200,3 +193,24 @@ manager humain web/formulaire/APK/synchronisation, levée web et mobile, non-ré
 Corrections du contrôle T400 : reprise et critère d'état (R1), escalade `*` (R2), ordre inversé (R3), levée atomique (R5),
 création/archivage/suppression web et session PWA (R8) — mêmes fichier de tests ; `MotDePasseMembreTest` et `PariteApiTest`
 passent désormais par de vrais jetons (`TestCase::actingAsJeton`), le simulacre `Sanctum::actingAs` ne portant pas de liste de capacités.
+
+
+## 11. Bascule des jetons
+
+Procédure à exécuter après recette favorable, sauvegarde vérifiée et décision du manager.
+
+1. Le manager relit la sortie de `sgt:jetons-agents --dry-run`. Il lance ensuite `sgt:jetons-agents --creer` et copie les jetons à leur seul affichage.
+2. Le manager confirme la correspondance des variables puis saisit lui-même les valeurs. Les jetons ne sont ni transmis dans un rapport ni ajoutés à Git.
+
+| Variable | Emplacement à confirmer par le manager | Compte |
+|---|---|---|
+| SGT_API_TOKEN / KAYTECH_SGT_TOKEN | Poste Claude compte 1 et passerelle prévue | claude-compte1 |
+| SGT_API_TOKEN / KAYTECH_SGT_TOKEN | Poste Claude compte 2 et passerelle prévue | claude-compte2 |
+| TOKEN_CODEX_SGT | Configuration Codex | codex |
+
+3. Contrôler chaque identité via GET /api/v1/me, rôle agent et type agent_ia. Vérifier une lecture, un commentaire et une progression, ainsi qu’un refus explicite sur une tâche provisoire de recette.
+4. Après accord du manager, inventorier par ID, utilisateur, nom, capacités, expiration et dernière utilisation les anciens jetons génériques et le jeton manager mcp-sgt. Inventorier aussi les jetons préexistants sgt_codex_* dont les droits de lecture changent dès activation. Révoquer uniquement la liste d’IDs relue, via la commande d’administration. La colonne token reste exclue de l’inventaire.
+5. En cas de retour arrière, seul le manager décide du rétablissement provisoire d’un jeton MCP lié à son compte, puis révoque les jetons sgt-agent-* émis par la procédure. La réouverture du risque R10 doit être datée et limitée.
+6. Le OAuth du connecteur claude.ai conserve les droits de son compte d’autorisation sur les usages ordinaires. Un jeton OAuth du manager reste refusé pour les actions sur les tâches provisoires. L’émission d’ordres reste ouverte aux comptes de service. Avant tout exécutant automatique, réserver l’émission au canal humain du manager ou vérifier ce canal à l’exécution.
+7. Inscrire la date d’échéance. Au renouvellement, émettre les nouveaux jetons de 90 jours, les tester, puis révoquer les anciens.
+8. Les tâches ordinaires confiées à un agent IA restent clôturables par un compte de service, y compris si un autre agent IA en est responsable.

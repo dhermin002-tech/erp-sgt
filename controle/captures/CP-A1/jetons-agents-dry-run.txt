@@ -1,0 +1,3 @@
+claude-compte1 : à créer, rôle agent, type agent_ia, capacités mcp:read, mcp:write.
+claude-compte2 : à créer, rôle agent, type agent_ia, capacités mcp:read, mcp:write.
+codex : à créer, rôle agent, type agent_ia, capacités mcp:read, mcp:write.

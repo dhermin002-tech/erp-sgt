@@ -1,0 +1,228 @@
+
+  GET|HEAD        agents/taches ......................................... agents.taches › TachesAgentsController@index
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\RoleMiddleware:manager
+  GET|HEAD        api/v1/gestion/agents/taches ................................... Api\SupervisionApiController@taches
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile
+                  ⇂ App\Http\Middleware\RoleMiddleware:manager
+                  ⇂ App\Http\Middleware\JetonMobileStrict
+  DELETE          api/v1/sous-taches/{sousTache} .................................. Api\SousTacheApiController@destroy
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+  PATCH           api/v1/sous-taches/{sousTache}/toggle ............................ Api\SousTacheApiController@toggle
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+  GET|HEAD        api/v1/taches ......................................................... Api\TacheApiController@index
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:read,mcp:write,mobile,taches:read
+  POST            api/v1/taches ......................................................... Api\TacheApiController@store
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:create
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  GET|HEAD        api/v1/taches/archives ............................................. Api\ArchivesApiController@index
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:read,mcp:write,taches:read
+  GET|HEAD        api/v1/taches/{tache} .................................................. Api\TacheApiController@show
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:read,mcp:write,mobile,taches:read
+  PATCH           api/v1/taches/{tache} ................................................ Api\TacheApiController@update
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  DELETE          api/v1/taches/{tache} ............................................... Api\TacheApiController@destroy
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:delete
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  PATCH           api/v1/taches/{tache}/archiver ............ api.taches.archiver › Api\ArchivesApiController@archiver
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:write,taches:update
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  GET|HEAD        api/v1/taches/{tache}/commentaires .............................. Api\CommentaireApiController@index
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:read,mcp:write,mobile,taches:read
+  POST            api/v1/taches/{tache}/commentaires .............................. Api\CommentaireApiController@store
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+  GET|HEAD        api/v1/taches/{tache}/historique ................................. Api\TacheApiController@historique
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:read,mcp:write,taches:read
+  PATCH           api/v1/taches/{tache}/progression ............................ Api\TacheApiController@majProgression
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+  PATCH           api/v1/taches/{tache}/provisoire/lever api.taches.provisoire.lever › Api\TacheApiController@leverProvisoire
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  GET|HEAD        api/v1/taches/{tache}/rapports .......................................... RapportController@listeApi
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:read,mcp:write,taches:read
+  POST            api/v1/taches/{tache}/rapports ............................................. RapportController@store
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:write,taches:update
+  PATCH           api/v1/taches/{tache}/restaurer ................................ Api\ArchivesApiController@restaurer
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile,mcp:write,taches:update
+  GET|HEAD        api/v1/taches/{tache}/sous-taches ................................ Api\TacheApiController@sousTaches
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:read,mcp:write,mobile,taches:read
+  POST            api/v1/taches/{tache}/sous-taches ................................. Api\SousTacheApiController@store
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+  PATCH           api/v1/taches/{tache}/statut .................................. Api\TacheApiController@changerStatut
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mcp:write,mobile,taches:update
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  POST            api/v1/taches/{tache}/synchroniser ... api.taches.synchroniser › Api\SynchronisationMobileController
+                  ⇂ api
+                  ⇂ Illuminate\Auth\Middleware\Authenticate:sanctum
+                  ⇂ Illuminate\Routing\Middleware\ThrottleRequests:api-sgt
+                  ⇂ Laravel\Sanctum\Http\Middleware\CheckForAnyAbility:mobile
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  GET|HEAD        projets/{projet}/taches ................................... projets.taches › ProjetController@taches
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  DELETE          sous-taches/{sousTache} .......................... sous-taches.destroy › SousTacheController@destroy
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  PATCH           sous-taches/{sousTache}/toggle ..................... sous-taches.toggle › SousTacheController@toggle
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  GET|HEAD        taches ........................................................ taches.index › TacheController@index
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  POST            taches ........................................................ taches.store › TacheController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  GET|HEAD        taches/archives ......................................... taches.archives › TacheController@archives
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  GET|HEAD        taches/create ............................................... taches.create › TacheController@create
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  GET|HEAD        taches/{tache} .................................................. taches.show › TacheController@show
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  PUT|PATCH       taches/{tache} .............................................. taches.update › TacheController@update
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  DELETE          taches/{tache} ............................................ taches.destroy › TacheController@destroy
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  POST            taches/{tache}/actions ................................. actions.store › ActionSuiviController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  PATCH           taches/{tache}/archiver ................................. taches.archiver › TacheController@archiver
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  POST            taches/{tache}/commentaires ....................... commentaires.store › CommentaireController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  GET|HEAD        taches/{tache}/edit ............................................. taches.edit › TacheController@edit
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  POST            taches/{tache}/ordres-ia ............................. ordres-ia.store › OrdresIaWebController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\RoleMiddleware:manager
+  PATCH           taches/{tache}/provisoire/lever .......... taches.provisoire.lever › TacheController@leverProvisoire
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+  POST            taches/{tache}/rapports ................................... rapports.store › RapportController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  PATCH           taches/{tache}/restaurer .............................. taches.restaurer › TacheController@restaurer
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  POST            taches/{tache}/sous-taches ........................... sous-taches.store › SousTacheController@store
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  PATCH           taches/{tache}/statut .................................. taches.statut › TacheController@patchStatut
+                  ⇂ web
+                  ⇂ Illuminate\Auth\Middleware\Authenticate
+                  ⇂ App\Http\Middleware\EnsureNotAgentAccount
+                  ⇂ App\Http\Middleware\ConfirmationProvisoire
+
+                                                                                                   Showing [43] routes
+
+
+  GET|HEAD   confirmer-mot-de-passe .................... password.confirm › Auth\ConfirmationMotDePasseController@show
+             ⇂ web
+             ⇂ Illuminate\Auth\Middleware\Authenticate
+             ⇂ App\Http\Middleware\EnsureNotAgentAccount
+  POST       confirmer-mot-de-passe ............. password.confirm.store › Auth\ConfirmationMotDePasseController@store
+             ⇂ web
+             ⇂ Illuminate\Auth\Middleware\Authenticate
+             ⇂ App\Http\Middleware\EnsureNotAgentAccount
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:6,1,confirmation-mdp
+             ⇂ Illuminate\Routing\Middleware\ThrottleRequests:20,60,confirmation-mdp-heure
+
+                                                                                                    Showing [2] routes
