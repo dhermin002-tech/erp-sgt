@@ -172,3 +172,12 @@ mémorisée (err-js-const-redeclare).
 **Risques identifiés** : B1 R1 contournable en deux PATCH partiels ; B2 file PWA bloquée par une action refusée ; R4 ordre du CADRAGE § 11 inexécutable ; compte de service peut réécrire une tâche humaine (décision manager)
 **Corrections appliquées** : à faire en CP-A3 — détail dans controle/CP-A2_VERDICT.md
 **Décision du manager (03/12/2026)** : modification d'une tâche 100 % humaine par un compte de service interdite (même règle que l'archivage) — B3 du CP-A3.
+
+## Revue du 03/12/2026 — CP-A3 (SGT #400 SEC-R10-001)
+**Demandé par** : Project-Agent (/controle-doyens)
+**Réviseurs** : le-doyen-kt 89, expert-cybersecurite-kt 88 (G2 favorable avec réserves), le-doyen-audit-controle-kt 89, le-doyen-design 82, expert-controle-editorial-conformite 97 — rendus fiables 5/5
+**Contexte** : ERP 00adc45 + PWA d341dfd — B1, B2, B3 (décision manager), R4, finitions
+**Verdict** : Validé sous réserve ⚠️ — 82/100 (aucun bloquant)
+**Points validés** : B1 (état fusionné, 4 cas), B2 (file PWA débloquée, 423 sur geste), B3 (update sous verrou, statut, progression, sous-tâches, synchronisation, dernier agent), R3 maintenu, R4 procédure et commande présentes, message 429 commun ; ERP 428/428 et PWA 72/72 relancés par l'audit
+**Risques identifiés** : R1 garde limitée aux comptes de service (dev-agent modifie une tâche humaine) ; R2 compte de service compté comme agent responsable ; R3 commentaires/rapports API sur tâche humaine ; R4 outillage jetons (last_used_at, propriétaire, jeton mcp-sgt) ; R5 confirmation redemandée après levée ; R6 test 423 archivage ; R7 page 429 hors charte
+**Corrections appliquées** : à décider (R1-R3 manager) et à faire (R4-R7) — détail dans controle/CP-A3_VERDICT.md
