@@ -37,9 +37,46 @@ class GardeCloture
 
     public const MESSAGE_MODIFICATION = 'Modification réservée au manager : aucun responsable de cette tâche n’est un agent IA.';
 
-    public static function verifierModification(User $user, Tache $tache): void
+    public const MESSAGE_ECRITURE = 'Écriture réservée au manager : aucun responsable de cette tâche n’est un agent IA.';
+
+    public const MESSAGE_DERNIER_AGENT = 'Un agent IA ne peut pas retirer le dernier agent IA responsable.';
+
+    /**
+     * Décisions du manager du 03/12/2026 (CP-A3 B3, CP-A4 R1-R3) : un agent IA (tout compte agent_ia non manager,
+     * comptes de service compris) n'écrit rien sur une tâche entièrement humaine — champs, statut, progression,
+     * sous-tâches, commentaires, rapports, archivage, suppression.
+     */
+    public static function agentRestreint(?User $user): bool
     {
-        abort_if($user->estCompteServiceAgent() && ! $user->peutCloturer($tache), 403, self::MESSAGE_MODIFICATION);
+        return $user !== null && $user->isAgentIa() && ! $user->isManager();
+    }
+
+    /**
+     * Agents IA exécutants : comptes agent_ia hors comptes de service. R2 (CP-A4) : un compte de service ne se
+     * compte jamais lui-même comme « agent responsable », sinon il lève la règle en s'affectant à la tâche.
+     */
+    private static function agentsExecutants($requete)
+    {
+        return $requete->where('users.type_compte', 'agent_ia')
+            ->where(fn ($q) => $q->whereNull('users.agent_code')->orWhereNotIn('users.agent_code', User::COMPTES_SERVICE_AGENTS));
+    }
+
+    public static function aUnAgentResponsable(Tache $tache): bool
+    {
+        return self::agentsExecutants($tache->responsables())->exists();
+    }
+
+    /** La liste d'IDs de responsables contient-elle au moins un agent IA exécutant ? */
+    public static function contientAgent(array $responsables): bool
+    {
+        $ids = array_values(array_filter($responsables, fn ($id) => $id !== null && $id !== ''));
+
+        return $ids !== [] && self::agentsExecutants(User::query()->whereKey($ids))->exists();
+    }
+
+    public static function verifierModification(User $user, Tache $tache, string $message = self::MESSAGE_MODIFICATION): void
+    {
+        abort_if(self::agentRestreint($user) && ! self::aUnAgentResponsable($tache), 403, $message);
     }
 
     public const MESSAGE_GESTION = 'Gestion des membres : réservée au manager humain, depuis l’interface web ou '

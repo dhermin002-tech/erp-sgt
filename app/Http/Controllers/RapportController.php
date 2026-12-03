@@ -20,6 +20,8 @@ class RapportController extends Controller
     public function store(Request $request, Tache $tache)
     {
         abort_unless(Auth::user()->canAccessTache($tache), 403);
+        // CP-A4 R3 (décision du 03/12) : même règle que la synchronisation mobile.
+        \App\Services\GardeCloture::verifierModification(Auth::user(), $tache, \App\Services\GardeCloture::MESSAGE_ECRITURE);
 
         $request->validate([
             'contenu'           => 'required|string|max:5000',

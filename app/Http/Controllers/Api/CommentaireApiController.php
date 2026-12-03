@@ -26,6 +26,8 @@ class CommentaireApiController extends Controller
 
     public function store(CommentaireApiRequest $request, Tache $tache): JsonResponse
     {
+        // CP-A4 R3 (décision du 03/12) : même règle que la synchronisation mobile.
+        \App\Services\GardeCloture::verifierModification($request->user(), $tache, \App\Services\GardeCloture::MESSAGE_ECRITURE);
         $commentaire = $tache->commentaires()->create([
             'user_id' => $request->user()->id,
             'contenu' => $request->validated('contenu'),

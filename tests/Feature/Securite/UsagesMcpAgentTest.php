@@ -90,7 +90,7 @@ class UsagesMcpAgentTest extends TestCase
         $this->assertSame('Titre modifié', $this->tache->fresh()->titre);
         foreach ([null, [], [$this->manager->id]] as $responsables) {
             $this->patchJson($this->urlTache(), ['titre' => 'Autre titre', 'responsables' => $responsables])
-                ->assertForbidden()->assertJsonPath('message', 'Un compte de service ne peut pas retirer le dernier agent IA responsable.');
+                ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_DERNIER_AGENT);
         }
         $this->assertSame('Titre modifié', $this->tache->fresh()->titre);
         $this->assertTrue($this->tache->responsables()->whereKey($this->agent->id)->exists());
@@ -379,6 +379,92 @@ class UsagesMcpAgentTest extends TestCase
         $this->tache->responsables()->attach($this->agent);
         $this->deleteJson($this->urlTache())->assertOk();
         $this->assertSoftDeleted($this->tache);
+    }
+
+    /** CP-A4 R1 (décision du manager du 03/12) : la règle vaut pour tout agent IA, pas seulement les comptes de service. */
+    public function test_agent_ordinaire_ne_modifie_pas_une_tache_humaine_quil_a_creee(): void
+    {
+        $tache = Tache::factory()->create([
+            'createur_id' => $this->agent->id, 'projet_id' => $this->tache->projet_id, 'statut' => 'en_cours', 'titre' => 'Tâche humaine',
+        ]);
+        $tache->responsables()->attach($this->manager);
+        $this->authentifierAvec($this->agent, ['taches:create', 'taches:update', 'taches:read', 'rapports:create']);
+        $url = '/api/v1/taches/'.$tache->id;
+
+        $this->patchJson($url.'/statut', ['statut' => 'en_arret'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->patchJson($url, ['titre' => 'Titre réécrit'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->patchJson($url.'/progression', ['progression' => 60])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->postJson($url.'/commentaires', ['contenu' => 'Note agent'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_ECRITURE);
+        $this->assertDatabaseHas('taches', ['id' => $tache->id, 'statut' => 'en_cours', 'titre' => 'Tâche humaine']);
+
+        // Non-régression : sur une tâche dont il est responsable, l'agent travaille normalement.
+        $tache->responsables()->attach($this->agent);
+        $this->patchJson($url.'/statut', ['statut' => 'en_arret'])->assertOk();
+        $this->patchJson($url, ['titre' => 'Titre réécrit'])->assertOk();
+        $this->postJson($url.'/commentaires', ['contenu' => 'Note agent'])->assertCreated();
+        $this->patchJson($url, ['responsables' => [$this->manager->id]])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_DERNIER_AGENT);
+        $this->assertTrue($tache->responsables()->whereKey($this->agent->id)->exists());
+    }
+
+    /** CP-A4 R2 : un compte de service ne se compte jamais lui-même comme « agent responsable ». */
+    public function test_compte_de_service_ne_se_compte_pas_comme_agent_responsable(): void
+    {
+        $this->tache->responsables()->attach($this->agent);
+        $this->authentifier($this->service)
+            ->patchJson($this->urlTache(), ['responsables' => [$this->service->id]])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_DERNIER_AGENT);
+        $this->patchJson($this->urlTache(), ['responsables_codes' => ['claude-compte1']])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_DERNIER_AGENT);
+        $this->assertTrue($this->tache->responsables()->whereKey($this->agent->id)->exists());
+        $this->assertFalse($this->tache->responsables()->whereKey($this->service->id)->exists());
+
+        // Tâche dont le seul « agent » responsable est le compte de service lui-même : traitée comme humaine.
+        $this->tache->responsables()->sync([$this->manager->id, $this->service->id]);
+        $this->patchJson($this->urlTache(), ['titre' => 'Titre réécrit'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_MODIFICATION);
+        $this->patchJson($this->urlTache('/statut'), ['statut' => 'termine'])
+            ->assertForbidden()->assertJsonPath('message', self::MESSAGE_CLOTURE);
+        $this->postJson('/api/v1/taches', [
+            'titre' => 'Clôturée sans agent', 'projet' => 'TEST', 'statut' => 'termine', 'responsables' => [$this->service->id],
+        ])->assertForbidden();
+        $this->assertSame('en_cours', $this->tache->fresh()->statut);
+    }
+
+    /** CP-A4 R3 : commentaires et rapports suivent la même règle que la synchronisation mobile. */
+    public function test_commentaire_et_rapport_dun_compte_de_service_refuses_sur_tache_humaine(): void
+    {
+        $this->authentifier($this->service)
+            ->postJson($this->urlTache('/commentaires'), ['contenu' => 'Commentaire agent'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_ECRITURE);
+        $this->postJson($this->urlTache('/rapports'), ['contenu' => 'Rapport agent'])
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_ECRITURE);
+        $this->assertDatabaseMissing('commentaires', ['tache_id' => $this->tache->id, 'user_id' => $this->service->id]);
+        $this->assertDatabaseMissing('rapports', ['tache_id' => $this->tache->id, 'user_id' => $this->service->id]);
+
+        $this->tache->responsables()->attach($this->agent);
+        $this->postJson($this->urlTache('/commentaires'), ['contenu' => 'Commentaire agent'])->assertCreated();
+        $this->postJson($this->urlTache('/rapports'), ['contenu' => 'Rapport agent'])->assertCreated();
+
+        // Le manager humain n'est pas concerné par la règle.
+        $tacheHumaine = Tache::factory()->create(['createur_id' => $this->manager->id, 'projet_id' => $this->tache->projet_id]);
+        $tacheHumaine->responsables()->attach($this->manager);
+        $this->authentifierAvec($this->manager, ['mobile'])
+            ->postJson('/api/v1/taches/'.$tacheHumaine->id.'/commentaires', ['contenu' => 'Commentaire du manager'])
+            ->assertCreated();
+    }
+
+    private function authentifierAvec(User $user, array $capacites): self
+    {
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
+        $this->flushHeaders();
+
+        return $this->withToken($user->createToken('recette', $capacites)->plainTextToken);
     }
 
     private function urlTache(string $suffixe = ''): string

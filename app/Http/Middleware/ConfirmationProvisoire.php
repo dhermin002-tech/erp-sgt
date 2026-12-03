@@ -88,11 +88,14 @@ class ConfirmationProvisoire extends RequirePassword
             return false;
         }
 
+        // CP-A4 R5 : même règle que TacheObserver — une fois le marquage levé par le manager (provisoire_leve_le),
+        // le marqueur resté dans le texte ne rend plus la tâche provisoire : pas de nouvelle confirmation.
+        $marquageLeve = $tache?->provisoire_leve_le !== null;
         if ($cloture && ($request->boolean('provisoire')
-            || GardeCloture::porteMarqueur(
+            || (! $marquageLeve && GardeCloture::porteMarqueur(
                 $this->texte($request->input('description', $tache?->description)),
                 $this->texte($request->input('titre', $tache?->titre)),
-            ))) {
+            )))) {
             return true;
         }
 

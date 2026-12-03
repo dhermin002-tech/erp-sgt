@@ -122,7 +122,7 @@ class TacheApiController extends Controller
             GardeCloture::verifier($request->user(), $provisoire);
             $user = $request->user();
             abort_unless($user->isManager() || ($user->estCompteServiceAgent()
-                && $this->contientAgentIa($data['responsables'])), 403,
+                && GardeCloture::contientAgent($data['responsables'])), 403,
                 $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
 
@@ -231,9 +231,8 @@ class TacheApiController extends Controller
             unset($data['responsables_codes']);
         }
 
-        if ($user->estCompteServiceAgent() && array_key_exists('responsables', $data)) {
-            abort_unless($this->contientAgentIa($data['responsables'] ?? []), 403,
-                'Un compte de service ne peut pas retirer le dernier agent IA responsable.');
+        if (GardeCloture::agentRestreint($user) && array_key_exists('responsables', $data)) {
+            abort_unless(GardeCloture::contientAgent($data['responsables'] ?? []), 403, GardeCloture::MESSAGE_DERNIER_AGENT);
         }
 
         // PROJETS-001 : projet / sprint / réajustement via les règles R3, R4, R8 (le texte « projet » est une saisie résolue).
@@ -282,8 +281,15 @@ class TacheApiController extends Controller
             abort_unless($request->user()->peutCloturer($tache), 403,
                 $request->user()->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
-        GardeCloture::verifierModification($request->user(), $tache);
-        $tache->update(['statut' => $data['statut']]);
+        // CP-A4 : contrôle « agent responsable » et écriture sous le même verrou que update (pas de course
+        // avec le retrait simultané du dernier agent par le manager).
+        $tache = DB::transaction(function () use ($request, $tache, $data) {
+            $tache = Tache::query()->lockForUpdate()->findOrFail($tache->id);
+            GardeCloture::verifierModification($request->user(), $tache);
+            $tache->update(['statut' => $data['statut']]);
+
+            return $tache;
+        });
 
         // Plus d'archivage automatique sur "terminé" (cohérence avec le web).
 
@@ -332,8 +338,13 @@ class TacheApiController extends Controller
             'progression' => 'required|integer|min:0|max:100',
         ]);
 
-        GardeCloture::verifierModification($request->user(), $tache);
-        $tache->update(['progression' => $data['progression']]);
+        $tache = DB::transaction(function () use ($request, $tache, $data) {
+            $tache = Tache::query()->lockForUpdate()->findOrFail($tache->id);
+            GardeCloture::verifierModification($request->user(), $tache);
+            $tache->update(['progression' => $data['progression']]);
+
+            return $tache;
+        });
 
         return response()->json([
             'ok'          => true,
@@ -359,17 +370,12 @@ class TacheApiController extends Controller
 
         GardeCloture::verifier($request->user(), (bool) $tache->est_provisoire);
         $user = $request->user();
-        abort_if($user->estCompteServiceAgent() && ! $user->peutCloturer($tache), 403,
+        GardeCloture::verifierModification($user, $tache,
             'Suppression réservée au manager : aucun responsable de cette tâche n’est un agent IA.');
 
         $tache->delete();
 
         return response()->json(['message' => 'Tâche supprimée.'], 200);
-    }
-
-    private function contientAgentIa(array $responsables): bool
-    {
-        return User::query()->whereKey($responsables)->where('type_compte', 'agent_ia')->exists();
     }
 
     private function authorizeAccess(User $user, Tache $tache): void

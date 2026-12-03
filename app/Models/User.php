@@ -102,7 +102,7 @@ class User extends Authenticatable
     public function peutCloturer(Tache $tache): bool
     {
         return $this->isManager() || ($this->estCompteServiceAgent()
-            && $tache->responsables()->where('users.type_compte', 'agent_ia')->exists());
+            && \App\Services\GardeCloture::aUnAgentResponsable($tache));
     }
 
     /** Couleur d'avatar unique par personne, identique sur toutes les pages (DESIGN-3011 N2). */

@@ -169,6 +169,41 @@ class ConfirmationProvisoireTest extends TestCase
         $this->assertSame('termine', $ordinaire->fresh()->statut);
     }
 
+    /** CP-A4 R5 : marquage levé par le manager → le marqueur resté dans le texte ne redemande plus le mot de passe. */
+    public function test_marquage_leve_ne_redemande_pas_la_confirmation(): void
+    {
+        $this->tache->forceFill([
+            'est_provisoire' => false, 'provisoire_leve_le' => now(), 'provisoire_leve_par' => $this->manager->id,
+        ])->save();
+        $url = '/api/v1/taches/'.$this->tache->id;
+
+        $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')
+            ->postJson($url.'/synchroniser', ['type' => 'statut', 'avant' => 'en_cours', 'statut' => 'termine', 'operation' => 'recetter5'])
+            ->assertNoContent();
+        $this->assertSame('termine', $this->tache->fresh()->statut);
+
+        $this->tache->update(['statut' => 'en_cours']);
+        $this->patchJson($url.'/statut', ['statut' => 'termine'])->assertOk();
+        $this->patch(route('taches.statut', $this->tache), ['statut' => 'en_cours']);
+        $this->assertNotSame(route('password.confirm'), $this->patch(route('taches.statut', $this->tache), ['statut' => 'termine'])
+            ->headers->get('Location'));
+        $this->assertSame('termine', $this->tache->fresh()->statut);
+    }
+
+    /** CP-A4 R7 : la page 429 d'un visiteur non connecté (connexion limitée à 5 essais par minute) suit la charte. */
+    public function test_page_429_invite_aux_couleurs_de_la_charte(): void
+    {
+        for ($essai = 0; $essai < 5; $essai++) {
+            $this->post('/login', ['username' => 'inconnu', 'password' => 'mot-de-passe-invalide']);
+        }
+        $this->post('/login', ['username' => 'inconnu', 'password' => 'mot-de-passe-invalide'])->assertStatus(429)
+            ->assertSee('Trop de tentatives. Patientez avant de réessayer.')
+            ->assertSee('Délai avant une nouvelle tentative')
+            ->assertSee('class="erreur-carte"', false)
+            ->assertSee('class="erreur-429-retour"', false)
+            ->assertSee(route('login'));
+    }
+
     public function test_pwa_session_avec_confirmation_passe(): void
     {
         $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')

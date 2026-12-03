@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class SgtAgentToken extends Command
 {
@@ -15,6 +16,9 @@ class SgtAgentToken extends Command
                                 {--revoke= : Révoquer un token par son ID}';
 
     protected $description = 'Générer, lister ou révoquer les tokens Sanctum des agents IA';
+
+    /** Nom des jetons émis par ApiTokenController hors application mobile (jeton manager des agents). */
+    private const NOM_JETON_MCP = 'mcp-sgt';
 
     /** Scopes accordés par agent_code */
     private array $scopesParAgent = [
@@ -90,12 +94,12 @@ class SgtAgentToken extends Command
 
         if ($agents->isEmpty()) {
             $this->warn('Aucun agent IA trouvé.');
-            return 0;
         }
 
         foreach ($agents as $agent) {
             $tokens = $agent->tokens->filter(fn($t) => ! $t->expires_at || $t->expires_at->isFuture());
-            $this->line("\n<fg=cyan>{$agent->nom_complet}</> ({$agent->agent_code})");
+            $this->newLine();
+            $this->line("<fg=cyan>{$agent->nom_complet}</> ({$agent->agent_code})");
 
             if ($tokens->isEmpty()) {
                 $this->line('  <fg=gray>— Aucun token actif</>');
@@ -103,25 +107,60 @@ class SgtAgentToken extends Command
             }
 
             foreach ($tokens as $t) {
-                $expire = $t->expires_at ? $t->expires_at->format('d/m/Y') : '∞';
-                $this->line("  ID #{$t->id} | {$t->name} | expire: {$expire} | scopes: " . implode(', ', $t->abilities));
+                $this->line('  ' . $this->ligneJeton($t));
             }
+        }
+
+        // CP-A4 R4 : jetons « mcp-sgt » émis sur des comptes humains (jeton manager des agents, étape 4 du § 11).
+        $jetonsMcp = PersonalAccessToken::query()->where('name', self::NOM_JETON_MCP)
+            ->where('tokenable_type', User::class)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->with('tokenable')->get()
+            ->filter(fn ($t) => $t->tokenable && ! $t->tokenable->isAgentIa());
+        $this->newLine();
+        $this->line('<fg=cyan>Jetons ' . self::NOM_JETON_MCP . ' des comptes humains</>');
+        if ($jetonsMcp->isEmpty()) {
+            $this->line('  <fg=gray>— Aucun token actif</>');
+        }
+        foreach ($jetonsMcp as $t) {
+            $this->line("  {$t->tokenable->nom_complet} ({$t->tokenable->username}) · " . $this->ligneJeton($t));
         }
 
         $this->newLine();
         return 0;
     }
 
+    private function ligneJeton(PersonalAccessToken $t): string
+    {
+        $expire = $t->expires_at ? $t->expires_at->format('d/m/Y') : '∞';
+        $utilise = $t->last_used_at ? $t->last_used_at->format('d/m/Y H:i') : 'jamais';
+
+        return "ID #{$t->id} | {$t->name} | dernière utilisation : {$utilise} | expire : {$expire} | scopes : "
+            . implode(', ', $t->abilities ?? []);
+    }
+
+    /**
+     * CP-A4 R4 : révocation limitée aux jetons des comptes agents IA et aux jetons « mcp-sgt ».
+     * Une erreur d'ID ne peut donc pas révoquer le jeton mobile ou une session d'un humain.
+     */
     private function revoquerToken(int $tokenId): int
     {
-        $deleted = \Laravel\Sanctum\PersonalAccessToken::destroy($tokenId);
+        $jeton = PersonalAccessToken::with('tokenable')->find($tokenId);
 
-        if ($deleted) {
-            $this->info("✅ Token #{$tokenId} révoqué.");
-        } else {
+        if (! $jeton) {
             $this->error("Token #{$tokenId} introuvable.");
             return 1;
         }
+
+        $proprietaire = $jeton->tokenable;
+        if (! $proprietaire instanceof User || (! $proprietaire->isAgentIa() && $jeton->name !== self::NOM_JETON_MCP)) {
+            $this->error("Token #{$tokenId} ({$jeton->name}) refusé : il n’appartient ni à un agent IA ni à la famille "
+                . self::NOM_JETON_MCP . '. Vérifiez l’ID avec --list.');
+            return 1;
+        }
+
+        $jeton->delete();
+        $this->info("✅ Token #{$tokenId} ({$jeton->name}) de {$proprietaire->nom_complet} révoqué.");
 
         return 0;
     }
