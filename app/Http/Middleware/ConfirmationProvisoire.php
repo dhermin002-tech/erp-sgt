@@ -48,16 +48,16 @@ class ConfirmationProvisoire extends RequirePassword
             return $next($request);
         }
 
-        if ($request->is('api/*') || $request->expectsJson() || ! $request->hasSession()) {
-            if ($request->hasSession()) {
-                $request->session()->put('url.intended', url('/app/'));
-            }
-
-            return response()->json(['message' => self::MESSAGE, 'confirmer' => route('password.confirm')], 423);
+        if ($request->hasSession()) {
+            $retour = $request->is('api/*')
+                ? url('/app/')
+                : ($tache ? route('taches.show', $tache) : route('taches.index'));
+            $request->session()->put('url.intended', $retour);
         }
 
-        // Retour après confirmation : la fiche de la tâche (l'URL d'origine est souvent un PATCH/DELETE).
-        $request->session()->put('url.intended', $tache ? route('taches.show', $tache) : route('taches.index'));
+        if ($request->is('api/*') || $request->expectsJson() || ! $request->hasSession()) {
+            return response()->json(['message' => self::MESSAGE, 'confirmer' => route('password.confirm')], 423);
+        }
 
         return redirect()->route('password.confirm');
     }
@@ -88,11 +88,12 @@ class ConfirmationProvisoire extends RequirePassword
             return false;
         }
 
-        if (! $tache) { // création directe d'une tâche provisoire déjà terminée
-            return $cloture && ($request->boolean('provisoire')
-                || GardeCloture::porteMarqueur($this->texte($request->input('description')), $this->texte($request->input('titre'))));
+        if ($cloture && ($request->boolean('provisoire')
+            || GardeCloture::porteMarqueur($this->texte($request->input('description')), $this->texte($request->input('titre'))))) {
+            return true;
         }
-        if (! $tache->est_provisoire) {
+
+        if (! $tache?->est_provisoire) {
             return false;
         }
 

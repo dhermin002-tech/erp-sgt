@@ -124,7 +124,7 @@ class ModifierTacheApiTest extends TestCase
             'statut' => 'termine',
         ])
         ->assertForbidden()
-        ->assertJsonFragment(['message' => 'Seul un manager peut clôturer une tâche.']);
+        ->assertJsonFragment(['message' => 'Seul le manager peut clôturer une tâche.']);
     }
 
     public function test_manager_peut_cloturer_une_tache(): void

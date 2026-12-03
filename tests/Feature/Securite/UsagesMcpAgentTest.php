@@ -324,6 +324,28 @@ class UsagesMcpAgentTest extends TestCase
             ->assertOk()->assertSee('Claude compte 1');
     }
 
+    public function test_archivage_par_un_compte_de_service_exige_un_responsable_agent_ia(): void
+    {
+        $this->authentifier($this->service)->patchJson($this->urlTache('/archiver'))
+            ->assertForbidden();
+        $this->assertNull($this->tache->fresh()->archived_at);
+
+        $this->tache->responsables()->attach($this->agent);
+        $this->patchJson($this->urlTache('/archiver'))->assertNoContent();
+        $this->assertNotNull($this->tache->fresh()->archived_at);
+    }
+
+    public function test_suppression_par_un_compte_de_service_exige_un_responsable_agent_ia(): void
+    {
+        $this->authentifier($this->service)->deleteJson($this->urlTache())
+            ->assertForbidden();
+        $this->assertNotSoftDeleted($this->tache);
+
+        $this->tache->responsables()->attach($this->agent);
+        $this->deleteJson($this->urlTache())->assertOk();
+        $this->assertSoftDeleted($this->tache);
+    }
+
     private function urlTache(string $suffixe = ''): string
     {
         return '/api/v1/taches/'.$this->tache->id.$suffixe;

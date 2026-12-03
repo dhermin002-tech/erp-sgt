@@ -645,6 +645,18 @@ async function sgtFetch(url, options = {}) {
         location.reload();
         throw new Error('419');
     }
+    if (res.status === 423) {
+        const data = await res.json().catch(() => null);
+        if (typeof data?.confirmer === 'string' && data.confirmer) {
+            const confirmation = new URL(data.confirmer, window.location.href);
+            if (confirmation.origin === window.location.origin) {
+                window.location.assign(confirmation.href);
+                throw new Error('423');
+            }
+        }
+        alert('La confirmation du mot de passe est indisponible. Réessayez.');
+        throw new Error('423');
+    }
     if (res.status === 403) {
         alert("Action refusée : vous n'avez pas les droits sur cette tâche.");
         throw new Error('403');
@@ -687,7 +699,7 @@ function changerStatut(statut) {
     document.getElementById('statutMenu').classList.remove('open');
     sgtFetch(`/taches/${tacheId}/statut`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
         body: JSON.stringify({ statut })
     }).then(d => {
         if (d.ok) location.reload();

@@ -96,7 +96,7 @@ class ConfirmationProvisoireTest extends TestCase
                 ->assertSessionHasErrors(['password' => 'Mot de passe incorrect.'])
                 ->assertSessionMissing('auth.password_confirmed_at');
         }
-        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429);
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertStatus(429)->assertSee('Trop de tentatives');
     }
 
     public static function actionsConfirmees(): array
@@ -157,6 +157,51 @@ class ConfirmationProvisoireTest extends TestCase
         $this->from(route('profil.index'))->patch(route('profil.updatePassword'), [
             'current_password' => 'mot-de-passe-invalide', 'password' => 'Nouveau-mdp-2026!', 'password_confirmation' => 'Nouveau-mdp-2026!',
         ])->assertStatus(302);
+    }
+
+    public function test_web_confirme_le_marqueur_et_la_cloture_dans_la_meme_demande(): void
+    {
+        $tache = Tache::factory()->create(['projet_id' => $this->tache->projet_id, 'statut' => 'en_cours']);
+        $this->actingAs($this->manager)->put(route('taches.update', $tache), [
+            'description' => '[PROVISOIRE-CAS-B] Recette', 'statut' => 'termine',
+        ])->assertRedirect(route('password.confirm'))->assertSessionHas('url.intended', route('taches.show', $tache));
+        $this->assertDatabaseHas('taches', ['id' => $tache->id, 'statut' => 'en_cours', 'est_provisoire' => false]);
+    }
+
+    public function test_pwa_confirme_le_marquage_et_la_cloture_dans_la_meme_demande(): void
+    {
+        $tache = Tache::factory()->create(['projet_id' => $this->tache->projet_id, 'statut' => 'en_cours']);
+        $this->actingAs($this->manager, 'web')->withHeader('Origin', 'http://localhost')
+            ->patchJson('/api/v1/taches/'.$tache->id, ['provisoire' => true, 'statut' => 'termine'])
+            ->assertStatus(423)->assertJsonPath('confirmer', route('password.confirm'))
+            ->assertSessionHas('url.intended', url('/app/'));
+        $this->assertDatabaseHas('taches', ['id' => $tache->id, 'statut' => 'en_cours', 'est_provisoire' => false]);
+    }
+
+    public function test_ajax_demande_confirmation_et_revient_a_la_fiche(): void
+    {
+        $fiche = route('taches.show', $this->tache);
+        $this->actingAs($this->manager)->get($fiche)->assertOk()
+            ->assertSee("'Accept': 'application/json'", false)->assertSee('res.status === 423', false)
+            ->assertSee('window.location.assign(confirmation.href)', false);
+        $this->patchJson(route('taches.statut', $this->tache), ['statut' => 'termine'])
+            ->assertStatus(423)->assertJsonPath('confirmer', route('password.confirm'))
+            ->assertSessionHas('url.intended', $fiche);
+        $this->assertTacheInchangee();
+        $this->post(route('password.confirm.store'), ['password' => 'password'])->assertRedirect($fiche);
+        $this->patchJson(route('taches.statut', $this->tache), ['statut' => 'termine'])->assertOk();
+        $this->assertSame('termine', $this->tache->fresh()->statut);
+    }
+
+    public function test_erreur_de_confirmation_est_associee_au_champ(): void
+    {
+        $this->actingAs($this->manager);
+        $this->from(route('password.confirm'))->post(route('password.confirm.store'), ['password' => 'invalide'])
+            ->assertRedirect(route('password.confirm'));
+        $this->get(route('password.confirm'))->assertOk()
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('aria-describedby="erreur-password"', false)
+            ->assertSee('Mot de passe incorrect.');
     }
 
     private function donnees(string $method, ?string $suffix): array

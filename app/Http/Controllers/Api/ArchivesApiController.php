@@ -39,6 +39,10 @@ class ArchivesApiController extends Controller
             'Cette tâche appartient à un sprint et n’est pas terminée : terminez-la ou demandez un réajustement (report).');
         // SEC-R10-001 : mise à jour directe en base (sans observateur) → garde explicite.
         \App\Services\GardeCloture::verifier($request->user(), (bool) $tache->est_provisoire && ! $tache->archived_at);
+        $user = $request->user();
+        abort_if($user->estCompteServiceAgent() && ! $user->peutCloturer($tache), 403,
+            'Archivage réservé au manager : aucun responsable de cette tâche n’est un agent IA.');
+
         $tache->newQuery()->whereKey($tache->id)->whereNull('archived_at')
             ->update(['archived_at' => now()]);
         app(\App\Services\SynchroMobile::class)->toucherTache($tache); // AUD-007

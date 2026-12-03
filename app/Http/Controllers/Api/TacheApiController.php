@@ -192,7 +192,7 @@ class TacheApiController extends Controller
         GardeCloture::verifierStatut($user, $tache, $data['statut'] ?? null);
         if (($data['statut'] ?? null) === 'termine') {
             abort_unless($user->peutCloturer($tache), 403,
-                $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul un manager peut clôturer une tâche.');
+                $user->estCompteServiceAgent() ? self::MESSAGE_CLOTURE : 'Seul le manager peut clôturer une tâche.');
         }
 
         // Résolution des codes agents en IDs
@@ -345,6 +345,10 @@ class TacheApiController extends Controller
         }
 
         GardeCloture::verifier($request->user(), (bool) $tache->est_provisoire);
+        $user = $request->user();
+        abort_if($user->estCompteServiceAgent() && ! $user->peutCloturer($tache), 403,
+            'Suppression réservée au manager : aucun responsable de cette tâche n’est un agent IA.');
+
         $tache->delete();
 
         return response()->json(['message' => 'Tâche supprimée.'], 200);

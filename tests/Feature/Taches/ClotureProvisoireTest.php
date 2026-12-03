@@ -369,7 +369,7 @@ class ClotureProvisoireTest extends TestCase
         $this->assertFalse($terminee->fresh()->est_provisoire);
 
         // Le manager humain le peut (décision humaine), sans incohérence « provisoire + terminée ».
-        $this->enSession($this->manager)->put(route('taches.update', $terminee), [
+        $this->enSession($this->manager)->withSession(['auth.password_confirmed_at' => time()])->put(route('taches.update', $terminee), [
             'titre' => $terminee->titre, 'projet_id' => $terminee->projet_id, 'description' => '[PROVISOIRE-CAS-B] noté par le manager',
             'responsables' => [$this->technicien->id], 'statut' => 'termine', 'progression' => 100, 'priorite' => 'normale',
         ])->assertRedirect(route('taches.show', $terminee));
