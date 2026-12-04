@@ -190,3 +190,15 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : règle unique « un agent IA n'écrit rien sur une tâche entièrement humaine », compte de service jamais compté comme agent responsable, commentaires et rapports alignés, verrous, commande des jetons, confirmation après levée, page 429 invité
 **Risques identifiés** : ordre auto-adressé (contournement de R3), ordre des boutons, capture PWA, changements non commités pendant l'audit
 **Corrections appliquées** : ea27da8 (garde à l'émission d'ordre + test) et 212d367 (bandeau, 408) ; ERP 437/437, PWA 75/75 ; détail dans controle/CP-A4_VERDICT.md
+
+## Mise en production SEC-R10-001 — 04/12/2026
+**Demandé par** : manager (« tu as mon Go pour tout »)
+**Exécution** : session principale (Claude compte 2), contrôle SGT par expert-project-agent (cas A)
+**Verdict de référence** : CP-A4 validé sous réserve 88/100, réserves levées (controle/CP-A4_VERDICT.md)
+**Déployé** :
+- ERP main 14d8400 sur le VPS, migration du marquage provisoire appliquée ; sauvegarde préalable sgt_20261204_012656.sql.gz
+- PWA main 212d367 dans /app/ (ancienne version : app-old-20261204)
+- Passerelle MCP feature/mcp-v2 1cc485b (motif des refus 403 transmis à l'agent)
+**Bascule des jetons (CADRAGE § 11)** : jetons de service #133, #134, #135 (90 jours, échéance 04/03/2027) ; jeton manager mcp-sgt #4 révoqué ; variables Windows de l'ancien jeton supprimées ; lanceur local hors Git (C:/Users/dherm/.sgt-jetons/lancer.mjs) qui choisit le jeton selon le compte.
+**Recette en ligne** : /up 200 ; connexion web et PWA sans erreur ; lecture MCP pour les 3 comptes ; connecteur claude.ai (OAuth) OK ; ancien jeton refusé (401) ; refus 403 motivé sur une tâche entièrement humaine (#357).
+**SGT** : #400 terminée, 100 %, commentaire de contrôle « Conforme ».
