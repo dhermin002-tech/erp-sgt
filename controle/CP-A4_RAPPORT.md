@@ -17,7 +17,7 @@ Correctif du 3 décembre 2026, fait dans la session principale (skills laravel-p
   - statut, progression et sous-tâches (création, coche, suppression) ;
   - commentaires et rapports (R3) ;
   - archivage, suppression et synchronisation mobile ;
-  - clôture : `User::peutCloturer` utilise la même règle.
+  - clôture : `User::peutCloturer` utilise la même définition de l'agent responsable (R2). La clôture reste réservée au manager et aux comptes de service : un agent ordinaire ne clôture pas.
 
   Statut, progression et sous-tâches s'écrivent sous le même verrou que la modification (`lockForUpdate`), comme le demandait la réserve mineure du CP-A3. Les ordres émis par le manager restent exécutables.
 - **R4** (`sgt:agent-token`) :
@@ -35,13 +35,19 @@ Correctif du 3 décembre 2026, fait dans la session principale (skills laravel-p
   - Seule l'erreur est annoncée comme alerte. Le bandeau d'état devient une région annoncée poliment.
 
 ## Vérifications
-- ERP : 436/436 tests, 1 987 assertions ([JUnit](captures/CP-A4/phpunit-cp-a4.junit.xml)). Les 34 tests de confirmation et de la page 429 ont été relancés après la dernière retouche de la vue.
+- ERP : 437/437 tests, 1 994 assertions après les corrections du 04/12 (436/436 au commit 4843c8d) ([JUnit](captures/CP-A4/phpunit-cp-a4.junit.xml)). Les 34 tests de confirmation et de la page 429 ont été relancés après la dernière retouche de la vue.
 - Nouveaux tests ERP :
   - `UsagesMcpAgentTest` : agent ordinaire sur une tâche humaine qu'il a créée (R1), compte de service qui ne se compte pas comme agent (R2), commentaire et rapport (R3) ;
   - `SgtAgentTokenTest` (R4) ;
   - `ConfirmationProvisoireTest` : marquage levé (R5) et page 429 invité (R7).
-- PWA : 73/73 tests Jest, `tsc --noEmit` et `expo lint` réussis.
+- PWA : 75/75 tests Jest (73/73 au commit 1942335), `tsc --noEmit` et `expo lint` réussis.
 - Captures de la page 429 invité : [360 px](captures/CP-A4/429-invite-360.png) et [1 280 px](captures/CP-A4/429-invite-1280.png). Rendu de la vue réelle avec un délai de 42 s, sous Chrome headless, la vue à 360 px dans un cadre de 360 px.
+
+## Corrections après le contrôle des doyens (04/12)
+- **Ordre auto-adressé** (sécurité, important ; audit I1) : un compte de service ne peut plus émettre d'ordre sur une tâche entièrement humaine (`OrdreIaController::store`, `MESSAGE_ECRITURE`). Les ordres du manager restent exécutables (prendre, rendre compte). Test `test_ordre_auto_adresse_refuse_sur_tache_humaine`.
+- **Bandeau** (design, important 1) : « Rejouer l'action » (principal) est affiché avant « Confirmer le mot de passe » (secondaire). Capture réelle à 390 px : [pwa-bandeau-confirmation-390.png](captures/CP-A4/pwa-bandeau-confirmation-390.png), export web servi par interception et file préremplie ([script](captures/CP-A4/capture-bandeau.cjs)). L'alerte visible sous le bandeau vient du tableau de bord, dont l'API est simulée (503).
+- **408** (audit, amélioration) : traité comme une erreur passagère, l'action reste dans la file. Le test des erreurs passagères inclut 408.
+- **Acceptés en l'état, sans effet sur le GO** : un agent peut créer une tâche dont les responsables sont humains, et supprimer son propre commentaire ; `leverPoint` (points d'attention de projet, hors tâche) reste ouvert aux agents ; un agent `agent_ia` sans code compte comme exécutant ; `--revoke` s'exécute sans confirmation interactive (l'ID est validé au préalable par le manager, § 11 étape 0) ; une tâche dont le seul agent responsable est `codex` n'est plus modifiable par aucun agent (effet voulu de R2 : le manager réaffecte un agent exécutant).
 
 ## Bascule
 Aucun push, déploiement ni révocation de jeton. Le déploiement couplé de l'ERP et de la PWA reste une décision du manager.

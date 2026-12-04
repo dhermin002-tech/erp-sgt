@@ -43,6 +43,11 @@ class OrdreIaController extends Controller
             'projet_dossier' => ['required', 'string', Rule::in(array_keys(config('ordres_ia.projets')))],
             'consigne' => ['required', 'string', 'max:10000'],
         ]);
+        // CP-A4 (G2) : un agent ne s'adresse pas d'ordre sur une tâche entièrement humaine pour y écrire ensuite
+        // par rendre-compte. Les ordres émis par le manager restent exécutables.
+        \App\Services\GardeCloture::verifierModification(
+            $request->user(), \App\Models\Tache::findOrFail($donnees['tache_id']), \App\Services\GardeCloture::MESSAGE_ECRITURE,
+        );
 
         return response()->json(['data' => $ordres->emettre($donnees, $request->user())], 201);
     }

@@ -458,6 +458,25 @@ class UsagesMcpAgentTest extends TestCase
             ->assertCreated();
     }
 
+    /** CP-A4 (G2) : un compte de service ne s'adresse pas d'ordre sur une tâche humaine ; ceux du manager restent exécutables. */
+    public function test_ordre_auto_adresse_refuse_sur_tache_humaine(): void
+    {
+        $dossier = array_key_first(config('ordres_ia.projets'));
+        $ordre = ['tache_id' => $this->tache->id, 'cible' => 'tout_agent', 'projet_dossier' => $dossier, 'consigne' => 'Recette.'];
+
+        $this->authentifier($this->service)->postJson('/api/v1/ordres-ia', $ordre)
+            ->assertForbidden()->assertJsonPath('message', GardeCloture::MESSAGE_ECRITURE);
+        $this->assertDatabaseCount('ordres_ia', 0);
+
+        $id = $this->authentifierAvec($this->manager, ['mobile'])->postJson('/api/v1/ordres-ia', $ordre)
+            ->assertCreated()->json('data.id');
+        $this->authentifier($this->service)->postJson("/api/v1/ordres-ia/$id/prendre", ['session_id' => 'recette'])->assertOk();
+        $this->postJson("/api/v1/ordres-ia/$id/rendre-compte", [
+            'session_id' => 'recette', 'statut' => 'fait', 'compte_rendu' => 'Ordre du manager exécuté.',
+        ])->assertOk();
+        $this->assertDatabaseHas('commentaires', ['tache_id' => $this->tache->id, 'user_id' => $this->service->id]);
+    }
+
     private function authentifierAvec(User $user, array $capacites): self
     {
         $this->app['auth']->forgetGuards();
