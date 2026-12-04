@@ -181,3 +181,12 @@ mémorisée (err-js-const-redeclare).
 **Points validés** : B1 (état fusionné, 4 cas), B2 (file PWA débloquée, 423 sur geste), B3 (update sous verrou, statut, progression, sous-tâches, synchronisation, dernier agent), R3 maintenu, R4 procédure et commande présentes, message 429 commun ; ERP 428/428 et PWA 72/72 relancés par l'audit
 **Risques identifiés** : R1 garde limitée aux comptes de service (dev-agent modifie une tâche humaine) ; R2 compte de service compté comme agent responsable ; R3 commentaires/rapports API sur tâche humaine ; R4 outillage jetons (last_used_at, propriétaire, jeton mcp-sgt) ; R5 confirmation redemandée après levée ; R6 test 423 archivage ; R7 page 429 hors charte
 **Corrections appliquées** : à décider (R1-R3 manager) et à faire (R4-R7) — détail dans controle/CP-A3_VERDICT.md
+
+## Revue du 04/12/2026 — CP-A4 (SGT #400 SEC-R10-001), contrôle final
+**Demandé par** : Project-Agent (/controle-doyens), correctif codé en session principale (laravel-php, expert-kt), sans Codex
+**Réviseurs** : le-doyen-kt 92, expert-cybersecurite-kt 90 (G2 favorable avec réserves), le-doyen-audit-controle-kt 88, le-doyen-design 88, expert-controle-editorial-conformite 97 — rendus fiables 5/5
+**Contexte** : ERP 4843c8d + PWA 1942335 — décisions du manager R1-R3 (03/12), R4-R7 et mineures du CP-A3
+**Verdict** : Validé sous réserve ⚠️ — 88/100 (aucun bloquant)
+**Points validés** : règle unique « un agent IA n'écrit rien sur une tâche entièrement humaine », compte de service jamais compté comme agent responsable, commentaires et rapports alignés, verrous, commande des jetons, confirmation après levée, page 429 invité
+**Risques identifiés** : ordre auto-adressé (contournement de R3), ordre des boutons, capture PWA, changements non commités pendant l'audit
+**Corrections appliquées** : ea27da8 (garde à l'émission d'ordre + test) et 212d367 (bandeau, 408) ; ERP 437/437, PWA 75/75 ; détail dans controle/CP-A4_VERDICT.md
